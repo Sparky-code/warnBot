@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from warnbot.mastodon import post_status
+from warnbot.mastodon import account, post_status
 
 
 def test_posts_with_token_and_idempotency_key(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -28,3 +28,15 @@ def test_needs_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("MASTODON_HOST", raising=False)
     with pytest.raises(RuntimeError, match="MASTODON_HOST"):
         post_status("hello")
+
+
+def test_account_names_the_token_owner(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MASTODON_HOST", "https://mastodon.example")
+    monkeypatch.setenv("MASTODON_TOKEN", "secret")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/v1/accounts/verify_credentials"
+        return httpx.Response(200, json={"username": "warnbot"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert account(client) == "@warnbot@mastodon.example"

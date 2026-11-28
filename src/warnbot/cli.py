@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
+import httpx
 import typer
 
 from . import db, pipeline
@@ -63,6 +64,18 @@ def run(
         conn.close()
     if not ok:
         raise typer.Exit(1)
+
+
+@app.command()
+def account() -> None:
+    """Show the Mastodon account the token posts as (posts nothing)."""
+    from .mastodon import account as whoami
+
+    try:
+        typer.echo(whoami())
+    except (RuntimeError, httpx.HTTPError) as exc:
+        typer.echo(f"Mastodon check failed: {exc}", err=True)
+        raise typer.Exit(1) from None
 
 
 @app.command()

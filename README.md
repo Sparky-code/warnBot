@@ -75,6 +75,7 @@ uv run --env-file .env warnbot run             # first run seeds; later runs pos
 uv run --env-file .env warnbot run --max 1     # cap the posts for this run
 uv run --env-file .env warnbot run --file report.xlsx   # use a local report
 uv run --env-file .env warnbot status          # notice counts and recent runs
+uv run --env-file .env warnbot account         # which Mastodon account the token posts as
 ```
 
 ### Schedule
