@@ -92,7 +92,7 @@ Settings, under Settings → Secrets and variables → Actions:
 | Name | Kind | Value |
 |---|---|---|
 | `MASTODON_HOST` | variable | the instance URL, e.g. `https://mastodon.example` |
-| `MASTODON_TOKEN` | secret | access token with only `write:statuses` |
+| `MASTODON_TOKEN` | secret | access token with only `write:statuses` and `read:accounts` |
 | `NTFY_URL` | secret (optional) | ntfy topic URL for failure pushes |
 
 GitHub emails you when a run fails, and so does ntfy if `NTFY_URL` is set.
