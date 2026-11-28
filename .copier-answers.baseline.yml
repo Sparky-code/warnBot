@@ -10,3 +10,4 @@ package_name: warnbot
 project_name: warnbot
 shape: python-cli
 uses_claude: false
+default_branch: master
