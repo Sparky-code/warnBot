@@ -13,7 +13,7 @@ Posts new California WARN Act layoff notices to Mastodon.
 - `src/warnbot/cli.py` commands (Typer) · `job.py` run lock, run record, failure alert
 - `db.py` SQLite connection and the numbered migration list · `data/` local SQLite (git-ignored)
 - `pipeline.py` one run: `fetch.py` (find + download the EDD report) → `parse.py` → `store.py` (rows, notices, statuses) → `format.py` → `mastodon.py`
-- `tests/` pytest (`conftest.py` builds EDD-shaped workbooks; `test_live.py` hits the real EDD site, never posts) · `ops/launchd/` schedule
+- `tests/` pytest (`conftest.py` builds EDD-shaped workbooks; `test_live.py` hits the real EDD site, never posts) · `.github/workflows/scheduled.yml` schedule · `ops/state.sh` state branch
 
 ## Rules
 
@@ -22,3 +22,5 @@ Posts new California WARN Act layoff notices to Mastodon.
 - New dependencies with `uv add` (dev tools: `uv add --dev`). Keep `uv.lock` committed.
 - Schema changes go through a new numbered migration, never ad-hoc changes.
 - Jobs are safe to re-run, hold the run lock, honour `--dry-run` and the per-run cap for anything that posts or sends, record each run, and exit non-zero on failure.
+- The scheduled run keeps its SQLite state on the `state` branch, which is public with the repo: keep the state small and free of secrets. Don't also schedule it elsewhere; two runners would each post from their own state.
+- Never do a real (non-dry) run against Mastodon without the owner's go-ahead: it posts publicly.

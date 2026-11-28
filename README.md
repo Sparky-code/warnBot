@@ -41,19 +41,19 @@ report data.
 Revived 2026-10-19 after being dormant since 2023. On 2026-11-22 the Google
 Sheet store was replaced with SQLite and the pipeline was finished. On
 2026-11-28 it moved to the standard Python CLI shape (uv, Typer, httpx, run
-lock and run records, launchd schedule). A live dry run against the EDD report
-seeds about 590 notices. No Google credentials are needed any more.
+lock and run records), scheduled on GitHub Actions. A live dry run against
+the EDD report seeds about 590 notices. No Google credentials are needed any more.
 
 ## Roadmap
 
 - [x] Replace the Google Sheet with a local SQLite store
 - [x] Find the current report automatically; parse by header name
 - [x] Find new notices, format one post per notice, post and record them
-- [x] Run lock, run records, failure alerts, launchd schedule
+- [x] Run lock, run records, failure alerts, GitHub Actions schedule
 - [ ] Delete the old Google service account in Google Cloud (its key was
       committed in this repo's history; nothing uses it now)
-- [ ] First real post: one `--max 1` run with the Mastodon token
-- [ ] Install the schedule (`ops/launchd/install.sh`)
+- [ ] Connect the account (Actions variable and secret)
+- [ ] First run on Actions seeds the state; the next new notice is the first real post
 
 ## Setup
 
@@ -79,10 +79,24 @@ uv run --env-file .env warnbot status          # notice counts and recent runs
 
 ### Schedule
 
-`ops/launchd/install.sh` installs a launchd agent that runs the job daily at
-06:00 (edit the plist to change the time). Logs go to
-`~/Library/Logs/warnbot/`. If `NTFY_URL` is set, a failed run sends a push
-notification.
+`.github/workflows/scheduled.yml` runs the job daily at 14:00 UTC on GitHub
+Actions, so it doesn't depend on any machine being on. Each run restores the
+SQLite database from the `state` branch and saves it back afterwards
+(`ops/state.sh`). The state is public like the repo; it holds only public WARN
+data and run records. Run it by hand from the Actions tab (Run workflow);
+manual runs are dry runs unless you untick the box.
+
+Settings, under Settings → Secrets and variables → Actions:
+
+| Name | Kind | Value |
+|---|---|---|
+| `MASTODON_HOST` | variable | the instance URL, e.g. `https://mastodon.example` |
+| `MASTODON_TOKEN` | secret | access token with only `write:statuses` |
+| `NTFY_URL` | secret (optional) | ntfy topic URL for failure pushes |
+
+GitHub emails you when a run fails, and so does ntfy if `NTFY_URL` is set.
+GitHub pauses schedules in public repos after 60 days without activity; the
+state commits count as activity.
 
 ## Development
 

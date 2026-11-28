@@ -7,6 +7,7 @@ is_job: true
 layer: shape
 license: UNLICENSED
 package_name: warnbot
+schedule: actions
 project_name: warnbot
 shape: python-cli
 uses_claude: false
