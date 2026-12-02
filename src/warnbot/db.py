@@ -54,6 +54,14 @@ MIGRATIONS: list[str] = [
         last_error  TEXT
     );
     """,
+    # 3: one-off posts (such as the intro), so each is posted at most once
+    """
+    CREATE TABLE announcements (
+        key       TEXT PRIMARY KEY,
+        status_id TEXT NOT NULL,
+        posted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    );
+    """,
 ]
 
 

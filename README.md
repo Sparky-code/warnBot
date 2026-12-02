@@ -85,7 +85,8 @@ Actions, so it doesn't depend on any machine being on. Each run restores the
 SQLite database from the `state` branch and saves it back afterwards
 (`ops/state.sh`). The state is public like the repo; it holds only public WARN
 data and run records. Run it by hand from the Actions tab (Run workflow);
-manual runs are dry runs unless you untick the box.
+manual runs are dry runs unless you untick the box. Choose the `intro` job to
+post the account's intro (`warnbot intro`); it posts once and then skips.
 
 Settings, under Settings → Secrets and variables → Actions:
 
