@@ -11,6 +11,11 @@ on:
     - cron: "0 14 * * *" # daily, 14:00 UTC; GitHub may start it some minutes late
   workflow_dispatch:
     inputs:
+      job:
+        description: run (post new notices) or intro (post the intro once)
+        type: choice
+        options: [run, intro]
+        default: run
       dry_run:
         description: Show what would happen; change nothing
         type: boolean
@@ -50,10 +55,12 @@ jobs:
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           MAX: ${{ inputs.max || 20 }}
+          JOB: ${{ inputs.job || 'run' }}
         run: |
-          args=(--max "$MAX")
+          args=()
+          if [ "$JOB" = "run" ]; then args+=(--max "$MAX"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          uv run warnbot run "${args[@]}"
+          uv run warnbot "$JOB" "${args[@]}"
       - name: Save state
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: ops/state.sh save "$DB"

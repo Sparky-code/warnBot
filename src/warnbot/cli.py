@@ -1,4 +1,4 @@
-"""Command line: `warnbot run` and `warnbot status`."""
+"""Command line: `warnbot run`, `intro`, `account` and `status`."""
 
 from __future__ import annotations
 
@@ -57,6 +57,52 @@ def run(
             lock_path=Path("data/run.lock"),
             dry_run=dry_run,
             max_items=max_items,
+            notify=ntfy_notifier(),
+            log=typer.echo,
+        )
+    finally:
+        conn.close()
+    if not ok:
+        raise typer.Exit(1)
+
+
+@app.command()
+def intro(
+    dry_run: Annotated[bool, typer.Option(help="Show the post; post nothing.")] = False,
+) -> None:
+    """Post the account's intro once; later runs see it was posted and skip."""
+    from .format import INTRO
+    from .mastodon import post_status
+
+    conn = db.connect()
+
+    def work(ctx: JobContext) -> str:
+        result = post_intro(ctx)
+        ctx.log(result)
+        return result
+
+    def post_intro(ctx: JobContext) -> str:
+        done = conn.execute("SELECT status_id FROM announcements WHERE key = 'intro'").fetchone()
+        if done:
+            return f"intro already posted (status {done['status_id']})"
+        ctx.log(INTRO)
+        if ctx.dry_run:
+            return "would post the intro"
+        status = post_status(INTRO, idempotency_key="warnbot-intro")
+        conn.execute(
+            "INSERT INTO announcements (key, status_id) VALUES ('intro', ?)", (status["id"],)
+        )
+        conn.commit()
+        return f"posted the intro: {status.get('url') or status['id']}"
+
+    try:
+        ok = run_job(
+            "intro",
+            work,
+            conn=conn,
+            lock_path=Path("data/run.lock"),
+            dry_run=dry_run,
+            max_items=1,
             notify=ntfy_notifier(),
             log=typer.echo,
         )

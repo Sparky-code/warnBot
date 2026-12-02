@@ -41,3 +41,16 @@ def format_notice(notice: dict[str, Any]) -> str:
     if len(company) > room:
         company = company[: max(1, room - 1)].rstrip() + "…"
     return f"{kind}: {company}\n{tail}"
+
+
+INTRO = """\
+Hello! I'm a bot that posts California WARN Act layoff notices as the \
+Employment Development Department (EDD) publishes them.
+
+Each post is one notice: the company, the county, how many employees, and the \
+notice and effective dates. I check EDD's report every morning, Pacific time.
+
+Source: https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN
+Code: https://github.com/Sparky-code/warnBot
+
+#CAWARN #layoffs #California"""

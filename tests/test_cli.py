@@ -50,3 +50,32 @@ def test_a_bad_report_fails_the_run(tmp_path: Path) -> None:
 
 def test_rejects_a_zero_cap() -> None:
     assert runner.invoke(app, ["run", "--max", "0"]).exit_code != 0
+
+
+def test_intro_posts_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    from warnbot import format as fmt
+
+    posted: list[str] = []
+
+    def fake_post(text: str, idempotency_key: str | None = None) -> dict[str, Any]:
+        posted.append(text)
+        return {"id": "7", "url": "https://mastodon.example/@warnbot/7"}
+
+    monkeypatch.setattr("warnbot.mastodon.post_status", fake_post)
+    dry = runner.invoke(app, ["intro", "--dry-run"])
+    assert dry.exit_code == 0, dry.output
+    assert posted == []
+    assert "Hello!" in dry.output
+
+    first = runner.invoke(app, ["intro"])
+    assert first.exit_code == 0, first.output
+    assert "posted the intro: https://mastodon.example/@warnbot/7" in first.output
+    again = runner.invoke(app, ["intro"])
+    assert "intro already posted (status 7)" in again.output
+    assert posted == [fmt.INTRO]
+
+
+def test_intro_fits_a_post() -> None:
+    from warnbot.format import INTRO, MAX_LENGTH
+
+    assert len(INTRO) <= MAX_LENGTH
