@@ -4,7 +4,7 @@
 #   ops/state.sh restore <db>   load <db> from the branch, if it exists yet
 #   ops/state.sh save <db>      commit a dump of <db> to the branch and push
 # The state is stored as a plain SQL dump (state.sql), which diffs and
-# compresses well. Only for small state that may be public: anyone who can
+# compresses well, followed by the database's user_version. Only for small state that may be public: anyone who can
 # read the repo can read the branch.
 # Env: STATE_BRANCH (default "state"), STATE_REMOTE (default "origin").
 # Compatible with bash 3.2 (the macOS default).
@@ -43,6 +43,9 @@ case "$cmd" in
     dump="$(mktemp)"
     trap 'rm -f "$dump"' EXIT
     sqlite3 "$db" .dump >"$dump"
+    # .dump leaves out user_version, which records the applied migrations;
+    # without it a restored database would run every migration again.
+    printf 'PRAGMA user_version = %s;\n' "$(sqlite3 "$db" 'PRAGMA user_version')" >>"$dump"
     blob="$(git hash-object -w "$dump")"
     tree="$(printf '100644 blob %s\tstate.sql\n' "$blob" | git mktree)"
     tip="$(fetch_tip)"
