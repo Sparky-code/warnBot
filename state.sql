@@ -12,6 +12,7 @@ CREATE TABLE runs (
 INSERT INTO runs VALUES(1,'run','2026-12-02T11:18:40Z','2026-12-02T11:18:40Z',1,0,'seeded 620 notices from 622 rows');
 INSERT INTO runs VALUES(2,'run','2026-12-02T11:26:32Z','2026-12-02T11:26:32Z',1,0,'622 rows, 0 new notices, 0 posted');
 INSERT INTO runs VALUES(3,'intro','2026-12-02T11:38:56Z','2026-12-02T11:38:57Z',1,0,'posted the intro: https://mastodon.social/@warnbot/117716519285251330');
+INSERT INTO runs VALUES(4,'run','2026-12-02T13:45:21Z','2026-12-02T13:45:21Z',1,0,'622 rows, 0 new notices, 0 posted');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -1283,8 +1284,7 @@ CREATE TABLE announcements (
     );
 INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',3);
+INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
 COMMIT;
-PRAGMA user_version = 3;
