@@ -11,6 +11,7 @@ CREATE TABLE runs (
     );
 INSERT INTO runs VALUES(1,'run','2026-12-02T11:18:40Z','2026-12-02T11:18:40Z',1,0,'seeded 620 notices from 622 rows');
 INSERT INTO runs VALUES(2,'run','2026-12-02T11:26:32Z','2026-12-02T11:26:32Z',1,0,'622 rows, 0 new notices, 0 posted');
+INSERT INTO runs VALUES(3,'intro','2026-12-02T11:38:56Z','2026-12-02T11:38:57Z',1,0,'posted the intro: https://mastodon.social/@warnbot/117716519285251330');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -1275,9 +1276,15 @@ INSERT INTO notices VALUES('08107f6a64801e47ce0b1d5fe649966bec4f3719c981d7101cb9
 INSERT INTO notices VALUES('257ab6334cff70105c3225d0df21b63b2b4b9e85c46d9fb9bc2227ed570a0e1a','seeded','2026-12-02T11:18:40+00:00',NULL,NULL,0,NULL);
 INSERT INTO notices VALUES('efcea252d522443ed8825317e7c177fae4396889eac1844d09dcd43fda40db12','seeded','2026-12-02T11:18:40+00:00',NULL,NULL,0,NULL);
 INSERT INTO notices VALUES('61aa713ed0fdbc7b46fb95b30e9715b4a85855f57fc5d264bb222765a8e57cbf','seeded','2026-12-02T11:18:40+00:00',NULL,NULL,0,NULL);
+CREATE TABLE announcements (
+        key       TEXT PRIMARY KEY,
+        status_id TEXT NOT NULL,
+        posted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    );
+INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',2);
+INSERT INTO sqlite_sequence VALUES('runs',3);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
 COMMIT;
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
