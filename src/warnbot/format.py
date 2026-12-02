@@ -2,10 +2,50 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 MAX_LENGTH = 500  # Mastodon's default status limit
-TAGS = "#CAWARN #layoffs"
+TAGS = "#CAWARN #layoffs #California"
+
+# EDD's industry column is a NAICS sector ("62 Healthcare and Social
+# Assistance"); the code picks a tag people already follow. Sectors without
+# a widely used tag get none.
+SECTOR_TAGS = {
+    "11": "#Agriculture",
+    "21": "#Mining",
+    "22": "#Utilities",
+    "23": "#Construction",
+    "31": "#Manufacturing",
+    "42": "#Wholesale",
+    "44": "#Retail",
+    "48": "#Logistics",
+    "51": "#Tech",
+    "52": "#Finance",
+    "53": "#RealEstate",
+    "61": "#Education",
+    "62": "#Healthcare",
+    "71": "#Entertainment",
+    "72": "#Hospitality",
+    "92": "#Government",
+}
+
+
+def _county_tag(county: str | None) -> str | None:
+    """'Los Angeles County' -> '#LosAngelesCounty'."""
+    words = re.findall(r"[A-Za-z0-9]+", county or "")
+    return "#" + "".join(w[:1].upper() + w[1:] for w in words) if words else None
+
+
+def _sector_tag(industry: str | None) -> str | None:
+    """'31-33 Manufacturing' -> '#Manufacturing' (by the first sector code)."""
+    match = re.match(r"\s*(\d{2})", industry or "")
+    return SECTOR_TAGS.get(match.group(1)) if match else None
+
+
+def hashtags(notice: dict[str, Any]) -> str:
+    extra = (_county_tag(notice.get("county")), _sector_tag(notice.get("industry")))
+    return " ".join([TAGS, *(t for t in extra if t)])
 
 
 def _kind(layoff_closure: str | None) -> str:
@@ -32,7 +72,7 @@ def format_notice(notice: dict[str, Any]) -> str:
     )
     where = " · ".join(p for p in (notice.get("county"), people) if p)
     when = " · ".join(p for p in (f"Notice {notice['notice_date']}", _effective(notice)) if p)
-    tail = "\n".join(p for p in (where, when, TAGS) if p)
+    tail = "\n".join(p for p in (where, when, hashtags(notice)) if p)
 
     kind = _kind(notice.get("layoff_closure"))
     company = notice.get("company") or "Unknown company"
