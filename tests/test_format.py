@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from warnbot.format import MAX_LENGTH, format_notice, hashtags
+import pytest
+
+from warnbot.format import MAX_LENGTH, _company_tag, format_notice, hashtags
 
 
 def notice(**overrides: Any) -> dict[str, Any]:
@@ -25,7 +27,7 @@ def test_typical_notice() -> None:
         "Layoff (permanent): Example Corp\n"
         "Santa Clara County · 120 employees\n"
         "Notice 2026-11-14 · effective 2027-01-15\n"
-        "#CAWARN #layoffs #California #SantaClaraCounty #Tech"
+        "#CAWARN #layoffs #California #Example #SantaClaraCounty #Tech"
     )
 
 
@@ -46,7 +48,7 @@ def test_missing_fields_are_left_out() -> None:
     )
     assert text == (
         "WARN notice: Example Corp\nSanta Clara County\nNotice 2026-11-14\n"
-        "#CAWARN #layoffs #California #SantaClaraCounty"
+        "#CAWARN #layoffs #California #Example #SantaClaraCounty"
     )
 
 
@@ -54,14 +56,33 @@ def test_long_company_names_are_trimmed_to_fit() -> None:
     text = format_notice(notice(company="X" * 2000))
     assert len(text) <= MAX_LENGTH
     assert "…" in text
-    assert text.endswith("#CAWARN #layoffs #California #SantaClaraCounty #Tech")
+    assert text.endswith(
+        "#CAWARN #layoffs #California #SantaClaraCounty #Tech"
+    )  # name too long to tag
 
 
 def test_hashtags_from_county_and_sector() -> None:
     assert hashtags(notice(county="Los Angeles County", industry="31-33 Manufacturing")) == (
-        "#CAWARN #layoffs #California #LosAngelesCounty #Manufacturing"
+        "#CAWARN #layoffs #California #Example #LosAngelesCounty #Manufacturing"
     )
-    # A sector without a common tag, and no county, add nothing.
-    assert hashtags(notice(county=None, industry="81 Other Services")) == (
+    # A sector without a common tag, and no county or company, add nothing.
+    assert hashtags(notice(company=None, county=None, industry="81 Other Services")) == (
         "#CAWARN #layoffs #California"
     )
+
+
+@pytest.mark.parametrize(
+    ("company", "tag"),
+    [
+        ("TJX Companies, Inc. dba T.J. Maxx", "#TJMaxx"),
+        ("Uber Technologies, Inc. (1655 3rd Street)", "#UberTechnologies"),
+        ("Intel Corporation - Robert Noyce Building", "#Intel"),
+        ("AWCS, LLC (Cottonwood Post-Acute Rehab", "#AWCS"),
+        ("Acme L.L.C.", "#Acme"),
+        ("Café Rouge Inc", "#CaféRouge"),
+        ("123 LLC", None),
+        ("X" * 60, None),
+    ],
+)
+def test_company_tag(company: str, tag: str | None) -> None:
+    assert _company_tag(company) == tag

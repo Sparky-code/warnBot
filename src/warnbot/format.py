@@ -31,10 +31,48 @@ SECTOR_TAGS = {
 }
 
 
+LEGAL_SUFFIXES = {
+    "inc",
+    "incorporated",
+    "llc",
+    "corp",
+    "corporation",
+    "ltd",
+    "lp",
+    "llp",
+    "pc",
+    "pllc",
+}
+MAX_TAG = 40  # longer names make unreadable tags; leave them out
+
+
+def _camel_tag(words: list[str]) -> str | None:
+    tag = "".join(w[:1].upper() + w[1:] for w in words)
+    if not tag or not any(c.isalpha() for c in tag) or len(tag) > MAX_TAG:
+        return None
+    return "#" + tag
+
+
+def _company_tag(company: str | None) -> str | None:
+    """The public-facing company name as a tag.
+
+    'TJX Companies, Inc. dba T.J. Maxx' -> '#TJMaxx',
+    'Uber Technologies, Inc. (1655 3rd Street)' -> '#UberTechnologies',
+    'Intel Corporation - Robert Noyce Building' -> '#Intel'.
+    """
+    name = re.sub(r"\(.*", "", company or "")  # bracketed site or brand, even unclosed
+    name = re.split(r"\s(?:dba|d/b/a)\s", name, flags=re.IGNORECASE)[-1]
+    name = name.split(" - ")[0]  # " - Lodi", " - Maude Ave."
+    name = re.sub(r"['\u2019.]", "", name)  # Dreyer's, T.J., L.L.C.
+    words = re.findall(r"[^\W_]+", name)
+    while words and words[-1].lower() in LEGAL_SUFFIXES:
+        words.pop()
+    return _camel_tag(words)
+
+
 def _county_tag(county: str | None) -> str | None:
     """'Los Angeles County' -> '#LosAngelesCounty'."""
-    words = re.findall(r"[A-Za-z0-9]+", county or "")
-    return "#" + "".join(w[:1].upper() + w[1:] for w in words) if words else None
+    return _camel_tag(re.findall(r"[^\W_]+", county or ""))
 
 
 def _sector_tag(industry: str | None) -> str | None:
@@ -44,7 +82,11 @@ def _sector_tag(industry: str | None) -> str | None:
 
 
 def hashtags(notice: dict[str, Any]) -> str:
-    extra = (_county_tag(notice.get("county")), _sector_tag(notice.get("industry")))
+    extra = (
+        _company_tag(notice.get("company")),
+        _county_tag(notice.get("county")),
+        _sector_tag(notice.get("industry")),
+    )
     return " ".join([TAGS, *(t for t in extra if t)])
 
 
