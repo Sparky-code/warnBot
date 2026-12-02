@@ -8,7 +8,8 @@ name: Scheduled run
 
 on:
   schedule:
-    - cron: "0 14 * * *" # daily, 14:00 UTC; GitHub may start it some minutes late
+    - cron: "0 6 * * *" # daily, 06:00 California time; GitHub may start it some minutes late
+      timezone: America/Los_Angeles # follows PST/PDT, the time zone of the EDD report
   workflow_dispatch:
     inputs:
       dry_run:
