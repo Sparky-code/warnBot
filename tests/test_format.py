@@ -81,6 +81,8 @@ def test_hashtags_from_county_and_sector() -> None:
         ("Acme L.L.C.", "#Acme"),
         ("Café Rouge Inc", "#CaféRouge"),
         ("123 LLC", None),
+        ("Kaiser Foundation Hospitals and Kaiser Foundation Health Plan, Inc.", "#Kaiser"),
+        ("The Neil Jones Food Company", "#NeilJonesFoodCompany"),
         ("X" * 60, None),
     ],
 )

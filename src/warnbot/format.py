@@ -43,7 +43,7 @@ LEGAL_SUFFIXES = {
     "pc",
     "pllc",
 }
-MAX_TAG = 40  # longer names make unreadable tags; leave them out
+MAX_TAG = 40  # longer names make unreadable tags
 
 
 def _camel_tag(words: list[str]) -> str | None:
@@ -59,6 +59,7 @@ def _company_tag(company: str | None) -> str | None:
     'TJX Companies, Inc. dba T.J. Maxx' -> '#TJMaxx',
     'Uber Technologies, Inc. (1655 3rd Street)' -> '#UberTechnologies',
     'Intel Corporation - Robert Noyce Building' -> '#Intel'.
+    A name too long for a readable tag falls back to its first word.
     """
     name = re.sub(r"\(.*", "", company or "")  # bracketed site or brand, even unclosed
     name = re.split(r"\s(?:dba|d/b/a)\s", name, flags=re.IGNORECASE)[-1]
@@ -67,7 +68,9 @@ def _company_tag(company: str | None) -> str | None:
     words = re.findall(r"[^\W_]+", name)
     while words and words[-1].lower() in LEGAL_SUFFIXES:
         words.pop()
-    return _camel_tag(words)
+    if words and words[0].lower() == "the" and len(words) > 1:
+        words = words[1:]  # so a long name falls back to its first real word
+    return _camel_tag(words) or (_camel_tag(words[:1]) if len(words) > 1 else None)
 
 
 def _county_tag(county: str | None) -> str | None:
