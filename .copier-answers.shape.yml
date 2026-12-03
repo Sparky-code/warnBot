@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier; do not edit by hand.
-_commit: dd3765c
+_commit: v0.2.1
 _src_path: gh:Sparky-code/templates
 author: Sparky-code
 description: Posts new California WARN Act layoff notices to Mastodon.
@@ -7,7 +7,8 @@ is_job: true
 layer: shape
 license: UNLICENSED
 package_name: warnbot
-schedule: actions
 project_name: warnbot
+schedule: actions
 shape: python-cli
+state_backend: git-branch
 uses_claude: false

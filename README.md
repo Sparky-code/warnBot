@@ -101,6 +101,24 @@ GitHub emails you when a run fails, and so does ntfy if `NTFY_URL` is set.
 GitHub pauses schedules in public repos after 60 days without activity; the
 state commits count as activity.
 
+The setup is done only when a run **started by the schedule** has appeared;
+a manual run proves the job works, not the schedule. GitHub doesn't list the
+schedules it has registered, and a registration can be lost (for example
+during a GitHub Actions incident) while manual runs keep working. After the
+first cron time, this must print 1 or more:
+`gh api "repos/<owner>/<repo>/actions/runs?event=schedule" --jq .total_count`.
+If it prints 0, disable and re-enable the workflow
+(`gh workflow disable "Scheduled run"`, then `gh workflow enable "Scheduled run"`)
+to register it again, or push a change to the workflow file.
+
+After every run, failed or not, `ops/heartbeat.sh` re-arms a dead man's switch (the workflow's last step):
+it schedules an ntfy alert, "warnbot missed its schedule",
+`NTFY_DEADMAN_AFTER` ahead (26h), replacing the one the previous run
+scheduled. While runs keep coming, nothing is delivered; when the schedule
+stops firing, the alert arrives. A manual dry run only logs what it would
+schedule. It needs `NTFY_URL` and an ntfy server of version 2.16 or later.
+Keep the delay above the schedule's interval, and at most 3 days on ntfy.sh.
+
 ## Development
 
 ```bash

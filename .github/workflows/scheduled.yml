@@ -43,6 +43,7 @@ jobs:
       NTFY_URL: ${{ secrets.NTFY_URL }}
       MASTODON_HOST: ${{ vars.MASTODON_HOST }}
       MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+      NTFY_DEADMAN_AFTER: "26h" # dead man's switch: alert when no run has happened for this long (needs NTFY_URL); keep it above the cron interval
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
@@ -65,3 +66,9 @@ jobs:
       - name: Save state
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: ops/state.sh save "$DB"
+      - name: Re-arm the dead man's switch
+        # after every run, failed or not; a manual dry run only logs what it would schedule
+        if: ${{ !cancelled() }}
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: ops/heartbeat.sh warnbot
