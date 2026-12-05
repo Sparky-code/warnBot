@@ -14,6 +14,7 @@ INSERT INTO runs VALUES(2,'run','2026-12-02T11:26:32Z','2026-12-02T11:26:32Z',1,
 INSERT INTO runs VALUES(3,'intro','2026-12-02T11:38:56Z','2026-12-02T11:38:57Z',1,0,'posted the intro: https://mastodon.social/@warnbot/117716519285251330');
 INSERT INTO runs VALUES(4,'run','2026-12-02T13:45:21Z','2026-12-02T13:45:21Z',1,0,'622 rows, 0 new notices, 0 posted');
 INSERT INTO runs VALUES(5,'run','2026-12-04T21:44:39Z','2026-12-04T21:44:51Z',1,0,'639 rows, 18 new notices, 18 posted');
+INSERT INTO runs VALUES(6,'run','2026-12-05T21:39:20Z','2026-12-05T21:39:21Z',1,0,'639 rows, 0 new notices, 0 posted');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -1321,7 +1322,7 @@ CREATE TABLE announcements (
     );
 INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',5);
+INSERT INTO sqlite_sequence VALUES('runs',6);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
