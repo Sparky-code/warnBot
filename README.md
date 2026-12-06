@@ -80,7 +80,7 @@ uv run --env-file .env warnbot account         # which Mastodon account the toke
 
 ### Schedule
 
-`.github/workflows/scheduled.yml` runs the job daily at 06:00 Pacific time
+`.github/workflows/scheduled.yml` runs the job daily at 06:17 Pacific time
 (`America/Los_Angeles`, so it follows daylight saving) on GitHub Actions, so it
 doesn't depend on any machine being on. Each run restores the SQLite database
 from the `state` branch and saves it back afterwards
