@@ -16,6 +16,7 @@ INSERT INTO runs VALUES(4,'run','2026-12-02T13:45:21Z','2026-12-02T13:45:21Z',1,
 INSERT INTO runs VALUES(5,'run','2026-12-04T21:44:39Z','2026-12-04T21:44:51Z',1,0,'639 rows, 18 new notices, 18 posted');
 INSERT INTO runs VALUES(6,'run','2026-12-05T21:39:20Z','2026-12-05T21:39:21Z',1,0,'639 rows, 0 new notices, 0 posted');
 INSERT INTO runs VALUES(7,'run','2026-12-06T21:50:11Z','2026-12-06T21:50:11Z',1,0,'639 rows, 0 new notices, 0 posted');
+INSERT INTO runs VALUES(8,'run','2026-12-08T03:29:59Z','2026-12-08T03:30:00Z',0,0,replace('Client error ''403 Forbidden'' for url ''https://edd.ca.gov/siteassets/files/jobs_and_training/warn/warn_report1.xlsx''\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403','\n',char(10)));
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -1323,7 +1324,7 @@ CREATE TABLE announcements (
     );
 INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',7);
+INSERT INTO sqlite_sequence VALUES('runs',8);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
