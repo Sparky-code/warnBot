@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,12 +19,27 @@ pytestmark = pytest.mark.skipif(
 )
 
 
+def _env() -> dict[str, str]:
+    """The environment without git's own variables.
+
+    A git hook (such as pre-push) exports GIT_DIR and friends; a child git
+    would then act on the real repository instead of the throwaway one.
+    """
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 def _git(cwd: Path, *args: str) -> None:
-    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, env=_env())
 
 
 def _state(cwd: Path, cmd: str, path: Path) -> None:
-    subprocess.run(["bash", str(SCRIPT), cmd, str(path)], cwd=cwd, check=True, capture_output=True)
+    subprocess.run(
+        ["bash", str(SCRIPT), cmd, str(path)],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+        env=_env(),
+    )
 
 
 def test_restored_database_keeps_its_migration_version(tmp_path: Path) -> None:
