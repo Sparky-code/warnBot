@@ -17,6 +17,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("WARNBOT_DB", str(tmp_path / "app.db"))
     monkeypatch.delenv("NTFY_URL", raising=False)
+    monkeypatch.delenv("WARNBOT_REPORT_URL", raising=False)
 
 
 @pytest.fixture
@@ -38,6 +39,32 @@ def test_dry_run_then_status(report: Path) -> None:
 def test_first_real_run_seeds(report: Path) -> None:
     assert runner.invoke(app, ["run", "--file", str(report)]).exit_code == 0
     assert "notices: seeded 3" in runner.invoke(app, ["status"]).output
+
+
+def test_report_url_comes_from_the_environment(
+    report: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from warnbot import fetch
+
+    asked: list[str] = []
+
+    def fake_download(url: str) -> bytes:
+        asked.append(url)
+        return report.read_bytes()
+
+    def no_discovery() -> str:
+        raise AssertionError("the EDD page must not be read when a report URL is set")
+
+    monkeypatch.setattr(fetch, "download", fake_download)
+    monkeypatch.setattr(fetch, "find_report_url", no_discovery)
+    monkeypatch.setenv("WARNBOT_REPORT_URL", "https://relay.example/report")
+    result = runner.invoke(app, ["run", "--dry-run"])
+    assert result.exit_code == 0, result.output
+    assert asked == ["https://relay.example/report"]
+
+    # a local file still wins over the environment
+    assert runner.invoke(app, ["run", "--dry-run", "--file", str(report)]).exit_code == 0
+    assert len(asked) == 1
 
 
 def test_a_bad_report_fails_the_run(tmp_path: Path) -> None:

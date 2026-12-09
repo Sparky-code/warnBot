@@ -14,6 +14,7 @@ Posts new California WARN Act layoff notices to Mastodon.
 - `db.py` SQLite connection and the numbered migration list · `data/` local SQLite (git-ignored)
 - `pipeline.py` one run: `fetch.py` (find + download the EDD report) → `parse.py` → `store.py` (rows, notices, statuses) → `format.py` → `mastodon.py`
 - `tests/` pytest (`conftest.py` builds EDD-shaped workbooks; `test_live.py` hits the real EDD site, never posts) · `.github/workflows/scheduled.yml` schedule · `ops/state.sh` state branch
+- `worker/` Cloudflare Worker that relays the EDD report (EDD answers GitHub's runners with 403); the scheduled run reads it through the `WARNBOT_REPORT_URL` variable. Deploy: `cd worker && npx wrangler deploy`
 
 ## Rules
 

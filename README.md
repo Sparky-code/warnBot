@@ -10,7 +10,9 @@ Each run of `warnbot run`:
 1. **Finds the report** (`src/warnbot/fetch.py`): reads the link to the
    current report from the EDD WARN page. The file name changes between fiscal
    years (`warn_report.xlsx` became `warn_report1.xlsx`). The last known URL is
-   the fallback.
+   the fallback. On GitHub Actions the report comes through a small relay
+   (`worker/`, a Cloudflare Worker) set in `WARNBOT_REPORT_URL`, because EDD
+   answers GitHub's runners with 403.
 2. **Parses it** (`parse.py`): reads the "Detailed WARN Report" sheet, finding
    columns by header name so added or renamed columns don't break it. It skips
    the title and total rows and decodes HTML entities in names.

@@ -43,6 +43,7 @@ jobs:
       NTFY_URL: ${{ secrets.NTFY_URL }}
       MASTODON_HOST: ${{ vars.MASTODON_HOST }}
       MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+      WARNBOT_REPORT_URL: ${{ vars.WARNBOT_REPORT_URL }} # the relay in worker/: EDD answers GitHub's runners with 403; empty fetches EDD directly
       NTFY_DEADMAN_AFTER: "26h" # dead man's switch: alert when no run has happened for this long (needs NTFY_URL); keep it above the cron interval
     steps:
       - uses: actions/checkout@v7
