@@ -22,6 +22,10 @@ __pycache__/
 .ruff_cache/
 dist/
 
+# Cloudflare Worker (worker/)
+.wrangler/
+node_modules/
+
 # Credentials: no JSON key files in the repo root (an old Google
 # service-account key once leaked here)
 /*.json

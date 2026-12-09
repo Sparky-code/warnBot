@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -26,7 +27,10 @@ def run(
         int, typer.Option("--max", min=1, help="Most notices to post in this run.")
     ] = 20,
     report_url: Annotated[
-        str | None, typer.Option(help="Report URL instead of finding it on the EDD page.")
+        str | None,
+        typer.Option(
+            help="Report URL instead of finding it on the EDD page [env: WARNBOT_REPORT_URL]."
+        ),
     ] = None,
     file: Annotated[
         Path | None, typer.Option(exists=True, dir_okay=False, help="Local .xlsx report.")
@@ -35,6 +39,9 @@ def run(
     """Do one run: fetch the report, record new notices, post them."""
     if report_url and file:
         raise typer.BadParameter("use --report-url or --file, not both")
+    if not file:
+        # e.g. the relay in worker/, where EDD refuses the machine's own requests
+        report_url = report_url or os.environ.get("WARNBOT_REPORT_URL") or None
 
     conn = db.connect()
 

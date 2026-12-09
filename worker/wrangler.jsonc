@@ -1,0 +1,9 @@
+// Cloudflare Worker that relays the EDD WARN report (see src/index.js).
+// Deploy: cd worker && npx wrangler deploy
+{
+  "name": "warnbot-edd-relay",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}
