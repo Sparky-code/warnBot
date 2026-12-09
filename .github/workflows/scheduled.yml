@@ -8,7 +8,7 @@ name: Scheduled run
 
 on:
   schedule:
-    - cron: "17 6 * * *" # daily, 06:17 California time: off the hour, when GitHub's scheduler is busiest; it may still start hours late
+    - cron: "17 22 * * *" # 22:17 California time the evening before: GitHub has been starting runs ~8h late, so they land near 06:00; an on-time start just posts early
       timezone: America/Los_Angeles # follows PST/PDT, the time zone of the EDD report
   workflow_dispatch:
     inputs:
