@@ -64,16 +64,24 @@ jobs:
           if [ "$JOB" = "run" ]; then args+=(--max "$MAX"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           uv run warnbot "$JOB" "${args[@]}"
-      - name: Record Texas
+      - name: Record the other states
         # recorded, never posted (see src/warnbot/sources/); runs even when the
-        # California run failed, so one state's trouble does not hold up another
+        # California run failed, and one state's trouble does not stop the rest
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && (inputs.job || 'run') == 'run' }}
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          STATES: TX FL GA NY OH PA
         run: |
-          args=(--state TX)
-          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          uv run warnbot run "${args[@]}"
+          failed=""
+          for state in $STATES; do
+            args=(--state "$state")
+            if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+            uv run warnbot run "${args[@]}" || failed="$failed $state"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::failed for:$failed"
+            exit 1
+          fi
       - name: Save state
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: ops/state.sh save "$DB"
