@@ -63,12 +63,15 @@ def test_one_employers_notices_become_one_group() -> None:
         row("Pacific Gas and Electric Company", employees=2, state="TX"),
         row("Acme Corp", employees=50),
     ]
-    acme, pge = group(rows)
+    acme, pge, pge_texas = group(rows)
     assert (acme.name, acme.employees, acme.notices) == ("Acme Corp", 50, 1)
     assert pge.name == "Pacific Gas and Electric Company"
-    assert (pge.employees, pge.notices, pge.sites, pge.states) == (13, 4, 4, ["CA", "TX"])
+    assert (pge.state, pge.employees, pge.notices, pge.sites) == ("CA", 11, 3, 3)
     assert (pge.first_notice, pge.last_notice) == ("2026-11-03", "2026-11-05")
-    assert len(pge.names) == 4  # every name as filed is kept
+    assert len(pge.names) == 3  # every name as filed is kept
+    # grouping stays within a state; each group notes where else the company filed
+    assert (pge_texas.state, pge_texas.employees) == ("TX", 2)
+    assert (pge.other_states, pge_texas.other_states, acme.other_states) == (["TX"], ["CA"], [])
 
 
 def test_a_short_name_does_not_swallow_its_neighbours() -> None:

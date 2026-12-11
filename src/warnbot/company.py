@@ -4,7 +4,9 @@ Agencies record the name as filed, and one employer files under many: a
 site in brackets ("Constellis, LLC (1060 N Eastern Ave.)"), a place after a
 dash ("Pacific Gas and Electric Company - Rocklin"), a trading name, a store
 number, an amendment label. `company_key` reduces a name to what those have
-in common, so one employer's notices can be shown together.
+in common, so one employer's notices can be shown together. Grouping stays
+within a state: an employer with notices in three states is three groups,
+each noting the other two.
 
 Nothing is ever dropped for being hard to identify. A name the rules cannot
 simplify is its own company under its own key, and the name as filed is
@@ -95,12 +97,13 @@ def _merge_longer_keys(keys: Iterable[str]) -> dict[str, str]:
 
 @dataclass
 class Group:
-    """One company's rows from the rows given to `group`."""
+    """One company's rows in one state, from the rows given to `group`."""
 
     key: str
+    state: str
     name: str  # the shortest cleaned name among its rows
     names: list[str] = field(default_factory=list)  # every name as filed
-    states: list[str] = field(default_factory=list)
+    other_states: list[str] = field(default_factory=list)  # where else it has rows
     notices: int = 0
     sites: int = 0
     employees: int | None = None
@@ -110,21 +113,32 @@ class Group:
     effective_to: str | None = None
 
 
-def group(rows: Iterable[dict[str, Any]]) -> list[Group]:
-    """Rows grouped by company, largest first.
+def group(
+    rows: Iterable[dict[str, Any]], seen_in: Iterable[dict[str, Any]] | None = None
+) -> list[Group]:
+    """Rows grouped by company within each state, largest first.
+
+    `seen_in` widens where "other states" is looked for (a longer period's
+    rows, say) without adding those rows to the groups.
 
     Pass the rows of the period wanted (a week's new rows, say). A site that
     an agency lists again for an amendment is counted once, at its latest
     figure, so an amended notice does not double its employees.
     """
     rows = [r for r in rows if r.get("company")]
-    merged = _merge_longer_keys(company_key(r["company"]) for r in rows)
-    members: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    context = [r for r in (seen_in or []) if r.get("company")]
+    merged = _merge_longer_keys(company_key(r["company"]) for r in (*rows, *context))
+    members: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    states: dict[str, set[str]] = defaultdict(set)
     for row in rows:
-        members[merged[company_key(row["company"])]].append(row)
+        key, state = merged[company_key(row["company"])], str(row.get("state") or "CA")
+        members[key, state].append(row)
+        states[key].add(state)
+    for row in context:
+        states[merged[company_key(row["company"])]].add(str(row.get("state") or "CA"))
 
     groups: list[Group] = []
-    for key, items in members.items():
+    for (key, state), items in members.items():
         latest: dict[tuple[Any, ...], dict[str, Any]] = {}
         for row in sorted(
             items, key=lambda r: (r.get("processed_date") or "", r.get("first_seen") or "")
@@ -146,9 +160,10 @@ def group(rows: Iterable[dict[str, Any]]) -> list[Group]:
         groups.append(
             Group(
                 key=key,
+                state=state,
                 name=cleaned[0],
                 names=sorted({r["company"] for r in items}),
-                states=sorted({str(r.get("state") or "CA") for r in items}),
+                other_states=sorted(states[key] - {state}),
                 notices=len({r.get("notice_key") for r in items}),
                 sites=len(sites),
                 employees=sum(counts) if counts else None,
@@ -158,4 +173,4 @@ def group(rows: Iterable[dict[str, Any]]) -> list[Group]:
                 effective_to=effective[-1] if effective else None,
             )
         )
-    return sorted(groups, key=lambda g: (-(g.employees or 0), g.name))
+    return sorted(groups, key=lambda g: (-(g.employees or 0), g.name, g.state))

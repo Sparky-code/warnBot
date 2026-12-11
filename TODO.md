@@ -83,10 +83,15 @@ canonical company, its parent and, where public, an SEC identifier.
 - **Derived signals.** Notices with less than 60 days between the notice and
   effective dates, repeat filers, a countdown to the effective date, and
   layoffs that are large for the county.
-- **Weekly post, daily feed (proposed, owner to confirm).** One weekly
-  Mastodon post or thread covering every state, one line per company, with
-  the day-by-day detail in the feed. It would replace California's
-  per-notice posts, so it needs the owner's go-ahead.
+- **Daily site and feed (built).** `warnbot site` writes the page, Atom
+  feeds (all states and one per state) and JSON/CSV; the scheduled run
+  publishes it to GitHub Pages.
+- **Weekly post (built, not switched on).** `warnbot weekly` posts the ten
+  largest layoffs of the last complete week across all states, grouped by
+  company within a state, and links to the site. The owner decided on
+  2026-12-11 that it replaces California's per-notice posts once the site
+  is live: schedule it weekly and make California record-only in the same
+  change.
 - **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.

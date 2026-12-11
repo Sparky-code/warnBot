@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import os
 from pathlib import Path
 from typing import Annotated
@@ -115,6 +116,92 @@ def intro(
     try:
         ok = run_job(
             "intro",
+            work,
+            conn=conn,
+            lock_path=Path("data/run.lock"),
+            dry_run=dry_run,
+            max_items=1,
+            notify=ntfy_notifier(),
+            log=typer.echo,
+        )
+    finally:
+        conn.close()
+    if not ok:
+        raise typer.Exit(1)
+
+
+@app.command()
+def site(
+    out: Annotated[Path, typer.Option(help="Folder to write the site into.")] = Path("public"),
+    url: Annotated[
+        str | None, typer.Option(help="The site's public address [env: WARNBOT_SITE_URL].")
+    ] = None,
+) -> None:
+    """Build the public site (page, feeds, data files) from the state. Posts nothing."""
+    from . import site as builder
+
+    conn = db.connect()
+    try:
+        since = dt.datetime.now(dt.UTC).date() - dt.timedelta(days=builder.DAYS)
+        rows = Store(conn).recent_rows(since.isoformat())
+        address = url or os.environ.get("WARNBOT_SITE_URL") or builder.SITE_URL
+        counts = builder.build(rows, out, address)
+    finally:
+        conn.close()
+    typer.echo(
+        f"wrote {out}: {counts['rows']} rows, {counts['states']} states, {counts['days']} days"
+    )
+
+
+@app.command()
+def weekly(
+    dry_run: Annotated[bool, typer.Option(help="Show the post; post nothing.")] = False,
+    week: Annotated[
+        str | None, typer.Option(help="A day in the week to post, YYYY-MM-DD (default: last week).")
+    ] = None,
+    by: Annotated[
+        str, typer.Option(help="'seen': new to warnBot that week. 'notice': dated that week.")
+    ] = "seen",
+) -> None:
+    """Post the week's ten largest layoffs across all states, once per week."""
+    from . import weekly as post
+    from .company import group
+    from .mastodon import post_status
+
+    if week:
+        day = dt.date.fromisoformat(week)
+        start = day - dt.timedelta(days=day.weekday())
+        end = start + dt.timedelta(days=7)
+    else:
+        start, end = post.week_of(dt.datetime.now(dt.UTC).date())
+    key = post.week_key(start)
+    address = os.environ.get("WARNBOT_SITE_URL") or None
+    conn = db.connect()
+
+    def work(ctx: JobContext) -> str:
+        done = conn.execute("SELECT status_id FROM announcements WHERE key = ?", (key,)).fetchone()
+        if done:
+            return f"{key} already posted (status {done['status_id']})"
+        store = Store(conn)
+        rows = store.new_rows(start.isoformat(), end.isoformat(), by=by)
+        context = store.recent_rows((start - dt.timedelta(days=60)).isoformat())
+        groups = group(rows, seen_in=context)
+        if not groups:
+            return f"{key}: no new notices, nothing to post"
+        text = post.format_week(groups, start, address)
+        ctx.log(text)
+        if ctx.dry_run:
+            return f"would post {key}: {len(groups)} companies"
+        status = post_status(text, idempotency_key=f"warnbot-{key}")
+        conn.execute(
+            "INSERT INTO announcements (key, status_id) VALUES (?, ?)", (key, status["id"])
+        )
+        conn.commit()
+        return f"posted {key}: {status.get('url') or status['id']}"
+
+    try:
+        ok = run_job(
+            "weekly",
             work,
             conn=conn,
             lock_path=Path("data/run.lock"),

@@ -6,12 +6,12 @@ Posts new California WARN Act layoff notices to Mastodon.
 
 - Install: `uv sync`
 - Test: `uv run pytest` (network tests: `-m live`) · Types: `uv run mypy` · Lint/format: `uv run ruff check` / `uv run ruff format`
-- Run: `uv run --env-file .env warnbot run --dry-run` (another state: `--state TX`)
+- Run: `uv run --env-file .env warnbot run --dry-run` (another state: `--state TX`) · Site: `uv run warnbot site --out public` · Weekly post: `uv run --env-file .env warnbot weekly --dry-run`
 
 ## Layout
 
 - `src/warnbot/cli.py` commands (Typer) · `job.py` run lock, run record, failure alert
-- `company.py` company keys from names as filed, and rows grouped by company (not yet used by a run)
+- `company.py` company keys from names as filed, rows grouped by company within a state · `site.py` the public site (page, Atom feeds, data files; `site_assets/tokens.css` is vendored from Sparky-code/templates) · `weekly.py` the weekly top-ten post
 - `db.py` SQLite connection and the numbered migration list · `data/` local SQLite (git-ignored)
 - `pipeline.py` one run for one state: `sources/` (one source per state; `ca.py` uses `fetch.py` to find + download the EDD report and `parse.py` to read it; `tx.py`, `fl.py`, `ga.py`, `ny.py`, `oh.py`, `pa.py` read their agencies' own publications and are recorded, not posted) → `store.py` (rows, notices, statuses, per state) → `format.py` → `mastodon.py`
 - `tests/` pytest (`conftest.py` builds EDD-shaped workbooks; `test_live.py` hits the real EDD site, never posts) · `.github/workflows/scheduled.yml` schedule · `ops/state.sh` state branch
