@@ -54,6 +54,13 @@ each reading the state agency's own publication.
 Map the name as filed ("Archer Aviation Inc. (190 W. Tasman Drive)") to a
 canonical company, its parent and, where public, an SEC identifier.
 
+- **Grouping (started).** `company.py` gives the names one employer files
+  under a shared key and groups rows by company, so 62 PG&E notices in one
+  week are one item. Nothing is dropped for being hard to identify: a name
+  the rules cannot simplify is its own company, and the name as filed is
+  always kept. Next: store the key, and fill `ALIASES` (subsidiaries,
+  parents, renamings) from SEC data instead of by hand.
+
 - **SEC EDGAR.** Link each notice to any 8-K filed within about 30 days,
   especially Item 2.05 (exit and restructuring costs), and take reported
   headcount from the 10-K, so a layoff can be shown as a share of the
@@ -76,7 +83,10 @@ canonical company, its parent and, where public, an SEC identifier.
 - **Derived signals.** Notices with less than 60 days between the notice and
   effective dates, repeat filers, a countdown to the effective date, and
   layoffs that are large for the county.
-- **Alerts.** Per-state hashtags or accounts on Mastodon using the enriched
-  post text; other networks (such as Bluesky) or an email digest.
+- **Weekly post, daily feed (proposed, owner to confirm).** One weekly
+  Mastodon post or thread covering every state, one line per company, with
+  the day-by-day detail in the feed. It would replace California's
+  per-notice posts, so it needs the owner's go-ahead.
+- **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.
