@@ -29,8 +29,9 @@ def test_new_york_records_become_rows() -> None:
         "industry": "Accommodation and Food Services",
         "city": None,
         "region": "Albany-Rensselaer-Schenectady",
+        "notice_ref": "TL Cannon Management Corp. - Applebee's (Capital) | 2026-01-12",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS}
+    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_new_york_placeholders_are_left_blank() -> None:
@@ -104,3 +105,19 @@ def test_new_york_refuses_something_that_is_not_the_export(tmp_path: Path) -> No
         ny.load(None, path)
     with pytest.raises(ValueError, match="Not the New York WARN export"):
         ny.parse("")
+
+
+def test_a_region_holding_contact_details_is_dropped() -> None:
+    assert ny._region("Hempstead/Long Beach") == "Hempstead/Long Beach"
+    assert ny._region("Office of Someone, 100 Example St; someone@example.gov") is None
+    assert ny._region("Suite 1200, 10007") is None
+    assert ny._region("Not Found") is None
+
+
+def test_a_rescission_stays_with_the_notice_it_rescinds() -> None:
+    header = "Business Legal Name,Date of WARN Notice,Impacted Site Address\n"
+    rows = ny.parse(
+        header + "Acme Corp,1/12/2026,1 Main St\n" + "Acme Corp (Rescission),1/12/2026,1 Main St\n"
+    )
+    assert [r["company"] for r in rows] == ["Acme Corp", "Acme Corp (Rescission)"]
+    assert rows[0]["notice_ref"] == rows[1]["notice_ref"] == "Acme Corp | 2026-01-12"

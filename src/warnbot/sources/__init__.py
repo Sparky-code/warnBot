@@ -1,7 +1,8 @@
 """Where WARN notices come from: one source per state.
 
 Each source reads its state agency's own publication and returns rows in the
-shape store.py records (the keys of store.ROW_FIELDS, plus "state"). Sources
+shape store.py records (the keys of store.ROW_FIELDS and EXTRA_FIELDS, plus
+"state", and "notice_ref" or "date_precision" where they apply). Sources
 are government sites only; aggregators are never read.
 
 To add a state, write a module here with a SOURCE and register it in SOURCES.
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from warnbot.sources import ca, tx
+from warnbot.sources import ca, fl, ga, ny, pa, tx
 
 Rows = list[dict[str, Any]]
 
@@ -41,6 +42,30 @@ SOURCES: dict[str, Source] = {
         page=ca.PAGE,
         load=ca.load,
         posts=True,
+    ),
+    "FL": Source(
+        state="FL",
+        agency="FloridaCommerce",
+        page=fl.PAGE,
+        load=fl.load,
+    ),
+    "GA": Source(
+        state="GA",
+        agency="Technical College System of Georgia",
+        page=ga.PAGE,
+        load=ga.load,
+    ),
+    "NY": Source(
+        state="NY",
+        agency="New York State Department of Labor",
+        page=ny.PAGE,
+        load=ny.load,
+    ),
+    "PA": Source(
+        state="PA",
+        agency="Pennsylvania Department of Labor & Industry",
+        page=pa.PAGE,
+        load=pa.load,
     ),
     "TX": Source(
         state="TX",

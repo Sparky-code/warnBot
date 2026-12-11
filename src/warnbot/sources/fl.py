@@ -201,6 +201,9 @@ def parse(html: str) -> list[dict[str, Any]]:
                 "industry": " ".join(filter(None, record.get("Industry", []))) or None,
                 "city": city,
                 "region": None,
+                # One filing lists a row per worksite: the filing is the
+                # company and the date the state was notified.
+                "notice_ref": f"{company} | {notice_date}",
             }
         )
     return rows

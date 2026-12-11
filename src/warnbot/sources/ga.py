@@ -127,6 +127,9 @@ def parse(payload: Any, columns: tuple[str, ...] | list[str] = COLUMNS) -> list[
                 "industry": None,
                 "city": None,
                 "region": None,
+                # Two notices can share a company and a date (Walmart,
+                # 2024-06-14); the WARN ID tells them apart.
+                "notice_ref": _text(cell("gv_96")) or None,
             }
         )
     total = payload.get("recordsTotal")

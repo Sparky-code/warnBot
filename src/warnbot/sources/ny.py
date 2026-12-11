@@ -63,6 +63,7 @@ COLUMNS = {
 IGNORED = {"reason for layoff/closure", "index"}
 REQUIRED = ("company", "notice_date")
 _BLANK = {"", "n/a", "not found", "null"}
+_RESCISSION = re.compile(r"\s*\(rescission\)\s*$", re.IGNORECASE)
 
 
 def _text(value: Any) -> str:
@@ -97,6 +98,18 @@ def _county(value: Any) -> str:
     """'Kings' -> 'Kings County', the form California's report uses."""
     name = _known(value)
     return f"{name} County" if name and not name.lower().endswith("county") else name
+
+
+def _region(value: Any) -> str | None:
+    """The Workforce Development Area, unless the cell holds someone's contact details.
+
+    The field is typed by hand; one record has an official's office address
+    and email in it, which must not reach the public state branch.
+    """
+    region = _known(value)
+    if not region or "@" in region or len(region) > 80 or re.search(r"\d{3}", region):
+        return None
+    return region
 
 
 def parse(text: str) -> list[dict[str, Any]]:
@@ -137,7 +150,10 @@ def parse(text: str) -> list[dict[str, Any]]:
                 "address": _text(record.get("address")),
                 "industry": _known(record.get("industry")) or None,
                 "city": None,
-                "region": _known(record.get("region")) or None,
+                "region": _region(record.get("region")),
+                # One filing lists a row per worksite, and a rescission
+                # renames the business: all of them are one notice.
+                "notice_ref": f"{_RESCISSION.sub('', company)} | {notice_date}",
             }
         )
     return rows

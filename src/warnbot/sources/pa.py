@@ -80,6 +80,7 @@ _LABEL = re.compile(r"#?\s*([A-Z][A-Z /]{2,40}?)\s*:\s*(.*)")
 _NUMERIC_DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})\b")
 _WRITTEN_DATE = re.compile(r"\b([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})\b")
 _CITY = re.compile(r"(?:^|, )([A-Za-z][A-Za-z .'-]*?),? PA\b")
+_UPDATED = re.compile(r"\s*\(updated\)\s*$", re.IGNORECASE)
 _INVISIBLE = re.compile("[​‌‍⁠﻿]")
 
 
@@ -267,13 +268,14 @@ def parse(page: str) -> list[dict[str, Any]]:
             continue
         sites, strange = _sites(lines)
         unknown |= strange
+        notice_date = dt.date(int(year), number, 1).isoformat()
         for site in sites:
             address = ", ".join(site["address"])
             rows.append(
                 {
                     "state": STATE,
                     "county": _county(site.get("county", "")),
-                    "notice_date": dt.date(int(year), number, 1).isoformat(),
+                    "notice_date": notice_date,
                     "processed_date": None,
                     "effective_date": _date(site.get("effective_date", "")),
                     "company": company,
@@ -283,6 +285,11 @@ def parse(page: str) -> list[dict[str, Any]]:
                     "industry": None,
                     "city": _city(address),
                     "region": None,
+                    # The state publishes the month only; the day is a placeholder.
+                    "date_precision": "month",
+                    # A panel is one filing, whatever its sites; an amended
+                    # one is retitled "(UPDATED)" in place.
+                    "notice_ref": f"{_UPDATED.sub('', company)} | {notice_date[:7]}",
                 }
             )
     if unknown:

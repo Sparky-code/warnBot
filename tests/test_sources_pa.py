@@ -37,6 +37,8 @@ def test_pennsylvania_panels_become_rows() -> None:
         "industry": None,
         "city": "Westfield",
         "region": None,
+        "date_precision": "month",
+        "notice_ref": "Mountain Laurel Recovery Center | 2026-12",
     }
     assert (rows[1]["company"], rows[1]["effective_date"]) == ("Almo Corporation", "2027-02-05")
 

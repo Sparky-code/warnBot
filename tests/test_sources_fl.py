@@ -41,6 +41,7 @@ def test_florida_records_become_rows() -> None:
         "industry": "Manufacturing",
         "city": "MEDLEY",
         "region": None,
+        "notice_ref": "Pella’s CWS-SF LLC | 2026-12-04",
     }
 
 

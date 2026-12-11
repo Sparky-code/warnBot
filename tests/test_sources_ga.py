@@ -56,6 +56,7 @@ def test_load_reads_a_saved_answer() -> None:
         "industry": None,
         "city": None,
         "region": None,
+        "notice_ref": "GA202200071",
     }
 
 
