@@ -3,7 +3,8 @@
 Replaces the Google Sheet the bot used to read and write, so no Google
 credentials are needed.
 
-A *row* is one line of the EDD report. A *notice* is one filing, which can
+A *row* is one line of a state's report (California's EDD report was the
+first; `state` says which). A *notice* is one filing, which can
 span several rows (one company filed 17 rows with different effective dates
 for a single notice); rows are grouped into notices by company, address and
 notice date, and the bot posts once per notice.
@@ -50,12 +51,29 @@ def _sha(*parts: Any) -> str:
     return hashlib.sha256("\x1f".join(_norm(p) for p in parts).encode()).hexdigest()
 
 
+DEFAULT_STATE = "CA"
+
+
+def _state(row: dict[str, Any]) -> str:
+    return str(row.get("state") or DEFAULT_STATE).upper()
+
+
+def _scope(row: dict[str, Any]) -> tuple[str, ...]:
+    """What sets one state's keys apart from another's.
+
+    California's keys carry no state: they were issued before other states
+    existed, and changing them would make every posted notice look new.
+    """
+    state = _state(row)
+    return () if state == DEFAULT_STATE else (state,)
+
+
 def row_key(row: dict[str, Any]) -> str:
-    return _sha(*(row.get(f) for f in ROW_FIELDS))
+    return _sha(*_scope(row), *(row.get(f) for f in ROW_FIELDS))
 
 
 def notice_key(row: dict[str, Any]) -> str:
-    return _sha(row.get("company"), row.get("address"), row.get("notice_date"))
+    return _sha(*_scope(row), row.get("company"), row.get("address"), row.get("notice_date"))
 
 
 class Store:
@@ -65,8 +83,10 @@ class Store:
         self.db = conn
         self.db.row_factory = sqlite3.Row
 
-    def is_empty(self) -> bool:
-        return self.db.execute("SELECT 1 FROM rows LIMIT 1").fetchone() is None
+    def is_empty(self, state: str = DEFAULT_STATE) -> bool:
+        """True until the first rows of `state` are recorded (states are seeded one by one)."""
+        found = self.db.execute("SELECT 1 FROM rows WHERE state = ? LIMIT 1", (state.upper(),))
+        return found.fetchone() is None
 
     def record(self, rows: Iterable[dict[str, Any]], seed: bool) -> list[str]:
         """Store rows not seen before. Returns the keys of notices seen for the first time.
@@ -80,31 +100,31 @@ class Store:
         new_notices: list[str] = []
         with self.db:
             for row in rows:
-                nk = notice_key(row)
+                nk, state = notice_key(row), _state(row)
                 self.db.execute(
                     "INSERT OR IGNORE INTO rows"
-                    f" (row_key, notice_key, {', '.join(ROW_FIELDS)}, first_seen)"
-                    f" VALUES (?, ?, {', '.join('?' for _ in ROW_FIELDS)}, ?)",
-                    (row_key(row), nk, *(row.get(f) for f in ROW_FIELDS), now),
+                    f" (row_key, notice_key, state, {', '.join(ROW_FIELDS)}, first_seen)"
+                    f" VALUES (?, ?, ?, {', '.join('?' for _ in ROW_FIELDS)}, ?)",
+                    (row_key(row), nk, state, *(row.get(f) for f in ROW_FIELDS), now),
                 )
                 cur = self.db.execute(
-                    "INSERT OR IGNORE INTO notices (notice_key, status, first_seen)"
-                    " VALUES (?, ?, ?)",
-                    (nk, status, now),
+                    "INSERT OR IGNORE INTO notices (notice_key, state, status, first_seen)"
+                    " VALUES (?, ?, ?, ?)",
+                    (nk, state, status, now),
                 )
                 if cur.rowcount:
                     new_notices.append(nk)
         return new_notices
 
-    def pending(self, limit: int) -> list[dict[str, Any]]:
-        """Notices waiting to be posted, oldest notice date first, with their rows aggregated."""
+    def pending(self, limit: int, state: str = DEFAULT_STATE) -> list[dict[str, Any]]:
+        """One state's notices waiting to be posted, oldest notice date first, rows aggregated."""
         keys = [
             r["notice_key"]
             for r in self.db.execute(
                 """SELECT n.notice_key FROM notices n JOIN rows r USING (notice_key)
-                   WHERE n.status = 'pending'
+                   WHERE n.status = 'pending' AND n.state = ?
                    GROUP BY n.notice_key ORDER BY MIN(r.notice_date), MIN(r.first_seen) LIMIT ?""",
-                (limit,),
+                (state.upper(), limit),
             )
         ]
         return [self.notice(k) for k in keys]
@@ -123,6 +143,7 @@ class Store:
         known = [r["employees"] for r in rows if r["employees"] is not None]
         return {
             "notice_key": key,
+            "state": first["state"],
             "company": first["company"],
             "address": first["address"],
             "county": first["county"],

@@ -1,11 +1,12 @@
-"""One run of the pipeline: post new California WARN Act notices to Mastodon.
+"""One run of the pipeline: post one state's new WARN Act notices to Mastodon.
 
-Each run:
-  1. finds and downloads the current WARN report from the EDD site,
-  2. parses the detailed report into rows,
-  3. records rows not seen before in SQLite (the very first run only seeds:
-     everything already in the report is marked as seen, nothing is posted),
-  4. posts up to `max_posts` pending notices, one post per notice, oldest first.
+Each run, for one state (California unless told otherwise):
+  1. loads the state's current WARN report through its source (sources/),
+     as rows,
+  2. records rows not seen before in SQLite (a state's very first run only
+     seeds: everything already in the report is marked as seen, nothing is
+     posted),
+  3. posts up to `max_posts` pending notices, one post per notice, oldest first.
 
 The CLI (`warnbot run`) wraps this in the job runner, which holds the run
 lock, records the run and alerts on failure.
@@ -18,10 +19,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from warnbot import fetch
+from warnbot import sources
 from warnbot.format import format_notice
-from warnbot.parse import parse_report
-from warnbot.store import Store
+from warnbot.store import DEFAULT_STATE, Store
 
 Poster = Callable[[str, str], dict[str, Any]]
 
@@ -43,6 +43,7 @@ def run(
     dry_run: bool = False,
     report_url: str | None = None,
     report_file: str | Path | None = None,
+    state: str = DEFAULT_STATE,
     poster: Poster = _default_poster,
     log: Callable[[str], None] = print,
 ) -> dict[str, Any]:
@@ -51,14 +52,9 @@ def run(
     A dry run works on an in-memory copy of the database, so it changes no
     notice state. Raises PostsFailedError after the run if any post failed.
     """
-    if report_file:
-        data = Path(report_file).read_bytes()
-        source = str(report_file)
-    else:
-        source = report_url or fetch.find_report_url()
-        data = fetch.download(source)
-    rows = parse_report(data)
-    log(f"Parsed {len(rows)} rows from {source}")
+    source = sources.get(state)
+    rows, origin = source.load(report_url, report_file)
+    log(f"Parsed {len(rows)} {source.state} rows from {origin}")
 
     if dry_run:
         copy = sqlite3.connect(":memory:", autocommit=False)
@@ -67,7 +63,7 @@ def run(
     else:
         store = Store(conn)
     try:
-        seed = store.is_empty()
+        seed = store.is_empty(source.state)
         new = store.record(rows, seed=seed)
         if seed:
             log(f"First run: seeded {len(new)} existing notices without posting")
@@ -76,7 +72,7 @@ def run(
 
         posted = 0
         errors: list[str] = []
-        for notice in store.pending(max_posts):
+        for notice in store.pending(max_posts, source.state):
             text = format_notice(notice)
             if dry_run:
                 log(f"--- would post ({notice['rows']} row(s)) ---\n{text}\n")

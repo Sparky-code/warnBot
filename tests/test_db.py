@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sqlite3
 from pathlib import Path
 
 from warnbot import db
@@ -18,3 +19,22 @@ def test_migrate_is_idempotent(tmp_path: Path) -> None:
     assert db.migrate(conn) == len(db.MIGRATIONS)
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert "runs" in tables
+
+
+def test_rows_recorded_before_states_existed_become_california(tmp_path: Path) -> None:
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    for sql in db.MIGRATIONS[:3]:
+        old.executescript(sql)
+    old.execute(
+        "INSERT INTO rows (row_key, notice_key, notice_date, company, first_seen)"
+        " VALUES ('r', 'n', '2026-12-01', 'Acme', '2026-12-02')"
+    )
+    old.execute("INSERT INTO notices (notice_key, status, first_seen) VALUES ('n', 'posted', 'x')")
+    old.execute("PRAGMA user_version = 3")
+    old.commit()
+    old.close()
+
+    conn = db.connect(path)
+    assert conn.execute("SELECT state FROM rows").fetchone()[0] == "CA"
+    assert tuple(conn.execute("SELECT state, status FROM notices").fetchone()) == ("CA", "posted")

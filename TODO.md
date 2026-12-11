@@ -1,46 +1,67 @@
 # TODO
 
-- **Explore other ways to share the data.** Mastodon posts are one channel;
-  look at APIs and other methods that would let people use the notices, for
-  example:
-  - a public API or downloadable feed (JSON, CSV) of notices, kept as clean,
-    deduplicated data rather than EDD's raw report
-  - an RSS/Atom feed, which also lets people filter by county or company
-  - other networks (such as Bluesky) or an email digest
-  - a simple searchable site (such as GitHub Pages built from the state)
+The goal: make WARN data actionable and extend it from California to the
+whole US, improving on what aggregators such as layoffdata.com offer and
+enriching each notice with other public data.
 
-- **Analyze layoffdata.com in depth.** The "WARN Database": a national,
-  standardized collection of WARN notices running since 2020 (about 86,000
-  notices, 1996 to 2026, per its own figures; first look 2026-12-09). Start
-  from https://layoffdata.com/blog/ and answer:
-  - **California coverage.** It reports about 23,400 California notices from
-    2009 on. Where does that history come from (EDD's report only covers the
-    current fiscal year), and how soon after EDD publishes does a notice
-    appear there? Compare a sample with warnBot's state.
-  - **How it gets the data.** The site says notices are "manually pulled" and
-    names no method per state. Does it scrape EDD, and has it hit the same
-    403 block? Its update cadence is stated three ways (through the month,
-    weekly, monthly).
-  - **Schema.** Its API fields include effective date, layoff type,
-    temporary or permanent, union, region, county and industry. Which of
-    these does EDD's report carry that warnBot drops, and which would be
-    worth storing or posting?
-  - **Cleaning.** It describes no deduplication or company-name matching,
-    and its recent-layoffs table shows street addresses in the city field.
-    How do its California rows compare with warnBot's notice keys for
-    amended and duplicate notices?
-  - **Reuse terms.** The API and full CSV need a paid subscription (prices
-    not shown); academic access goes through Dewey Data. Read
-    /terms-of-service/ and /citations/: may warnBot link to or cite its
-    pages, and does anything limit a free feed of the same public records
-    (see the item above on sharing the data)?
-  - **Overlap.** It offers state and company pages, a recent-layoffs table
-    and a monthly newsletter, but no per-notice feed or social account was
-    found. Is a timely per-notice channel (Mastodon, RSS) the gap warnBot
-    fills, and is other-state coverage worth adding given it already exists
-    there?
-  - **Law changes.** Its California WARN post says SB 617 has required more
-    content in notices since 2026-01-01. Did EDD's report gain columns, and
-    does `parse.py` handle them?
-  - Pages not yet read: /data/, /california/, /citations/,
-    /terms-of-service/.
+Every source is a government one, read directly (state WARN agencies, SEC,
+BLS and so on). Aggregator sites are a reference for comparison only: never
+a feed, a backfill or a dependency.
+
+## 1. Ingest the whole US into one schema, largest states first
+
+One adapter per state behind a common notice schema (`src/warnbot/sources/`),
+each reading the state agency's own publication.
+
+- **Improve on the aggregators.** Keep both the notice date and the date the
+  agency processed it, split the city from the address, and group filings
+  that list several sites.
+- **Starting point.** [warn-scraper](https://github.com/biglocalnews/warn-scraper)
+  (Big Local News, Apache-2.0) has scrapers for 44 jurisdictions that read
+  the agencies directly. Decide per state whether to depend on it, port its
+  scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
+  North Carolina, West Virginia or Puerto Rico.
+- **Order.** California (done), then New York, Florida, Texas and
+  Pennsylvania: together about 55% of all notices.
+- **Access.** Check each agency's site before building its adapter. EDD
+  answers automated requests with 403, which is why California goes through
+  the relay in `worker/`.
+- **Posting.** A new state is ingested only. Posting it needs its own tags
+  (the post text says `#California` today) and the owner's go-ahead.
+- **Also.** Log any report header an adapter does not recognise: a new
+  column is dropped silently today, and California's SB 617 (in effect since
+  2026-01-01) may have added some.
+- **Done when** those five states load daily into the same tables, each with
+  a fixture-based test.
+
+## 2. Resolve each filer to a real entity and attach outside data
+
+Map the name as filed ("Archer Aviation Inc. (190 W. Tasman Drive)") to a
+canonical company, its parent and, where public, an SEC identifier.
+
+- **SEC EDGAR.** Link each notice to any 8-K filed within about 30 days,
+  especially Item 2.05 (exit and restructuring costs), and take reported
+  headcount from the 10-K, so a layoff can be shown as a share of the
+  company.
+- **Labour-market context.** BLS county unemployment and industry
+  employment, joined by county and NAICS sector, to show how large a layoff
+  is for the local sector.
+- **Other candidates.** USAspending for federal contractors; Department of
+  Labor H-1B filings for employers laying off while sponsoring visas.
+- **State size.** The state branch is public and must stay small. Decide
+  where enrichment tables live before adding them.
+- **Done when** every notice carries an entity ID, and public-company
+  notices carry a filing link and a share-of-workforce figure.
+
+## 3. Publish it so people can act on it
+
+- **Free feed and files.** Atom plus JSON or CSV, filterable by state,
+  county, company and sector, for example on GitHub Pages built from the
+  state.
+- **Derived signals.** Notices with less than 60 days between the notice and
+  effective dates, repeat filers, a countdown to the effective date, and
+  layoffs that are large for the county.
+- **Alerts.** Per-state hashtags or accounts on Mastodon using the enriched
+  post text; other networks (such as Bluesky) or an email digest.
+- **Done when** the feed is live from the state, and an entry shows the
+  company share, the local context and any short-notice flag.

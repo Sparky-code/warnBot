@@ -79,3 +79,35 @@ def test_pending_respects_the_limit(report_rows: list[list[Any]]) -> None:
     store = Store(db.connect(":memory:"))
     store.record(parsed(report_rows), seed=False)
     assert len(store.pending(1)) == 1
+
+
+def test_states_have_their_own_keys_and_are_seeded_one_by_one(
+    report_rows: list[list[Any]],
+) -> None:
+    store = Store(db.connect(":memory:"))
+    california = parsed(report_rows)
+    store.record(california, seed=True)
+    assert not store.is_empty("CA") and store.is_empty("NY")
+
+    # The same filing reported by another state is a different notice.
+    new_york = [{**r, "state": "NY"} for r in california]
+    new = store.record(new_york, seed=store.is_empty("NY"))
+    assert len(new) == 3
+    assert store.counts() == {"seeded": 6}
+
+    later = {**new_york[0], "company": "Later Corp", "state": "NY"}
+    store.record([later], seed=False)
+    assert store.pending(20) == []  # nothing pending for California
+    [notice] = store.pending(20, "ny")
+    assert (notice["company"], notice["state"]) == ("Later Corp", "NY")
+
+
+def test_california_keys_carry_no_state(report_rows: list[list[Any]]) -> None:
+    # Keys issued before other states existed must not change: a changed key
+    # would make every posted notice look new.
+    from warnbot.store import notice_key, row_key
+
+    plain = parsed(report_rows)[0]
+    assert notice_key(plain) == notice_key({**plain, "state": "CA"})
+    assert row_key(plain) == row_key({**plain, "state": "ca"})
+    assert notice_key(plain) != notice_key({**plain, "state": "NY"})

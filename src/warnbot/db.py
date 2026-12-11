@@ -62,6 +62,13 @@ MIGRATIONS: list[str] = [
         posted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
     );
     """,
+    # 4: which state a row and its notice come from (USPS code). Everything
+    # recorded before this was California.
+    """
+    ALTER TABLE rows ADD COLUMN state TEXT NOT NULL DEFAULT 'CA';
+    ALTER TABLE notices ADD COLUMN state TEXT NOT NULL DEFAULT 'CA';
+    CREATE INDEX notices_state ON notices (state, status);
+    """,
 ]
 
 

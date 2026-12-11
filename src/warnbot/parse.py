@@ -14,6 +14,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import io
+import logging
 import re
 import warnings
 from typing import Any
@@ -34,6 +35,8 @@ FIELDS: dict[str, tuple[str, ...]] = {
 }
 
 EXCEL_EPOCH = dt.date(1899, 12, 30)
+
+log = logging.getLogger(__name__)
 
 
 def _norm(value: Any) -> str:
@@ -83,6 +86,10 @@ def _header_map(row: tuple[Any, ...]) -> dict[str, int] | None:
             if name in aliases:
                 cols[field] = i
                 break
+    unknown = [n for i, n in enumerate(names) if n and i not in cols.values()]
+    if unknown:
+        # A column the EDD added or renamed: nothing reads it until FIELDS names it.
+        log.warning("Unrecognised report column(s), ignored: %s", ", ".join(unknown))
     return cols
 
 

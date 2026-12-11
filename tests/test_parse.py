@@ -56,3 +56,20 @@ def test_missing_sheet_or_header_is_an_error(report_rows: list[list[Any]]) -> No
         parse_report(make_report(report_rows, sheet="Something Else"))
     with pytest.raises(ValueError, match="header row"):
         parse_report(make_report([], headers=["Nothing", "Useful"], total=False))
+
+
+def test_an_unrecognised_column_is_reported(caplog: pytest.LogCaptureFixture) -> None:
+    headers = [*HEADERS, "Union\nRepresented"]
+    data = make_report(
+        [[*row("Acme Corp", "2026-12-01", "2027-02-01", 25), "Yes"]], headers=headers
+    )
+    with caplog.at_level("WARNING", logger="warnbot.parse"):
+        [parsed] = parse_report(data)
+    assert parsed["company"]
+    assert "union represented" in caplog.text
+
+
+def test_known_columns_are_not_reported(caplog: pytest.LogCaptureFixture) -> None:
+    with caplog.at_level("WARNING", logger="warnbot.parse"):
+        parse_report(make_report([row("Acme Corp", "2026-12-01", "2027-02-01", 25)]))
+    assert caplog.text == ""
