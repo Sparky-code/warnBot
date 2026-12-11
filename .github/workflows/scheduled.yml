@@ -66,22 +66,19 @@ jobs:
           uv run warnbot "$JOB" "${args[@]}"
       - name: Record the other states
         # recorded, never posted (see src/warnbot/sources/); runs even when the
-        # California run failed, and one state's trouble does not stop the rest
+        # California run failed. A state that fails is that state's failure
+        # alone: its run is recorded as failed and alerted (ntfy), the other
+        # states go on, and this step still passes
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && (inputs.job || 'run') == 'run' }}
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           STATES: TX FL GA NY OH PA
         run: |
-          failed=""
           for state in $STATES; do
             args=(--state "$state")
             if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-            uv run warnbot run "${args[@]}" || failed="$failed $state"
+            uv run warnbot run "${args[@]}" || echo "::warning title=$state failed::warnbot run --state $state failed; the other states were not affected"
           done
-          if [ -n "$failed" ]; then
-            echo "::error::failed for:$failed"
-            exit 1
-          fi
       - name: Save state
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: ops/state.sh save "$DB"

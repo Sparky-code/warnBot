@@ -134,3 +134,11 @@ def test_the_report_url_setting_is_californias_alone(
     result = runner.invoke(app, ["run", "--state", "tx"])
     assert result.exit_code == 0, result.output
     assert asked == [None]
+
+
+def test_a_failed_run_names_its_state(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}", encoding="utf-8")
+    assert runner.invoke(app, ["run", "--state", "tx", "--file", str(bad)]).exit_code == 1
+    status = runner.invoke(app, ["status"]).output
+    assert "run TX" in status and "FAILED" in status
