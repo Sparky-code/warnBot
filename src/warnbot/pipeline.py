@@ -1,4 +1,7 @@
-"""One run of the pipeline: post one state's new WARN Act notices to Mastodon.
+"""One run of the pipeline: record one state's new WARN Act notices.
+
+No state is posted notice by notice any more (see sources/); step 3 only
+applies to a source that sets `posts`.
 
 Each run, for one state (California unless told otherwise):
   1. loads the state's current WARN report through its source (sources/),

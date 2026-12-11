@@ -1,7 +1,7 @@
 [project]
 name = "warnbot"
 version = "0.1.0"
-description = "Posts new California WARN Act layoff notices to Mastodon."
+description = "Records WARN Act layoff notices from state agencies; builds a site and a weekly post."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [

@@ -91,5 +91,5 @@ def test_texas_refuses_something_that_is_not_a_record_list(tmp_path: Path) -> No
         sources.get("TX").load(None, write_texas(tmp_path, {"error": True}))
 
 
-def test_only_california_is_posted() -> None:
-    assert [s.state for s in sources.SOURCES.values() if s.posts] == ["CA"]
+def test_no_state_is_posted_notice_by_notice() -> None:
+    assert [s.state for s in sources.SOURCES.values() if s.posts] == []

@@ -14,7 +14,7 @@ from . import db, pipeline, sources
 from .job import JobContext, ntfy_notifier, run_job
 from .store import Store
 
-HELP = "Posts new California WARN Act layoff notices to Mastodon."
+HELP = "Records WARN Act layoff notices from state agencies; builds a site and a weekly post."
 
 app = typer.Typer(help=HELP, no_args_is_help=True)
 
@@ -182,6 +182,8 @@ def weekly(
         done = conn.execute("SELECT status_id FROM announcements WHERE key = ?", (key,)).fetchone()
         if done:
             return f"{key} already posted (status {done['status_id']})"
+        if start < post.FIRST_WEEK and not week:
+            return f"{key} is before the weekly post began ({post.FIRST_WEEK}); nothing to post"
         store = Store(conn)
         rows = store.new_rows(start.isoformat(), end.isoformat(), by=by)
         context = store.recent_rows((start - dt.timedelta(days=60)).isoformat())
