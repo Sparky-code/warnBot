@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from warnbot.sources import ca
+from warnbot.sources import ca, tx
 
 Rows = list[dict[str, Any]]
 
@@ -29,6 +29,9 @@ class Source:
     # (url, file) -> (rows, where they came from). Both optional: with
     # neither, the source finds its report itself.
     load: Callable[[str | None, str | Path | None], tuple[Rows, str]]
+    # False: notices are recorded but never posted. A state starts this way;
+    # posting it needs post text that fits the state and the owner's go-ahead.
+    posts: bool = False
 
 
 SOURCES: dict[str, Source] = {
@@ -37,6 +40,13 @@ SOURCES: dict[str, Source] = {
         agency="California Employment Development Department",
         page=ca.PAGE,
         load=ca.load,
+        posts=True,
+    ),
+    "TX": Source(
+        state="TX",
+        agency="Texas Workforce Commission",
+        page=tx.PAGE,
+        load=tx.load,
     ),
 }
 

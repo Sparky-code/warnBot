@@ -21,8 +21,13 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** California (done), then New York, Florida, Texas and
+- **Order.** California (done) and Texas (recorded by `warnbot run --state
+  TX`, not yet in the scheduled run), then New York, Florida and
   Pennsylvania: together about 55% of all notices.
+- **Texas.** Read from the Workforce Commission's dataset on
+  data.texas.gov, because twc.texas.gov answers automated requests with a
+  browser challenge. Adding it to the schedule takes the state from about
+  0.5 MB to 2 MB (2,400 notices from 2019 on).
 - **Access.** Check each agency's site before building its adapter. EDD
   answers automated requests with 403, which is why California goes through
   the relay in `worker/`.

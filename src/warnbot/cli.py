@@ -9,7 +9,7 @@ from typing import Annotated
 import httpx
 import typer
 
-from . import db, pipeline
+from . import db, pipeline, sources
 from .job import JobContext, ntfy_notifier, run_job
 from .store import Store
 
@@ -33,13 +33,21 @@ def run(
         ),
     ] = None,
     file: Annotated[
-        Path | None, typer.Option(exists=True, dir_okay=False, help="Local .xlsx report.")
+        Path | None,
+        typer.Option(exists=True, dir_okay=False, help="Local report file (.xlsx; Texas: .json)."),
     ] = None,
+    state: Annotated[
+        str, typer.Option(help="State to run, by USPS code. Only California is posted.")
+    ] = "CA",
 ) -> None:
-    """Do one run: fetch the report, record new notices, post them."""
+    """Do one run for one state: fetch its report, record new notices, post them."""
+    try:
+        state = sources.get(state).state
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from None
     if report_url and file:
         raise typer.BadParameter("use --report-url or --file, not both")
-    if not file:
+    if not file and state == "CA":
         # e.g. the relay in worker/, where EDD refuses the machine's own requests
         report_url = report_url or os.environ.get("WARNBOT_REPORT_URL") or None
 
@@ -52,6 +60,7 @@ def run(
             dry_run=ctx.dry_run,
             report_url=report_url,
             report_file=file,
+            state=state,
             log=ctx.log,
         )
         return pipeline.describe(summary)

@@ -111,3 +111,11 @@ def test_california_keys_carry_no_state(report_rows: list[list[Any]]) -> None:
     assert notice_key(plain) == notice_key({**plain, "state": "CA"})
     assert row_key(plain) == row_key({**plain, "state": "ca"})
     assert notice_key(plain) != notice_key({**plain, "state": "NY"})
+
+
+def test_outside_california_the_city_tells_rows_apart() -> None:
+    store = Store(db.connect(":memory:"))
+    base = {"state": "TX", "company": "Acme", "notice_date": "2026-12-01", "employees": 5}
+    store.record([{**base, "city": "Austin"}, {**base, "city": "Waco"}], seed=False)
+    [notice] = store.pending(20, "TX")  # one filing, two sites
+    assert (notice["rows"], notice["employees"], notice["city"]) == (2, 10, "Austin")

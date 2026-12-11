@@ -63,10 +63,13 @@ def run(
     else:
         store = Store(conn)
     try:
-        seed = store.is_empty(source.state)
+        first = store.is_empty(source.state)
+        seed = first or not source.posts
         new = store.record(rows, seed=seed)
-        if seed:
+        if first:
             log(f"First run: seeded {len(new)} existing notices without posting")
+        elif not source.posts:
+            log(f"{len(new)} new notices recorded; {source.state} is not posted")
         else:
             log(f"{len(new)} new notices")
 
@@ -92,9 +95,11 @@ def run(
             store.db.close()
 
     summary = {
+        "state": source.state,
         "rows": len(rows),
         "new": len(new),
-        "seeded": seed,
+        "seeded": first,
+        "posts": source.posts,
         "posted": posted,
         "failed": len(errors),
         "status": counts,
@@ -107,6 +112,12 @@ def run(
 
 def describe(summary: dict[str, Any]) -> str:
     """One line for the run record."""
+    # California's lines keep their original wording; other states are named.
+    prefix = "" if summary["state"] == DEFAULT_STATE else f"{summary['state']}: "
     if summary["seeded"]:
-        return f"seeded {summary['new']} notices from {summary['rows']} rows"
-    return f"{summary['rows']} rows, {summary['new']} new notices, {summary['posted']} posted"
+        return f"{prefix}seeded {summary['new']} notices from {summary['rows']} rows"
+    if not summary["posts"]:
+        return f"{prefix}{summary['rows']} rows, {summary['new']} new notices, not posted"
+    return (
+        f"{prefix}{summary['rows']} rows, {summary['new']} new notices, {summary['posted']} posted"
+    )
