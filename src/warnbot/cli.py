@@ -67,7 +67,8 @@ def run(
 
     try:
         ok = run_job(
-            "run",
+            # the record and the failure alert say which state, apart from California's
+            "run" if state == "CA" else f"run {state}",
             work,
             conn=conn,
             lock_path=Path("data/run.lock"),

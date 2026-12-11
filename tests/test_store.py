@@ -119,3 +119,34 @@ def test_outside_california_the_city_tells_rows_apart() -> None:
     store.record([{**base, "city": "Austin"}, {**base, "city": "Waco"}], seed=False)
     [notice] = store.pending(20, "TX")  # one filing, two sites
     assert (notice["rows"], notice["employees"], notice["city"]) == (2, 10, "Austin")
+
+
+def test_a_source_can_say_what_one_filing_is() -> None:
+    store = Store(db.connect(":memory:"))
+    site = {"state": "NY", "company": "Acme", "notice_date": "2026-12-01", "notice_ref": "Acme | 1"}
+    rows = [
+        {**site, "address": "1 Main St", "employees": 5},
+        {**site, "address": "2 Side St", "employees": 7},
+        {**site, "company": "Acme (Rescission)", "address": "1 Main St", "employees": 0},
+        {**site, "address": "9 Other St", "employees": 1, "notice_ref": "Acme | 2"},
+    ]
+    assert len(store.record(rows, seed=False)) == 2
+    notices = sorted((n["rows"], n["employees"]) for n in store.pending(20, "NY"))
+    assert notices == [(1, 1), (3, 12)]
+
+
+def test_optional_fields_leave_earlier_keys_alone() -> None:
+    from warnbot.store import notice_key, row_key
+
+    texas = {"state": "TX", "company": "Acme", "notice_date": "2026-12-01", "city": "Waco"}
+    unset = {**texas, "notice_ref": None, "date_precision": None}
+    assert (row_key(texas), notice_key(texas)) == (row_key(unset), notice_key(unset))
+    assert row_key(texas) != row_key({**texas, "date_precision": "month"})
+
+
+def test_date_precision_is_kept_with_the_notice() -> None:
+    store = Store(db.connect(":memory:"))
+    row = {"state": "PA", "company": "Acme", "notice_date": "2026-12-01", "date_precision": "month"}
+    store.record([row], seed=False)
+    [notice] = store.pending(20, "PA")
+    assert notice["date_precision"] == "month"

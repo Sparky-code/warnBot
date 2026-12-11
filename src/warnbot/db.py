@@ -76,6 +76,14 @@ MIGRATIONS: list[str] = [
     ALTER TABLE rows ADD COLUMN city TEXT;
     ALTER TABLE rows ADD COLUMN region TEXT;
     """,
+    # 6: what identifies a filing where a source can say (an agency's own
+    # notice ID, or the source's idea of one filing), and how exact the
+    # notice date is ('month' where a state publishes only the month; NULL
+    # means the day is as published)
+    """
+    ALTER TABLE rows ADD COLUMN notice_ref TEXT;
+    ALTER TABLE rows ADD COLUMN date_precision TEXT;
+    """,
 ]
 
 

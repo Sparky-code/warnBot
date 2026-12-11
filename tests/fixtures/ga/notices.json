@@ -1,0 +1,102 @@
+{
+ "draw": 1,
+ "recordsTotal": 5,
+ "recordsFiltered": 5,
+ "data": [
+  [
+   "<a data-gv-export-label=\"1\" href=\"https://www.tcsg.edu/warn-public-view/entry/41068/\">GA202200071</a>",
+   "Dexter Axle Company",
+   "January 17, 2023",
+   "67",
+   ""
+  ],
+  {
+   "0": "<a data-gv-export-label=\"1\" href=\"https://www.tcsg.edu/warn-public-view/entry/41138/\">GA202200072</a>",
+   "1": "OA Logistics",
+   "2": "January 18, 2023",
+   "3": "345",
+   "4": "",
+   "gv_marker": [
+    {
+     "mode": "address",
+     "entry_id": 41138,
+     "address_field_id": 9,
+     "lat_field_id": null,
+     "long_field_id": null,
+     "lat": 32.1778416,
+     "long": -81.1876873,
+     "icon": null,
+     "url": "https://www.tcsg.edu/warn-public-view/entry/41138/",
+     "content": null,
+     "has_infowindow": false
+    }
+   ]
+  },
+  {
+   "0": "<a data-gv-export-label=\"1\" href=\"https://www.tcsg.edu/warn-public-view/entry/48896/\">GA202200091</a>",
+   "1": "Bed Bath &amp; Beyond Inc",
+   "2": "April 25, 2023",
+   "3": "1000",
+   "4": "",
+   "gv_marker": [
+    {
+     "mode": "address",
+     "entry_id": 48896,
+     "address_field_id": 9,
+     "lat_field_id": null,
+     "long_field_id": null,
+     "lat": 40.6973678,
+     "long": -74.3044599,
+     "icon": null,
+     "url": "https://www.tcsg.edu/warn-public-view/entry/48896/",
+     "content": null,
+     "has_infowindow": false
+    }
+   ]
+  },
+  {
+   "0": "<a data-gv-export-label=\"1\" href=\"https://www.tcsg.edu/warn-public-view/entry/92174/\">GA202600030</a>",
+   "1": "KPS Global LLC",
+   "2": "November 17, 2026",
+   "3": "82",
+   "4": "",
+   "gv_marker": [
+    {
+     "mode": "address",
+     "entry_id": 92174,
+     "address_field_id": 9,
+     "lat_field_id": null,
+     "long_field_id": null,
+     "lat": 33.672192,
+     "long": -83.9884502,
+     "icon": null,
+     "url": "https://www.tcsg.edu/warn-public-view/entry/92174/",
+     "content": null,
+     "has_infowindow": false
+    }
+   ]
+  },
+  {
+   "0": "<a data-gv-export-label=\"1\" href=\"https://www.tcsg.edu/warn-public-view/entry/92310/\">GA202600031</a>",
+   "1": "Flock",
+   "2": "December 2, 2026",
+   "3": "391",
+   "4": "",
+   "gv_marker": [
+    {
+     "mode": "address",
+     "entry_id": 92310,
+     "address_field_id": 9,
+     "lat_field_id": null,
+     "long_field_id": null,
+     "lat": 33.8439101,
+     "long": -84.4275853,
+     "icon": null,
+     "url": "https://www.tcsg.edu/warn-public-view/entry/92310/",
+     "content": null,
+     "has_infowindow": false
+    }
+   ]
+  }
+ ]
+}

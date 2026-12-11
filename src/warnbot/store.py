@@ -9,6 +9,12 @@ span several rows (one company filed 17 rows with different effective dates
 for a single notice); rows are grouped into notices by company, address and
 notice date, and the bot posts once per notice.
 
+What identifies a filing differs by state, so a source may say it itself
+with `notice_ref`, and rows with the same one are one notice: Georgia issues
+a WARN ID; New York and Florida list one row per worksite, so the filing is
+the company and the date; Pennsylvania gives only the month, and retitles an
+amended notice.
+
 Rows are never deleted, even when a later report no longer has them: the
 state, not the report, is the record of what was published and posted (see
 sources/ca.py for the EDD taking rows back out).
@@ -58,6 +64,10 @@ def _sha(*parts: Any) -> str:
 # Stored like ROW_FIELDS, but part of a row's key only outside California (see _scope).
 EXTRA_FIELDS = ("city", "region")
 
+# Stored too, and part of a row's key only where a source sets them, so that
+# keys issued before they existed stay as they are.
+OPTIONAL_FIELDS = ("notice_ref", "date_precision")
+
 DEFAULT_STATE = "CA"
 
 
@@ -78,10 +88,13 @@ def _scope(row: dict[str, Any]) -> tuple[str, ...]:
 def row_key(row: dict[str, Any]) -> str:
     scope = _scope(row)
     extra = (row.get(f) for f in EXTRA_FIELDS) if scope else ()
-    return _sha(*scope, *(row.get(f) for f in ROW_FIELDS), *extra)
+    optional = (f"{f}={row[f]}" for f in OPTIONAL_FIELDS if row.get(f))
+    return _sha(*scope, *(row.get(f) for f in ROW_FIELDS), *extra, *optional)
 
 
 def notice_key(row: dict[str, Any]) -> str:
+    if row.get("notice_ref"):
+        return _sha(_state(row), "notice_ref", row["notice_ref"])
     return _sha(*_scope(row), row.get("company"), row.get("address"), row.get("notice_date"))
 
 
@@ -110,7 +123,7 @@ class Store:
         with self.db:
             for row in rows:
                 nk, state = notice_key(row), _state(row)
-                fields = (*ROW_FIELDS, *EXTRA_FIELDS)
+                fields = (*ROW_FIELDS, *EXTRA_FIELDS, *OPTIONAL_FIELDS)
                 self.db.execute(
                     "INSERT OR IGNORE INTO rows"
                     f" (row_key, notice_key, state, {', '.join(fields)}, first_seen)"
@@ -157,6 +170,7 @@ class Store:
             "company": first["company"],
             "address": first["address"],
             "city": first["city"],
+            "date_precision": first["date_precision"],
             "county": first["county"],
             "notice_date": first["notice_date"],
             "layoff_closure": first["layoff_closure"],
