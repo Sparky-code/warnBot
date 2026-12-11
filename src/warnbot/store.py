@@ -9,6 +9,10 @@ span several rows (one company filed 17 rows with different effective dates
 for a single notice); rows are grouped into notices by company, address and
 notice date, and the bot posts once per notice.
 
+Rows are never deleted, even when a later report no longer has them: the
+state, not the report, is the record of what was published and posted (see
+sources/ca.py for the EDD taking rows back out).
+
 Notice status:
   seeded   already in the report on the first run; never posted
   pending  new; waiting to be posted
