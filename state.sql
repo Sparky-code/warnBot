@@ -27,6 +27,14 @@ INSERT INTO runs VALUES(15,'run GA','2026-12-11T06:51:06Z','2026-12-11T06:51:20Z
 INSERT INTO runs VALUES(16,'run NY','2026-12-11T06:51:20Z','2026-12-11T06:51:22Z',1,0,'NY: seeded 368 notices from 954 rows');
 INSERT INTO runs VALUES(17,'run OH','2026-12-11T06:51:22Z','2026-12-11T06:51:22Z',1,0,'OH: seeded 83 notices from 83 rows');
 INSERT INTO runs VALUES(18,'run PA','2026-12-11T06:51:22Z','2026-12-11T06:51:23Z',1,0,'PA: seeded 320 notices from 326 rows');
+INSERT INTO runs VALUES(19,'run','2026-12-11T23:41:52Z','2026-12-11T23:41:54Z',1,0,'655 rows, 3 new notices, not posted');
+INSERT INTO runs VALUES(20,'run TX','2026-12-11T23:41:54Z','2026-12-11T23:41:55Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(21,'run FL','2026-12-11T23:41:55Z','2026-12-11T23:43:35Z',1,0,'FL: 496 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(22,'run GA','2026-12-11T23:43:35Z','2026-12-11T23:43:54Z',1,0,'GA: 295 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(23,'run NY','2026-12-11T23:43:54Z','2026-12-11T23:43:56Z',1,0,'NY: 954 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(24,'run OH','2026-12-11T23:43:56Z','2026-12-11T23:43:56Z',1,0,'OH: 84 rows, 1 new notices, not posted');
+INSERT INTO runs VALUES(25,'run PA','2026-12-11T23:43:57Z','2026-12-11T23:43:57Z',1,0,'PA: 326 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(26,'weekly','2026-12-11T23:43:57Z','2026-12-11T23:43:57Z',1,0,'weekly:2026-W49 is before the weekly post began (2026-12-07); nothing to post');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -5260,6 +5268,10 @@ INSERT INTO "rows" VALUES('fb92e3c60e15374e4288db4d75ac3c50ae036205c69e38ca68435
 INSERT INTO "rows" VALUES('3be1537815b83e9a32e09ea54dc48f09534d31c9027f8a0cccf6dd4718135e69','dee4963afe4d4f171262e72e11776eedacdb8a677f6a2479b8e1e0f899b78393','Montgomery County','2023-01-01',NULL,'2023-03-15','Finance of America Holdings, LLC','Layoffs',43,'1 West Elm Street, Conshohocken, PA 19428',NULL,'2026-12-11T06:51:23+00:00','PA','Conshohocken',NULL,'Finance of America Holdings, LLC | 2023-01','month');
 INSERT INTO "rows" VALUES('4a38281f1a623deff6b074c089747e8ab7a1786f3a7ae31520dd7808ce7189cb','59eea881781473fbfff1a0fa8fe0814dde63affce114b31b9de9bb2e849633ae','Allegheny County','2023-01-01',NULL,'2023-01-11','Ascent Tubular Products','Layoff',114,'1001 East Waterfront Drive, Munhall, PA 15120',NULL,'2026-12-11T06:51:23+00:00','PA','Munhall',NULL,'Ascent Tubular Products | 2023-01','month');
 INSERT INTO "rows" VALUES('9f5979e69c1b700463805bfef815eb4be877b387e6b702f2a98e2eba8523e42f','d5a6570b51819d4eec3503f979f01825288da5dfd1606881ac655997a94ee0b6','Cambria County','2023-01-01',NULL,'2023-01-23','Qualfon','Layoff',206,'1003 Broad Street, #101, Johnstown, PA 15906',NULL,'2026-12-11T06:51:23+00:00','PA','Johnstown',NULL,'Qualfon | 2023-01','month');
+INSERT INTO "rows" VALUES('c49cd6555f65c0fbd0744f3da0bb7b920da9b433cd3e493521cd3e613604bea4','83d7149af691217a1a16b98c94a763102ccab8c6e09e0c69182dc7454bcacaaf','Los Angeles County','2026-12-08','2026-12-08','2027-01-08','Vevo, LLC','Closure Permanent',33,'13160 Mindanao Way, Ste. 100B Marina Del Rey CA 90292','51 Information','2026-12-11T23:41:54+00:00','CA',NULL,NULL,NULL,NULL);
+INSERT INTO "rows" VALUES('b5c65b984bfee873ad367240c3c2633b73d08f0d912651577aab44a11fbc8053','551d1e3e3275d035704f15cd9d8e86761bdeb4598e48676813f7ec7998b2cd18','San Diego County','2026-12-09','2026-12-09','2027-02-08','Sapporo U.S.A.','Closure Permanent',2,'2005 Harmony Grove Rd. Escondido CA 92029','42 Wholesale Trade','2026-12-11T23:41:54+00:00','CA',NULL,NULL,NULL,NULL);
+INSERT INTO "rows" VALUES('aead75b53d9beffeec060eb030d919e0d4986a0e2350cbf74a46e3950ec93f0a','0ddc3a69f7f683fee35ff4fe1d29dd610b67286cf13064776591edd02ff1cd3b','Los Angeles County','2026-12-09','2026-12-09','2027-02-02','Enagic USA, Inc.','Closure Permanent',49,'4115 Spencer Street Torrance CA 90503','48-49 Transportation and Warehousing','2026-12-11T23:41:54+00:00','CA',NULL,NULL,NULL,NULL);
+INSERT INTO "rows" VALUES('aeab38461e56ffee770f3aef34434e047d9a0ba930daa0467862810d1ef60191','30ec9769e87d9c5809ac1cc7d5c60f098fdc7a647684544de4023a126aa14048','Hamilton County','2026-12-10',NULL,'2027-02-01','Kroger Company','Layoff',6,'',NULL,'2026-12-11T23:43:56+00:00','OH','Blue Ash',NULL,'Kroger Company | 2026-12-10',NULL);
 CREATE TABLE notices (
         notice_key  TEXT PRIMARY KEY,
         status      TEXT NOT NULL CHECK (status IN ('seeded', 'pending', 'posted', 'failed')),
@@ -9626,6 +9638,10 @@ INSERT INTO notices VALUES('86ec47a0e39b993a94bf0751671e7ad6413eb563b9f6d37ca1ef
 INSERT INTO notices VALUES('dee4963afe4d4f171262e72e11776eedacdb8a677f6a2479b8e1e0f899b78393','seeded','2026-12-11T06:51:23+00:00',NULL,NULL,0,NULL,'PA');
 INSERT INTO notices VALUES('59eea881781473fbfff1a0fa8fe0814dde63affce114b31b9de9bb2e849633ae','seeded','2026-12-11T06:51:23+00:00',NULL,NULL,0,NULL,'PA');
 INSERT INTO notices VALUES('d5a6570b51819d4eec3503f979f01825288da5dfd1606881ac655997a94ee0b6','seeded','2026-12-11T06:51:23+00:00',NULL,NULL,0,NULL,'PA');
+INSERT INTO notices VALUES('83d7149af691217a1a16b98c94a763102ccab8c6e09e0c69182dc7454bcacaaf','seeded','2026-12-11T23:41:54+00:00',NULL,NULL,0,NULL,'CA');
+INSERT INTO notices VALUES('551d1e3e3275d035704f15cd9d8e86761bdeb4598e48676813f7ec7998b2cd18','seeded','2026-12-11T23:41:54+00:00',NULL,NULL,0,NULL,'CA');
+INSERT INTO notices VALUES('0ddc3a69f7f683fee35ff4fe1d29dd610b67286cf13064776591edd02ff1cd3b','seeded','2026-12-11T23:41:54+00:00',NULL,NULL,0,NULL,'CA');
+INSERT INTO notices VALUES('30ec9769e87d9c5809ac1cc7d5c60f098fdc7a647684544de4023a126aa14048','seeded','2026-12-11T23:43:56+00:00',NULL,NULL,0,NULL,'OH');
 CREATE TABLE announcements (
         key       TEXT PRIMARY KEY,
         status_id TEXT NOT NULL,
@@ -9633,7 +9649,7 @@ CREATE TABLE announcements (
     );
 INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',18);
+INSERT INTO sqlite_sequence VALUES('runs',26);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
