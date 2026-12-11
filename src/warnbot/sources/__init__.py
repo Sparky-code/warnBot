@@ -30,8 +30,10 @@ class Source:
     # (url, file) -> (rows, where they came from). Both optional: with
     # neither, the source finds its report itself.
     load: Callable[[str | None, str | Path | None], tuple[Rows, str]]
-    # False: notices are recorded but never posted. A state starts this way;
-    # posting it needs post text that fits the state and the owner's go-ahead.
+    # False: notices are recorded but never posted one by one. Every state is
+    # this way since 2026-12-11: the weekly post (weekly.py) and the site
+    # replaced California's per-notice posts. The pipeline can still post a
+    # source that sets this; doing so needs the owner's go-ahead.
     posts: bool = False
 
 
@@ -41,7 +43,6 @@ SOURCES: dict[str, Source] = {
         agency="California Employment Development Department",
         page=ca.PAGE,
         load=ca.load,
-        posts=True,
     ),
     "FL": Source(
         state="FL",

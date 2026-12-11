@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -7,7 +8,7 @@ from typing import Any
 import pytest
 
 from tests.conftest import make_report, row
-from warnbot import db
+from warnbot import db, sources
 from warnbot.pipeline import PostsFailedError, describe, run
 
 
@@ -34,10 +35,19 @@ def quiet(_: str) -> None:
 
 
 @pytest.fixture
+def posting(monkeypatch: pytest.MonkeyPatch) -> None:
+    """California as a source that posts each notice, which no state does by default."""
+    monkeypatch.setitem(
+        sources.SOURCES, "CA", dataclasses.replace(sources.SOURCES["CA"], posts=True)
+    )
+
+
+@pytest.fixture
 def conn(tmp_path: Path) -> sqlite3.Connection:
     return db.connect(tmp_path / "warnbot.db")
 
 
+@pytest.mark.usefixtures("posting")
 def test_first_run_seeds_then_only_new_notices_are_posted(
     conn: sqlite3.Connection, tmp_path: Path, report_rows: list[list[Any]]
 ) -> None:
@@ -55,6 +65,7 @@ def test_first_run_seeds_then_only_new_notices_are_posted(
     assert (third["new"], third["posted"]) == (0, 0)
 
 
+@pytest.mark.usefixtures("posting")
 def test_max_posts_caps_a_run(
     conn: sqlite3.Connection, tmp_path: Path, report_rows: list[list[Any]]
 ) -> None:
@@ -69,6 +80,7 @@ def test_max_posts_caps_a_run(
     assert result["status"]["pending"] == 3  # the rest wait for the next run
 
 
+@pytest.mark.usefixtures("posting")
 def test_failed_post_raises_after_the_run_and_is_retried(
     conn: sqlite3.Connection, tmp_path: Path, report_rows: list[list[Any]]
 ) -> None:
@@ -84,6 +96,7 @@ def test_failed_post_raises_after_the_run_and_is_retried(
     assert retry["posted"] == 1
 
 
+@pytest.mark.usefixtures("posting")
 def test_dry_run_changes_no_notice_state(
     conn: sqlite3.Connection, tmp_path: Path, report_rows: list[list[Any]]
 ) -> None:
@@ -113,3 +126,13 @@ def test_a_state_that_is_not_posted_only_records(conn: sqlite3.Connection, tmp_p
     assert poster.posts == []
     assert second["status"] == {"seeded": 2}  # nothing is left pending to post later
     assert describe(second) == "TX: 2 rows, 1 new notices, not posted"
+
+
+def test_california_is_recorded_and_not_posted_by_default(
+    conn: sqlite3.Connection, tmp_path: Path, report_rows: list[list[Any]]
+) -> None:
+    poster = FakePoster()
+    run(conn, report_file=write(tmp_path, report_rows[:4]), poster=poster, log=quiet)
+    later = run(conn, report_file=write(tmp_path, report_rows), poster=poster, log=quiet)
+    assert (later["new"], later["posted"], poster.posts) == (1, 0, [])
+    assert later["status"] == {"seeded": 3}  # nothing left pending

@@ -86,12 +86,11 @@ canonical company, its parent and, where public, an SEC identifier.
 - **Daily site and feed (built).** `warnbot site` writes the page, Atom
   feeds (all states and one per state) and JSON/CSV; the scheduled run
   publishes it to GitHub Pages.
-- **Weekly post (built, not switched on).** `warnbot weekly` posts the ten
-  largest layoffs of the last complete week across all states, grouped by
-  company within a state, and links to the site. The owner decided on
-  2026-12-11 that it replaces California's per-notice posts once the site
-  is live: schedule it weekly and make California record-only in the same
-  change.
+- **Weekly post (live).** The scheduled run posts the ten largest layoffs
+  of the last complete week across all states, grouped by company within a
+  state, with a link to the site. It replaced California's per-notice
+  posts on 2026-12-11. Still to do: the account's intro and profile still
+  describe one post per California notice.
 - **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.

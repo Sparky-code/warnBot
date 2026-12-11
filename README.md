@@ -1,37 +1,45 @@
 # warnBot
 
-A bot that watches California WARN Act layoff notices and posts new
-announcements to Mastodon.
+Records WARN Act layoff notices from state agencies, publishes them as a
+site with feeds, and posts a weekly top ten to Mastodon.
+
+- Site, feeds and data: https://sparky-code.github.io/warnBot/
+- States: California, Florida, Georgia, New York, Ohio, Pennsylvania, Texas
 
 ## How it works
 
-Each run of `warnbot run`:
+Each scheduled run:
 
-1. **Finds the report** (`src/warnbot/fetch.py`): reads the link to the
-   current report from the EDD WARN page. The file name changes between fiscal
-   years (`warn_report.xlsx` became `warn_report1.xlsx`). The last known URL is
-   the fallback. On GitHub Actions the report comes through a small relay
-   (`worker/`, a Cloudflare Worker) set in `WARNBOT_REPORT_URL`, because EDD
-   answers GitHub's runners with 403.
-2. **Parses it** (`parse.py`): reads the "Detailed WARN Report" sheet, finding
-   columns by header name so added or renamed columns don't break it. It skips
-   the title and total rows and decodes HTML entities in names.
-3. **Records new rows** (`store.py`) in a local SQLite file,
-   `data/warnbot.db`. Rows are grouped into notices by company, address and
-   notice date, because one filing can span many rows. **The first run only
-   seeds:** everything already in the report is marked as seen and nothing is
-   posted.
-4. **Posts new notices** (`format.py`, `mastodon.py`): one Mastodon post per
-   notice, oldest first, at most 20 per run (`--max`). Each post sends an
-   `Idempotency-Key` so a retry can't post twice. A failed post is retried on
-   later runs, up to 5 attempts, and fails the run so the alert fires.
+1. **Reads each state's notices** (`src/warnbot/sources/`, one module per
+   state) from the agency's own publication: `warnbot run --state TX`.
+   California's report comes through a small relay (`worker/`, a Cloudflare
+   Worker) set in `WARNBOT_REPORT_URL`, because EDD answers GitHub's runners
+   with 403. A state that fails is that state's failure alone.
+2. **Records new rows** (`store.py`) in a SQLite file, `data/warnbot.db`,
+   kept on the `state` branch between runs. Rows are grouped into notices;
+   what identifies a filing differs by state, so a source can say it itself.
+   Rows are never deleted, even when an agency takes them back out.
+3. **Builds the site** (`site.py`, `company.py`): the last 60 days as a page,
+   Atom feeds (all states and one per state) and JSON/CSV, published to
+   GitHub Pages. One employer's notices in a state are one line, with the
+   other states it filed in.
+4. **Posts the week** (`weekly.py`, `mastodon.py`): once per week, the ten
+   largest layoffs of the last complete week across all states, with a link
+   to the site. The post sends an `Idempotency-Key` and is recorded, so it
+   cannot go out twice.
 
 ```
-Layoff (permanent): Example Corp
-Santa Clara County · 120 employees
-Notice 2026-11-14 · effective 2027-01-15
-#CAWARN #layoffs
+WARN layoff notices, week of Nov 30: 30 companies in 6 states, 3,877 employees.
+
+1. Federal Express Corporation, CA: 693
+2. Wisk Aero LLC, CA: 477
+…
+20 more and the detail: https://sparky-code.github.io/warnBot/
+#WARNAct #layoffs
 ```
+
+Until 2026-12-11 the bot covered California only and posted each notice on
+its own; the pipeline can still do that for a source that asks for it.
 
 The job runner (`job.py`) holds a lock so runs can't overlap, records every
 run in the database (`warnbot status`), and sends an ntfy push notification

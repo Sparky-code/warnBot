@@ -179,3 +179,19 @@ def test_site_builds_from_the_state(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     assert (tmp_path / "public" / "index.html").exists()
     assert (tmp_path / "public" / "feed.xml").exists()
+
+
+def test_weeks_before_the_weekly_post_began_are_left_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import datetime as dt
+
+    from warnbot import weekly
+
+    def no_post(text: str, idempotency_key: str) -> dict[str, str]:
+        raise AssertionError("nothing may be posted for a week before the start")
+
+    monkeypatch.setattr("warnbot.mastodon.post_status", no_post)
+    monkeypatch.setattr(weekly, "FIRST_WEEK", dt.date(2999, 1, 4))
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    assert "before the weekly post began" in runner.invoke(app, ["status"]).output
