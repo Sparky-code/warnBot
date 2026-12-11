@@ -22,14 +22,16 @@ each reading the state agency's own publication.
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
 - **Order.** California and Texas are in the scheduled run (Texas is
-  recorded, not posted). Florida, Georgia, New York and Pennsylvania have
-  sources (`warnbot run --state FL`) but are not scheduled yet: check that
-  each answers GitHub's runners first. Ohio is blocked: jfs.ohio.gov
-  answers warnBot with 404 and the address of its CSV is not known.
+  recorded, not posted). Florida, Georgia, New York, Ohio and
+  Pennsylvania have sources (`warnbot run --state FL`) but are not
+  scheduled yet: check that each answers GitHub's runners first.
 - **Per-state gaps.** Georgia's list has only company, date and employees
   (the rest is on a page per notice, to fetch for new notices only, never
   the contact details on it). Pennsylvania gives the month, not the day
-  (`date_precision`). Florida has no county. New York is read from the
+  (`date_precision`). Florida has no county. Ohio's file holds the
+  current year only and its address is built from the year (jfs.ohio.gov
+  itself answers warnBot with 404): confirm the address each January. New
+  York is read from the
   Department of Labor's Tableau Public dashboard, the one allowed
   exception to government-hosted sources.
 - **Texas.** Read from the Workforce Commission's dataset on
