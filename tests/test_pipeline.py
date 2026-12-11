@@ -8,7 +8,7 @@ import pytest
 
 from tests.conftest import make_report, row
 from warnbot import db
-from warnbot.pipeline import PostsFailedError, run
+from warnbot.pipeline import PostsFailedError, describe, run
 
 
 class FakePoster:
@@ -97,3 +97,19 @@ def test_dry_run_changes_no_notice_state(
     assert result["new"] == 2 and poster.posts == []  # Acme was seeded by the first run
     assert any("would post" in line for line in lines)
     assert conn.execute("SELECT COUNT(*) FROM rows").fetchone()[0] == before
+
+
+def test_a_state_that_is_not_posted_only_records(conn: sqlite3.Connection, tmp_path: Path) -> None:
+    from tests.test_sources import TEXAS, write_texas
+
+    poster = FakePoster()
+    first = run(
+        conn, report_file=write_texas(tmp_path, TEXAS[:1]), state="tx", poster=poster, log=quiet
+    )
+    assert first["seeded"] and first["new"] == 1
+
+    second = run(conn, report_file=write_texas(tmp_path), state="TX", poster=poster, log=quiet)
+    assert (second["seeded"], second["new"], second["posted"]) == (False, 1, 0)
+    assert poster.posts == []
+    assert second["status"] == {"seeded": 2}  # nothing is left pending to post later
+    assert describe(second) == "TX: 2 rows, 1 new notices, not posted"

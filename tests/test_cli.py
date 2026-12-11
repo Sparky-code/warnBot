@@ -7,6 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from tests.conftest import make_report
+from warnbot import sources
 from warnbot.cli import app
 
 runner = CliRunner()
@@ -106,3 +107,30 @@ def test_intro_fits_a_post() -> None:
     from warnbot.format import INTRO, MAX_LENGTH
 
     assert len(INTRO) <= MAX_LENGTH
+
+
+def test_an_unknown_state_is_refused() -> None:
+    result = runner.invoke(app, ["run", "--state", "ZZ", "--dry-run"])
+    assert result.exit_code != 0
+    assert "No source for state" in result.output
+
+
+def test_the_report_url_setting_is_californias_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from warnbot.sources import tx
+
+    asked: list[str | None] = []
+
+    def fake_load(url: str | None, file: object) -> tuple[list[dict[str, object]], str]:
+        asked.append(url)
+        return [], "fake"
+
+    monkeypatch.setenv("WARNBOT_REPORT_URL", "https://relay.example/report")
+    monkeypatch.setattr(
+        "warnbot.sources.SOURCES",
+        {"TX": sources.Source("TX", "TWC", tx.PAGE, fake_load)},
+    )
+    result = runner.invoke(app, ["run", "--state", "tx"])
+    assert result.exit_code == 0, result.output
+    assert asked == [None]

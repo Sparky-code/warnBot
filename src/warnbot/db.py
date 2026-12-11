@@ -69,6 +69,13 @@ MIGRATIONS: list[str] = [
     ALTER TABLE notices ADD COLUMN state TEXT NOT NULL DEFAULT 'CA';
     CREATE INDEX notices_state ON notices (state, status);
     """,
+    # 5: what other states report and California's report does not: the city
+    # as its own field, and the state's own region (Texas: the Workforce
+    # Development Area)
+    """
+    ALTER TABLE rows ADD COLUMN city TEXT;
+    ALTER TABLE rows ADD COLUMN region TEXT;
+    """,
 ]
 
 

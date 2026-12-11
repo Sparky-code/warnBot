@@ -9,6 +9,10 @@ span several rows (one company filed 17 rows with different effective dates
 for a single notice); rows are grouped into notices by company, address and
 notice date, and the bot posts once per notice.
 
+Rows are never deleted, even when a later report no longer has them: the
+state, not the report, is the record of what was published and posted (see
+sources/ca.py for the EDD taking rows back out).
+
 Notice status:
   seeded   already in the report on the first run; never posted
   pending  new; waiting to be posted
@@ -51,6 +55,9 @@ def _sha(*parts: Any) -> str:
     return hashlib.sha256("\x1f".join(_norm(p) for p in parts).encode()).hexdigest()
 
 
+# Stored like ROW_FIELDS, but part of a row's key only outside California (see _scope).
+EXTRA_FIELDS = ("city", "region")
+
 DEFAULT_STATE = "CA"
 
 
@@ -69,7 +76,9 @@ def _scope(row: dict[str, Any]) -> tuple[str, ...]:
 
 
 def row_key(row: dict[str, Any]) -> str:
-    return _sha(*_scope(row), *(row.get(f) for f in ROW_FIELDS))
+    scope = _scope(row)
+    extra = (row.get(f) for f in EXTRA_FIELDS) if scope else ()
+    return _sha(*scope, *(row.get(f) for f in ROW_FIELDS), *extra)
 
 
 def notice_key(row: dict[str, Any]) -> str:
@@ -101,11 +110,12 @@ class Store:
         with self.db:
             for row in rows:
                 nk, state = notice_key(row), _state(row)
+                fields = (*ROW_FIELDS, *EXTRA_FIELDS)
                 self.db.execute(
                     "INSERT OR IGNORE INTO rows"
-                    f" (row_key, notice_key, state, {', '.join(ROW_FIELDS)}, first_seen)"
-                    f" VALUES (?, ?, ?, {', '.join('?' for _ in ROW_FIELDS)}, ?)",
-                    (row_key(row), nk, state, *(row.get(f) for f in ROW_FIELDS), now),
+                    f" (row_key, notice_key, state, {', '.join(fields)}, first_seen)"
+                    f" VALUES (?, ?, ?, {', '.join('?' for _ in fields)}, ?)",
+                    (row_key(row), nk, state, *(row.get(f) for f in fields), now),
                 )
                 cur = self.db.execute(
                     "INSERT OR IGNORE INTO notices (notice_key, state, status, first_seen)"
@@ -146,6 +156,7 @@ class Store:
             "state": first["state"],
             "company": first["company"],
             "address": first["address"],
+            "city": first["city"],
             "county": first["county"],
             "notice_date": first["notice_date"],
             "layoff_closure": first["layoff_closure"],
