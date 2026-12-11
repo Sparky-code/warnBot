@@ -28,6 +28,8 @@ on:
 
 permissions:
   contents: write # push the state branch
+  pages: write # publish the site
+  id-token: write # required by actions/deploy-pages
 
 concurrency:
   group: scheduled-run # one run at a time; never cancel one mid-run
@@ -43,6 +45,7 @@ jobs:
       NTFY_URL: ${{ secrets.NTFY_URL }}
       MASTODON_HOST: ${{ vars.MASTODON_HOST }}
       MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+      WARNBOT_SITE_URL: https://sparky-code.github.io/warnBot/ # the GitHub Pages site this run publishes
       WARNBOT_REPORT_URL: ${{ vars.WARNBOT_REPORT_URL }} # the relay in worker/: EDD answers GitHub's runners with 403; empty fetches EDD directly
       NTFY_DEADMAN_AFTER: "26h" # dead man's switch: alert when no run has happened for this long (needs NTFY_URL); keep it above the cron interval
     steps:
@@ -82,9 +85,34 @@ jobs:
       - name: Save state
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: ops/state.sh save "$DB"
+      - name: Build the site
+        # the page, feeds and data files, from the state as this run left it
+        id: site
+        if: ${{ !cancelled() && steps.restore.outcome == 'success' }}
+        run: uv run warnbot site --out public
+      - name: Upload the site
+        if: ${{ !cancelled() && steps.site.outcome == 'success' }}
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: public
       - name: Re-arm the dead man's switch
         # after every run, failed or not; a manual dry run only logs what it would schedule
         if: ${{ !cancelled() }}
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: ops/heartbeat.sh warnbot
+
+  publish:
+    # its own job: the github-pages environment only accepts the default
+    # branch, and a manual dry run only shows what the site would be
+    needs: run
+    if: ${{ !cancelled() && needs.run.result != 'cancelled' && github.ref == 'refs/heads/master' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the site
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

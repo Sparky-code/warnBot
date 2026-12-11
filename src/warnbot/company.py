@@ -1,0 +1,176 @@
+"""Which company a notice is about, and notices grouped by company.
+
+Agencies record the name as filed, and one employer files under many: a
+site in brackets ("Constellis, LLC (1060 N Eastern Ave.)"), a place after a
+dash ("Pacific Gas and Electric Company - Rocklin"), a trading name, a store
+number, an amendment label. `company_key` reduces a name to what those have
+in common, so one employer's notices can be shown together. Grouping stays
+within a state: an employer with notices in three states is three groups,
+each noting the other two.
+
+Nothing is ever dropped for being hard to identify. A name the rules cannot
+simplify is its own company under its own key, and the name as filed is
+always kept beside the key. Parents and subsidiaries are not resolved here
+(Google and Waymo stay two companies); ALIASES is where a known link goes.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from typing import Any
+
+# Key (as company_key makes it) -> the key of the company it belongs to. For
+# links the rules cannot see: subsidiaries, renamings, agency misspellings.
+ALIASES: dict[str, str] = {}
+
+_SUFFIXES = {
+    "inc",
+    "incorporated",
+    "llc",
+    "llp",
+    "lp",
+    "ltd",
+    "corp",
+    "corporation",
+    "co",
+    "company",
+    "pc",
+    "pllc",
+}
+_LABEL = re.compile(r"^\s*update(?:\s+\d+)?\s+|\s*\((?:rescission|updated)\)\s*$", re.IGNORECASE)
+_TRADING = re.compile(r"\s(?:dba|d/b/a|doing business as)\s", re.IGNORECASE)
+_DASHES = "-\u2013\u2014"  # hyphen, en dash, em dash
+_SITE = re.compile(rf"\s[{_DASHES}@]\s|\s#\s?\d", re.IGNORECASE)
+_STORE_NUMBER = re.compile(r"\s#?\d{2,}\s*$")
+_DROPPED = str.maketrans("", "", "'\u2019.")  # Dreyer's, T.J., L.L.C.
+
+
+def clean_name(name: str | None) -> str:
+    """The name as filed without amendment labels, bracketed sites and trailing places.
+
+    'UPDATE Acme Corp. (12 Main St) - Lodi' -> 'Acme Corp.'. Falls back to the
+    name as filed when nothing would be left.
+    """
+    filed = " ".join(str(name or "").split())
+    text = _LABEL.sub("", filed)
+    text = re.sub(r"\(.*", "", text)
+    text = _TRADING.split(text)[0]
+    text = _SITE.split(text)[0]
+    text = _STORE_NUMBER.sub("", text).strip(" ,-")
+    return text or filed
+
+
+def company_key(name: str | None) -> str:
+    """A key shared by the names one employer files under; never empty for a non-empty name."""
+    text = clean_name(name).lower().translate(_DROPPED)
+    words = re.findall(r"[^\W_]+|&", text)
+    while len(words) > 1 and words[-1] in _SUFFIXES:
+        words.pop()
+    if len(words) > 1 and words[0] == "the":
+        words = words[1:]
+    key = " ".join(words) or " ".join(str(name or "").lower().split())
+    return ALIASES.get(key, key)
+
+
+def _merge_longer_keys(keys: Iterable[str]) -> dict[str, str]:
+    """Fold a key into a shorter one it starts with, among the keys given.
+
+    'pacific gas and electric company antioch' joins 'pacific gas and
+    electric' when both are present. The shorter key needs two words or
+    more, so 'kaiser' does not swallow every name that starts with it.
+    """
+    known = sorted(set(keys), key=lambda k: (len(k.split()), k))
+    target: dict[str, str] = {}
+    for key in known:
+        words = key.split()
+        target[key] = key
+        for size in range(2, len(words)):
+            shorter = " ".join(words[:size])
+            if shorter in target:
+                target[key] = target[shorter]
+                break
+    return target
+
+
+@dataclass
+class Group:
+    """One company's rows in one state, from the rows given to `group`."""
+
+    key: str
+    state: str
+    name: str  # the shortest cleaned name among its rows
+    names: list[str] = field(default_factory=list)  # every name as filed
+    other_states: list[str] = field(default_factory=list)  # where else it has rows
+    notices: int = 0
+    sites: int = 0
+    employees: int | None = None
+    first_notice: str | None = None
+    last_notice: str | None = None
+    effective_from: str | None = None
+    effective_to: str | None = None
+
+
+def group(
+    rows: Iterable[dict[str, Any]], seen_in: Iterable[dict[str, Any]] | None = None
+) -> list[Group]:
+    """Rows grouped by company within each state, largest first.
+
+    `seen_in` widens where "other states" is looked for (a longer period's
+    rows, say) without adding those rows to the groups.
+
+    Pass the rows of the period wanted (a week's new rows, say). A site that
+    an agency lists again for an amendment is counted once, at its latest
+    figure, so an amended notice does not double its employees.
+    """
+    rows = [r for r in rows if r.get("company")]
+    context = [r for r in (seen_in or []) if r.get("company")]
+    merged = _merge_longer_keys(company_key(r["company"]) for r in (*rows, *context))
+    members: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    states: dict[str, set[str]] = defaultdict(set)
+    for row in rows:
+        key, state = merged[company_key(row["company"])], str(row.get("state") or "CA")
+        members[key, state].append(row)
+        states[key].add(state)
+    for row in context:
+        states[merged[company_key(row["company"])]].add(str(row.get("state") or "CA"))
+
+    groups: list[Group] = []
+    for (key, state), items in members.items():
+        latest: dict[tuple[Any, ...], dict[str, Any]] = {}
+        for row in sorted(
+            items, key=lambda r: (r.get("processed_date") or "", r.get("first_seen") or "")
+        ):
+            site: tuple[Any, ...] = (
+                row.get("state"),
+                row.get("notice_key"),
+                row.get("address"),
+                row.get("city"),
+            )
+            if site in latest and row.get("effective_date") != latest[site].get("effective_date"):
+                site = (*site, row.get("effective_date"))  # staged dates at one site are separate
+            latest[site] = row
+        sites = list(latest.values())
+        counts = [r["employees"] for r in sites if r.get("employees") is not None]
+        notice_dates = sorted(r["notice_date"] for r in items if r.get("notice_date"))
+        effective = sorted(r["effective_date"] for r in sites if r.get("effective_date"))
+        cleaned = sorted({clean_name(r["company"]) for r in items}, key=lambda n: (len(n), n))
+        groups.append(
+            Group(
+                key=key,
+                state=state,
+                name=cleaned[0],
+                names=sorted({r["company"] for r in items}),
+                other_states=sorted(states[key] - {state}),
+                notices=len({r.get("notice_key") for r in items}),
+                sites=len(sites),
+                employees=sum(counts) if counts else None,
+                first_notice=notice_dates[0] if notice_dates else None,
+                last_notice=notice_dates[-1] if notice_dates else None,
+                effective_from=effective[0] if effective else None,
+                effective_to=effective[-1] if effective else None,
+            )
+        )
+    return sorted(groups, key=lambda g: (-(g.employees or 0), g.name, g.state))

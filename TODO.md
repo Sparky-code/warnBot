@@ -54,6 +54,13 @@ each reading the state agency's own publication.
 Map the name as filed ("Archer Aviation Inc. (190 W. Tasman Drive)") to a
 canonical company, its parent and, where public, an SEC identifier.
 
+- **Grouping (started).** `company.py` gives the names one employer files
+  under a shared key and groups rows by company, so 62 PG&E notices in one
+  week are one item. Nothing is dropped for being hard to identify: a name
+  the rules cannot simplify is its own company, and the name as filed is
+  always kept. Next: store the key, and fill `ALIASES` (subsidiaries,
+  parents, renamings) from SEC data instead of by hand.
+
 - **SEC EDGAR.** Link each notice to any 8-K filed within about 30 days,
   especially Item 2.05 (exit and restructuring costs), and take reported
   headcount from the 10-K, so a layoff can be shown as a share of the
@@ -76,7 +83,15 @@ canonical company, its parent and, where public, an SEC identifier.
 - **Derived signals.** Notices with less than 60 days between the notice and
   effective dates, repeat filers, a countdown to the effective date, and
   layoffs that are large for the county.
-- **Alerts.** Per-state hashtags or accounts on Mastodon using the enriched
-  post text; other networks (such as Bluesky) or an email digest.
+- **Daily site and feed (built).** `warnbot site` writes the page, Atom
+  feeds (all states and one per state) and JSON/CSV; the scheduled run
+  publishes it to GitHub Pages.
+- **Weekly post (built, not switched on).** `warnbot weekly` posts the ten
+  largest layoffs of the last complete week across all states, grouped by
+  company within a state, and links to the site. The owner decided on
+  2026-12-11 that it replaces California's per-notice posts once the site
+  is live: schedule it weekly and make California record-only in the same
+  change.
+- **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.

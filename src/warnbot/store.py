@@ -181,6 +181,45 @@ class Store:
             "rows": len(rows),
         }
 
+    def new_rows(self, start: str, end: str, by: str = "seen") -> list[dict[str, Any]]:
+        """Rows that are new in [start, end), for every state.
+
+        by="seen": first recorded in the period, leaving out what each state
+        already listed on its first run (that is its history, not news).
+        by="notice": notice date in the period, for looking back over history.
+        """
+        if by == "notice":
+            where = "r.notice_date >= ? AND r.notice_date < ?"
+        elif by == "seen":
+            where = (
+                "r.first_seen >= ? AND r.first_seen < ? AND r.first_seen >"
+                " (SELECT MIN(s.first_seen) FROM rows s WHERE s.state = r.state)"
+            )
+        else:
+            raise ValueError(f"by must be 'seen' or 'notice', not {by!r}")
+        found = self.db.execute(f"SELECT r.* FROM rows r WHERE {where}", (start, end))
+        return [dict(r) for r in found]
+
+    def recent_rows(self, since: str) -> list[dict[str, Any]]:
+        """Rows listed on or after `since`, each with the `listed` day it belongs to.
+
+        A row recorded after its state's first run is listed the day it was
+        first seen. A row from that first run is history: it is listed under
+        the day the agency processed it, or failing that its notice date.
+        """
+        found = self.db.execute(
+            """SELECT * FROM (
+                 SELECT r.*, CASE
+                   WHEN r.first_seen >
+                     (SELECT MIN(s.first_seen) FROM rows s WHERE s.state = r.state)
+                     THEN substr(r.first_seen, 1, 10)
+                   ELSE COALESCE(r.processed_date, r.notice_date) END AS listed
+                 FROM rows r)
+               WHERE listed >= ? ORDER BY listed DESC""",
+            (since,),
+        )
+        return [dict(r) for r in found]
+
     def status(self, key: str) -> dict[str, Any]:
         r = self.db.execute("SELECT * FROM notices WHERE notice_key = ?", (key,)).fetchone()
         if r is None:

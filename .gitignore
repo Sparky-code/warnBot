@@ -30,3 +30,6 @@ node_modules/
 # service-account key once leaked here)
 /*.json
 !/renovate.json
+
+# the built site (warnbot site)
+public/

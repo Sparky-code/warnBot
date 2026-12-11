@@ -142,3 +142,40 @@ def test_a_failed_run_names_its_state(tmp_path: Path) -> None:
     assert runner.invoke(app, ["run", "--state", "tx", "--file", str(bad)]).exit_code == 1
     status = runner.invoke(app, ["status"]).output
     assert "run TX" in status and "FAILED" in status
+
+
+def test_weekly_shows_the_post_and_posts_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    records = [
+        {"job_site_name": "Acme Corp", "notice_date": "2026-12-01T00:00:00.000",
+         "total_layoff_number": "120", "county_name": "Travis", "city_name": "Austin"},
+    ]  # fmt: skip
+    data = tmp_path / "tx.json"
+    data.write_text(json.dumps(records), encoding="utf-8")
+    assert runner.invoke(app, ["run", "--state", "TX", "--file", str(data)]).exit_code == 0
+
+    posted: list[str] = []
+
+    def fake_post(text: str, idempotency_key: str) -> dict[str, str]:
+        posted.append(text)
+        return {"id": "9", "url": "https://mastodon.example/9"}
+
+    monkeypatch.setattr("warnbot.mastodon.post_status", fake_post)
+    monkeypatch.setenv("WARNBOT_SITE_URL", "https://example.org/w/")
+    args = ["weekly", "--week", "2026-12-01", "--by", "notice"]
+    dry = runner.invoke(app, [*args, "--dry-run"])
+    assert dry.exit_code == 0 and "1. Acme Corp, TX: 120" in dry.output and posted == []
+    assert runner.invoke(app, args).exit_code == 0
+    assert runner.invoke(app, args).exit_code == 0  # a second time posts nothing
+    assert "already posted" in runner.invoke(app, ["status"]).output
+    assert len(posted) == 1 and "All of them: https://example.org/w/" in posted[0]
+
+
+def test_site_builds_from_the_state(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["site", "--out", str(tmp_path / "public")])
+    assert result.exit_code == 0, result.output
+    assert (tmp_path / "public" / "index.html").exists()
+    assert (tmp_path / "public" / "feed.xml").exists()
