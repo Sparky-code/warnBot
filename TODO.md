@@ -26,14 +26,42 @@ each reading the state agency's own publication.
   Massachusetts, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
   Texas, Virginia, Washington and Wisconsin. None is posted notice by
   notice.
-- **Not in yet.** Five states refused warnBot when tried from the owner's
-  machine, robots.txt included: Michigan (403, Akamai), Tennessee (403),
-  Colorado (403, CloudFront), Missouri (Incapsula browser challenge) and
-  Minnesota (Radware challenge after two requests; its lists are monthly
-  PDFs, and its robots.txt sets visiting hours of 00:00 to 12:00 GMT).
-  None publishes the list anywhere else. Those requests left from a VPN
-  address, so GitHub's runners may be answered differently: probe from a
-  runner before writing a state off.
+- **Not in yet: five states refuse warnBot.** Tried on 2026-12-12 from a
+  VPN address and again from a home address, with the same answers, so
+  the refusal is of the bot (or of anything that is not a browser), not
+  of the address. Not yet tried from a GitHub runner. None publishes the
+  list on another official host that we found.
+
+  | State | Agency's WARN page | robots.txt | The page | In front of the site |
+  |---|---|---|---|---|
+  | Michigan | `www.michigan.gov/leo/bureaus-agencies/wd/data-public-notices/warn-notices` | 403 | 403 | Akamai |
+  | Tennessee | `www.tn.gov/workforce/general-resources/major-publications0/major-publications-redirect/reports.html` | 403 | 403 | AWS load balancer |
+  | Colorado | `cdle.colorado.gov/employers/layoff-separations/layoff-warn-list` | 403 | 403 | CloudFront |
+  | Missouri | `jobs.mo.gov/warn` (a page per year: `/warn/2026`) | challenge | challenge | Imperva Incapsula |
+  | Minnesota | `mn.gov/deed/business/layoff-resources/warn-archive/` | 200 | challenge | Radware bot manager |
+
+  Minnesota's lists are a PDF per notice and a list PDF per month, and its
+  robots.txt sets visiting hours of 00:00 to 12:00 GMT. Colorado has at
+  times shown its list through an embedded Google Sheet (not confirmed:
+  the page could not be read).
+- **Patterns so far.** How a state can be read falls into a few kinds;
+  build for the kind, not the state:
+  1. *A table in the page* (plain HTML): MD, NC, IN, VA, WI, PA. Read with
+     `sources/_table.py`; a year per page is common.
+  2. *A file at a known or linked address* (CSV, workbook): OH, NJ, MA, CA.
+  3. *The site's own search or data endpoint* (JSON, paged HTML, form
+     posts): TX, IL, FL, GA, WA, AZ. Costs more requests; filter by date.
+  4. *A third party's dashboard or sheet embedded in the page*: NY
+     (Tableau Public, allowed by name), CO (Google Sheet, unconfirmed).
+     Each needs the owner's decision.
+  5. *PDF only*: a list per month or year (MN, NC before 2026), or a PDF
+     per notice. Needs a PDF reader; a PDF per notice is out of scope.
+  6. *The site refuses bots* (the table above). Ways on: a file on another
+     state host, asking the agency, or the owner's decision on a relay.
+  Also recurring: robots.txt that bars AI crawlers but not ordinary bots
+  (MD, VA, WI), updates listed as further records (MA, WI, MD), counts
+  only on a page per notice (AZ, GA), and a month where a day should be
+  (PA, NJ).
 - **Backfill.** A window of about a year is the base for now. Illinois,
   Washington, Maryland and North Carolina are read back to 1 January of
   the year before (North Carolina only from 2026: earlier years are PDF
