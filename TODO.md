@@ -107,6 +107,26 @@ canonical company, its parent and, where public, an SEC identifier.
   state, with a link to the site. It replaced California's per-notice
   posts on 2026-12-11. Still to do: the account's intro and profile still
   describe one post per California notice.
+- **Map (backlog).** A map at the top of the page showing where layoffs
+  cluster across the country: a circle per county or city, sized by
+  employees affected, over the window the page covers. Place the notices
+  with the Census Bureau's Gazetteer files (county and place centroids,
+  public domain), matched on the county or city each row already has; no
+  geocoding service. States without a county or city (New Jersey has
+  cities only; Maryland has neither) fall back to their workforce area or
+  the state's centroid. Candidates for drawing it:
+  - *Observable Plot with us-atlas* (preferred): a small script draws the
+    states and the circles in the Albers USA projection from
+    `notices.json`. No tiles, no outside service, vendored like
+    `tokens.css`, colours from the tokens. Not pannable.
+  - *SVG drawn at build time*: `site.py` writes the map as inline SVG, so
+    it needs no script at all and shows in any reader. warnBot would have
+    to carry the projection and the state outlines itself.
+  - *MapLibre GL with a PMTiles basemap*: pan, zoom and built-in point
+    clustering, the default for maps in the owner's other projects. The
+    heaviest: about 800 kB of script plus a tile file to host on Pages.
+  - Not Leaflet with OpenStreetMap's tile servers: that makes the page
+    depend on a third party's servers and usage policy.
 - **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.
