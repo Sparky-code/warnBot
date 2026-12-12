@@ -5,7 +5,8 @@ Virginia Employment Commission and publishes it as one table on
 virginiaworks.gov. The page answers automated requests and, unfiltered,
 carries every notice from mid-2010 on (about 1,100), so it is read whole
 each run: one request. The site's robots.txt asks for ten seconds between
-requests, which a single request a run never comes near. The page also
+requests, which a single request a run never comes near. It also bars AI
+crawlers by name; warnBot is an ordinary bot and reads it as one. The page also
 offers the table as a CSV, but that file is written afresh under a new name
 for each visit, drops the address and loses the commas inside its values, so
 the table itself is read.
