@@ -21,13 +21,78 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Thirteen states are in the scheduled run: California,
-  Florida, Georgia, Illinois, Maryland, New Jersey, New York, North
-  Carolina, Ohio, Pennsylvania, Texas, Virginia and Washington. None is
-  posted notice by notice.
-- **Not in yet.** Michigan: michigan.gov answers warnBot with 403,
-  robots.txt included, and the state publishes the list nowhere else. The
-  owner is looking into it.
+- **Order.** Seventeen states are in the scheduled run: Arizona,
+  California, Florida, Georgia, Illinois, Indiana, Maryland,
+  Massachusetts, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
+  Texas, Virginia, Washington and Wisconsin. None is posted notice by
+  notice.
+- **Not in yet: five states refused warnBot from the owner's machine.**
+  Tried on 2026-12-12 through a VPN and again without it, with the same
+  answers. Both addresses are outside the United States (the machine is
+  in UTC+7 and is answered from Singapore), and many state sites turn
+  away foreign addresses, so this says little about the bot: the
+  scheduled run leaves from GitHub's runners in the US. Probe from a
+  runner before deciding anything about these. None publishes the list
+  on another official host that we found.
+
+  | State | Agency's WARN page | robots.txt | The page | In front of the site |
+  |---|---|---|---|---|
+  | Michigan | `www.michigan.gov/leo/bureaus-agencies/wd/data-public-notices/warn-notices` | 403 | 403 | Akamai |
+  | Tennessee | `www.tn.gov/workforce/general-resources/major-publications0/major-publications-redirect/reports.html` | 403 | 403 | AWS load balancer |
+  | Colorado | `cdle.colorado.gov/employers/layoff-separations/layoff-warn-list` | 403 | 403 | CloudFront |
+  | Missouri | `jobs.mo.gov/warn` (a page per year: `/warn/2026`) | challenge | challenge | Imperva Incapsula |
+  | Minnesota | `mn.gov/deed/business/layoff-resources/warn-archive/` | 200 | challenge | Radware bot manager |
+
+  Minnesota's lists are a PDF per notice and a list PDF per month, and its
+  robots.txt sets visiting hours of 00:00 to 12:00 GMT. Colorado has at
+  times shown its list through an embedded Google Sheet (not confirmed:
+  the page could not be read).
+- **The other thirty, surveyed 2026-12-12** (the 28 remaining states, DC
+  and Puerto Rico), each asked once from the owner's machine. "Refused"
+  therefore means refused from abroad; `ops/probe.py` asks again from a
+  runner.
+
+  | Result | States |
+  |---|---|
+  | Open, a table in the page | Alaska, South Dakota (one page, all years); DC (a page per year) |
+  | Open, a file | Alabama (CSV feed the agency asks aggregators to use), Iowa and Montana (workbook linked from the page; the name changes) |
+  | Open, a PDF list | North Dakota (one file, 2015 on), South Carolina (one per year, renamed at each update) |
+  | Open, a link per notice | Hawaii (a page or PDF per notice; no counts in the list), West Virginia (a PDF per notice) |
+  | Open, but empty without scripts | Oklahoma (a Salesforce site: the list comes from its internal call) |
+  | Open, out of date | Puerto Rico (workbooks for 2019 to 2021 only) |
+  | A JobLink job site (as Arizona) | Kansas, Maine, Delaware (refused); Vermont (not asked) |
+  | Refused or no answer | Connecticut (the list's host, with a 200 status), Idaho, Kentucky, Louisiana, Mississippi, Nebraska, Nevada, New Mexico, Oregon, Rhode Island, Utah, Wyoming |
+  | Does not publish | Arkansas (cites A.C.A. § 11-10-314), New Hampshire (no list found) |
+
+  By search results only, not seen: PDF lists in Idaho, Mississippi (per
+  quarter), Nevada and New Mexico (per year); a workbook in Rhode Island;
+  the site's own paged list in Oregon; a table in Utah and Nebraska. Iowa
+  also embeds a Tableau Public dashboard, which is not read.
+- **Patterns so far.** How a state can be read falls into a few kinds;
+  build for the kind, not the state:
+  1. *A table in the page* (plain HTML): MD, NC, IN, VA, WI, PA. Read with
+     `sources/_table.py`; a year per page is common.
+  2. *A file at a known or linked address* (CSV, workbook): OH, NJ, MA, CA.
+  3. *The site's own search or data endpoint* (JSON, paged HTML, form
+     posts): TX, IL, FL, GA, WA, AZ. Costs more requests; filter by date.
+  4. *A third party's dashboard or sheet embedded in the page*: NY
+     (Tableau Public, allowed by name), CO (Google Sheet, unconfirmed).
+     Each needs the owner's decision.
+  5. *PDF only*: a list per month or year (MN, NC before 2026), or a PDF
+     per notice. Needs a PDF reader; a PDF per notice is out of scope.
+  7. *A link per notice* (HI, WV; AZ and GA for the counts): the list
+     gives a name and a date, the rest is on a page or PDF per notice.
+     Wants a step that fetches the detail for notices not seen before.
+  8. *A shared product*: the JobLink search at `/search/warn_lookups`
+     (AZ, KS, ME, DE, VT). One source should serve them all.
+  9. *Empty without scripts* (OK): set aside.
+  6. *The site refused the request* (the table above). First find out
+     whether a US runner is refused too. If it is: a file on another
+     state host, asking the agency, or the owner's decision on a relay.
+  Also recurring: robots.txt that bars AI crawlers but not ordinary bots
+  (MD, VA, WI), updates listed as further records (MA, WI, MD), counts
+  only on a page per notice (AZ, GA), and a month where a day should be
+  (PA, NJ).
 - **Backfill.** A window of about a year is the base for now. Illinois,
   Washington, Maryland and North Carolina are read back to 1 January of
   the year before (North Carolina only from 2026: earlier years are PDF
@@ -39,7 +104,13 @@ each reading the state agency's own publication.
   owner's ruling: collect with warnBot's ordinary fetch, and analysing the
   collected data locally with AI is fine. Don't point AI browsing tools at
   those sites.
-- **Per-state gaps.** Georgia's list has only company, date and employees
+- **Per-state gaps.** Arizona's list has no worker counts, layoff
+  dates or type: they are on a page per notice, so Arizona cannot rank in
+  the weekly post. Fetching the detail page for notices not seen before
+  would fix this and Georgia's gap. Massachusetts and Wisconsin list an
+  update as a further record that repeats the notice's whole count: it
+  replaces the original's figure, except when the update also moves the
+  layoff date, where the two add up. Georgia's list has only company, date and employees
   (the rest is on a page per notice, to fetch for new notices only, never
   the contact details on it). Pennsylvania gives the month, not the day
   (`date_precision`), and so does New Jersey, which has no county either.
@@ -107,6 +178,26 @@ canonical company, its parent and, where public, an SEC identifier.
   state, with a link to the site. It replaced California's per-notice
   posts on 2026-12-11. Still to do: the account's intro and profile still
   describe one post per California notice.
+- **Map (backlog).** A map at the top of the page showing where layoffs
+  cluster across the country: a circle per county or city, sized by
+  employees affected, over the window the page covers. Place the notices
+  with the Census Bureau's Gazetteer files (county and place centroids,
+  public domain), matched on the county or city each row already has; no
+  geocoding service. States without a county or city (New Jersey has
+  cities only; Maryland has neither) fall back to their workforce area or
+  the state's centroid. Candidates for drawing it:
+  - *Observable Plot with us-atlas* (preferred): a small script draws the
+    states and the circles in the Albers USA projection from
+    `notices.json`. No tiles, no outside service, vendored like
+    `tokens.css`, colours from the tokens. Not pannable.
+  - *SVG drawn at build time*: `site.py` writes the map as inline SVG, so
+    it needs no script at all and shows in any reader. warnBot would have
+    to carry the projection and the state outlines itself.
+  - *MapLibre GL with a PMTiles basemap*: pan, zoom and built-in point
+    clustering, the default for maps in the owner's other projects. The
+    heaviest: about 800 kB of script plus a tile file to host on Pages.
+  - Not Leaflet with OpenStreetMap's tile servers: that makes the page
+    depend on a third party's servers and usage policy.
 - **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.
