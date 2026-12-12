@@ -26,11 +26,14 @@ each reading the state agency's own publication.
   Massachusetts, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
   Texas, Virginia, Washington and Wisconsin. None is posted notice by
   notice.
-- **Not in yet: five states refuse warnBot.** Tried on 2026-12-12 from a
-  VPN address and again from a home address, with the same answers, so
-  the refusal is of the bot (or of anything that is not a browser), not
-  of the address. Not yet tried from a GitHub runner. None publishes the
-  list on another official host that we found.
+- **Not in yet: five states refused warnBot from the owner's machine.**
+  Tried on 2026-12-12 through a VPN and again without it, with the same
+  answers. Both addresses are outside the United States (the machine is
+  in UTC+7 and is answered from Singapore), and many state sites turn
+  away foreign addresses, so this says little about the bot: the
+  scheduled run leaves from GitHub's runners in the US. Probe from a
+  runner before deciding anything about these. None publishes the list
+  on another official host that we found.
 
   | State | Agency's WARN page | robots.txt | The page | In front of the site |
   |---|---|---|---|---|
@@ -56,7 +59,8 @@ each reading the state agency's own publication.
      Each needs the owner's decision.
   5. *PDF only*: a list per month or year (MN, NC before 2026), or a PDF
      per notice. Needs a PDF reader; a PDF per notice is out of scope.
-  6. *The site refuses bots* (the table above). Ways on: a file on another
+  6. *The site refused the request* (the table above). First find out
+     whether a US runner is refused too. If it is: a file on another
      state host, asking the agency, or the owner's decision on a relay.
   Also recurring: robots.txt that bars AI crawlers but not ordinary bots
   (MD, VA, WI), updates listed as further records (MA, WI, MD), counts
