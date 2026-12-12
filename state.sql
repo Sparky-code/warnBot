@@ -49,6 +49,20 @@ INSERT INTO runs VALUES(37,'run PA','2026-12-12T08:46:55Z','2026-12-12T08:46:55Z
 INSERT INTO runs VALUES(38,'run VA','2026-12-12T08:46:55Z','2026-12-12T08:46:58Z',1,0,'VA: seeded 1047 notices from 1140 rows');
 INSERT INTO runs VALUES(39,'run WA','2026-12-12T08:46:58Z','2026-12-12T08:47:19Z',1,0,'WA: seeded 270 notices from 276 rows');
 INSERT INTO runs VALUES(40,'weekly','2026-12-12T08:47:20Z','2026-12-12T08:47:20Z',1,0,'weekly:2026-W49 is before the weekly post began (2026-12-07); nothing to post');
+INSERT INTO runs VALUES(41,'run','2026-12-12T22:25:20Z','2026-12-12T22:25:21Z',1,0,'655 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(42,'run TX','2026-12-12T22:25:21Z','2026-12-12T22:25:23Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(43,'run FL','2026-12-12T22:25:23Z','2026-12-12T22:26:56Z',1,0,'FL: 496 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(44,'run GA','2026-12-12T22:26:56Z','2026-12-12T22:27:09Z',1,0,'GA: 295 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(45,'run IL','2026-12-12T22:27:09Z','2026-12-12T22:27:11Z',1,0,'IL: 389 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(46,'run MD','2026-12-12T22:27:11Z','2026-12-12T22:27:13Z',1,0,'MD: 270 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(47,'run NC','2026-12-12T22:27:14Z','2026-12-12T22:27:14Z',1,0,'NC: 73 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(48,'run NJ','2026-12-12T22:27:14Z','2026-12-12T22:27:15Z',1,0,'NJ: 2388 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(49,'run NY','2026-12-12T22:27:16Z','2026-12-12T22:27:18Z',1,0,'NY: 954 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(50,'run OH','2026-12-12T22:27:18Z','2026-12-12T22:27:18Z',1,0,'OH: 84 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(51,'run PA','2026-12-12T22:27:19Z','2026-12-12T22:27:19Z',1,0,'PA: 326 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(52,'run VA','2026-12-12T22:27:20Z','2026-12-12T22:27:22Z',1,0,'VA: 1140 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(53,'run WA','2026-12-12T22:27:23Z','2026-12-12T22:27:44Z',1,0,'WA: 276 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(54,'weekly','2026-12-12T22:27:44Z','2026-12-12T22:27:44Z',1,0,'weekly:2026-W49 is before the weekly post began (2026-12-07); nothing to post');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -18306,7 +18320,7 @@ CREATE TABLE announcements (
     );
 INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',40);
+INSERT INTO sqlite_sequence VALUES('runs',54);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
