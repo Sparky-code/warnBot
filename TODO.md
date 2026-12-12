@@ -21,11 +21,12 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Seventeen states are in the scheduled run: Arizona,
-  California, Florida, Georgia, Illinois, Indiana, Maryland,
-  Massachusetts, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
-  Texas, Virginia, Washington and Wisconsin. None is posted notice by
-  notice.
+- **Order.** Twenty-three jurisdictions are in the scheduled run:
+  Alabama, Alaska, Arizona, California, the District of Columbia,
+  Florida, Georgia, Illinois, Indiana, Iowa, Maryland, Massachusetts,
+  Montana, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
+  South Dakota, Texas, Virginia, Washington and Wisconsin. None is posted
+  notice by notice.
 - **Not in yet: five states refused warnBot from the owner's machine.**
   Tried on 2026-12-12 through a VPN and again without it, with the same
   answers. Both addresses are outside the United States (the machine is
@@ -54,8 +55,7 @@ each reading the state agency's own publication.
 
   | Result | States |
   |---|---|
-  | Open, a table in the page | Alaska, South Dakota (one page, all years); DC (a page per year) |
-  | Open, a file | Alabama (CSV feed the agency asks aggregators to use), Iowa and Montana (workbook linked from the page; the name changes) |
+  | Built since | Alabama, Alaska, DC, Iowa, Montana, South Dakota |
   | Open, a PDF list | North Dakota (one file, 2015 on), South Carolina (one per year, renamed at each update) |
   | Open, a link per notice | Hawaii (a page or PDF per notice; no counts in the list), West Virginia (a PDF per notice) |
   | Open, but empty without scripts | Oklahoma (a Salesforce site: the list comes from its internal call) |
@@ -104,7 +104,10 @@ each reading the state agency's own publication.
   owner's ruling: collect with warnBot's ordinary fetch, and analysing the
   collected data locally with AI is fine. Don't point AI browsing tools at
   those sites.
-- **Per-state gaps.** Arizona's list has no worker counts, layoff
+- **Per-state gaps.** Iowa and DC list an amendment as a
+  further record without saying which notice it amends, so it becomes a
+  notice of its own and a restated schedule can be counted twice. DC and
+  South Dakota have no city or type; Montana no city. Arizona's list has no worker counts, layoff
   dates or type: they are on a page per notice, so Arizona cannot rank in
   the weekly post. Fetching the detail page for notices not seen before
   would fix this and Georgia's gap. Massachusetts and Wisconsin list an

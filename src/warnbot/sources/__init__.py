@@ -17,7 +17,31 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from warnbot.sources import az, ca, fl, ga, il, in_, ma, md, nc, nj, ny, oh, pa, tx, va, wa, wi
+from warnbot.sources import (
+    ak,
+    al,
+    az,
+    ca,
+    dc,
+    fl,
+    ga,
+    ia,
+    il,
+    in_,
+    ma,
+    md,
+    mt,
+    nc,
+    nj,
+    ny,
+    oh,
+    pa,
+    sd,
+    tx,
+    va,
+    wa,
+    wi,
+)
 
 Rows = list[dict[str, Any]]
 
@@ -38,6 +62,18 @@ class Source:
 
 
 SOURCES: dict[str, Source] = {
+    "AK": Source(
+        state="AK",
+        agency="Alaska Department of Labor and Workforce Development",
+        page=ak.PAGE,
+        load=ak.load,
+    ),
+    "AL": Source(
+        state="AL",
+        agency="Alabama Department of Workforce",
+        page=al.PAGE,
+        load=al.load,
+    ),
     "AZ": Source(
         state="AZ",
         agency="Arizona Department of Economic Security",
@@ -50,6 +86,12 @@ SOURCES: dict[str, Source] = {
         page=ca.PAGE,
         load=ca.load,
     ),
+    "DC": Source(
+        state="DC",
+        agency="DC Department of Employment Services",
+        page=dc.PAGE,
+        load=dc.load,
+    ),
     "FL": Source(
         state="FL",
         agency="FloridaCommerce",
@@ -61,6 +103,12 @@ SOURCES: dict[str, Source] = {
         agency="Technical College System of Georgia",
         page=ga.PAGE,
         load=ga.load,
+    ),
+    "IA": Source(
+        state="IA",
+        agency="Iowa Workforce Development",
+        page=ia.PAGE,
+        load=ia.load,
     ),
     "IL": Source(
         state="IL",
@@ -85,6 +133,12 @@ SOURCES: dict[str, Source] = {
         agency="Maryland Department of Labor",
         page=md.PAGE,
         load=md.load,
+    ),
+    "MT": Source(
+        state="MT",
+        agency="Montana Department of Labor & Industry",
+        page=mt.PAGE,
+        load=mt.load,
     ),
     "NC": Source(
         state="NC",
@@ -115,6 +169,12 @@ SOURCES: dict[str, Source] = {
         agency="Pennsylvania Department of Labor & Industry",
         page=pa.PAGE,
         load=pa.load,
+    ),
+    "SD": Source(
+        state="SD",
+        agency="South Dakota Department of Labor and Regulation",
+        page=sd.PAGE,
+        load=sd.load,
     ),
     "TX": Source(
         state="TX",
