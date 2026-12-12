@@ -13,7 +13,7 @@ Records WARN Act layoff notices from state agencies, publishes them as a site wi
 - `src/warnbot/cli.py` commands (Typer) · `job.py` run lock, run record, failure alert
 - `company.py` company keys from names as filed, rows grouped by company within a state · `site.py` the public site (page, Atom feeds, data files; `site_assets/tokens.css` is vendored from Sparky-code/templates) · `weekly.py` the weekly top-ten post
 - `db.py` SQLite connection and the numbered migration list · `data/` local SQLite (git-ignored)
-- `pipeline.py` one run for one state: `sources/` (one source per state; `ca.py` uses `fetch.py` to find + download the EDD report and `parse.py` to read it; `tx.py`, `fl.py`, `ga.py`, `ny.py`, `oh.py`, `pa.py` read their agencies' own publications and are recorded, not posted) → `store.py` (rows, notices, statuses, per state) → `format.py` → `mastodon.py`
+- `pipeline.py` one run for one state: `sources/` (one source per state; `ca.py` uses `fetch.py` to find + download the EDD report and `parse.py` to read it; the other states' modules read their agencies' own publications and are recorded, not posted) → `store.py` (rows, notices, statuses, per state) → `format.py` → `mastodon.py`
 - `tests/` pytest (`conftest.py` builds EDD-shaped workbooks; `test_live.py` hits the real EDD site, never posts) · `.github/workflows/scheduled.yml` schedule · `ops/state.sh` state branch
 - `worker/` Cloudflare Worker that relays the EDD report (EDD answers GitHub's runners with 403); the scheduled run reads it through the `WARNBOT_REPORT_URL` variable. Deploy: `cd worker && npx wrangler deploy`
 

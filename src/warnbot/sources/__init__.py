@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from warnbot.sources import ca, fl, ga, ny, oh, pa, tx
+from warnbot.sources import ca, fl, ga, il, nj, ny, oh, pa, tx, wa
 
 Rows = list[dict[str, Any]]
 
@@ -56,6 +56,18 @@ SOURCES: dict[str, Source] = {
         page=ga.PAGE,
         load=ga.load,
     ),
+    "IL": Source(
+        state="IL",
+        agency="Illinois Department of Commerce and Economic Opportunity",
+        page=il.PAGE,
+        load=il.load,
+    ),
+    "NJ": Source(
+        state="NJ",
+        agency="New Jersey Department of Labor and Workforce Development",
+        page=nj.PAGE,
+        load=nj.load,
+    ),
     "NY": Source(
         state="NY",
         agency="New York State Department of Labor",
@@ -79,6 +91,12 @@ SOURCES: dict[str, Source] = {
         agency="Texas Workforce Commission",
         page=tx.PAGE,
         load=tx.load,
+    ),
+    "WA": Source(
+        state="WA",
+        agency="Washington State Employment Security Department",
+        page=wa.PAGE,
+        load=wa.load,
     ),
 }
 
