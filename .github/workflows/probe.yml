@@ -1,0 +1,30 @@
+# Asks the state sites that refused warnBot from the owner's machine whether
+# they answer a GitHub runner, where the scheduled run leaves from. By hand
+# only; it reads robots.txt and one page per state and changes nothing.
+name: Probe state sites
+
+on:
+  workflow_dispatch:
+    inputs:
+      states:
+        description: States to ask, space separated (empty for all)
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked
+      - name: Ask each site once
+        env:
+          STATES: ${{ inputs.states }}
+        run: |
+          read -r -a states <<< "$STATES"
+          uv run python ops/probe.py "${states[@]}"
