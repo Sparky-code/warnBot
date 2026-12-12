@@ -21,15 +21,24 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Ten states are in the scheduled run: California, Florida,
-  Georgia, Illinois, New Jersey, New York, Ohio, Pennsylvania, Texas and
-  Washington. None is posted notice by notice.
+- **Order.** Thirteen states are in the scheduled run: California,
+  Florida, Georgia, Illinois, Maryland, New Jersey, New York, North
+  Carolina, Ohio, Pennsylvania, Texas, Virginia and Washington. None is
+  posted notice by notice.
 - **Not in yet.** Michigan: michigan.gov answers warnBot with 403,
-  robots.txt included, and the state publishes the list nowhere else.
-  North Carolina: one PDF report a year, so it needs a PDF reader.
-  Maryland and Virginia: their robots.txt files ask AI agents to stay out
-  (Maryland `ai-input=no`, Virginia bars Anthropic's agents by name), so
-  whether an agent may build those sources is the owner's decision.
+  robots.txt included, and the state publishes the list nowhere else. The
+  owner is looking into it.
+- **Backfill.** A window of about a year is the base for now. Illinois,
+  Washington, Maryland and North Carolina are read back to 1 January of
+  the year before (North Carolina only from 2026: earlier years are PDF
+  reports); California, Florida, Georgia, Ohio, New York and Pennsylvania
+  hold what their agencies currently list. Build a longer history later,
+  as a one-off load per state rather than in the daily run.
+- **AI and robots.txt.** Maryland's robots.txt says `ai-input=no` and
+  Virginia's bars AI crawlers by name; both allow ordinary bots. The
+  owner's ruling: collect with warnBot's ordinary fetch, and analysing the
+  collected data locally with AI is fine. Don't point AI browsing tools at
+  those sites.
 - **Per-state gaps.** Georgia's list has only company, date and employees
   (the rest is on a page per notice, to fetch for new notices only, never
   the contact details on it). Pennsylvania gives the month, not the day
