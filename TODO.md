@@ -70,6 +70,13 @@ each reading the state agency's own publication.
 Map the name as filed ("Archer Aviation Inc. (190 W. Tasman Drive)") to a
 canonical company, its parent and, where public, an SEC identifier.
 
+- **Public pulse, private enrichment (owner's decision 2026-12-12).** This
+  site stays a free weekly pulse: notices as filed, grouped, counted and in
+  feeds. The link from an employer to its listed parent, SEC identifier and
+  filings is built in the private `layoffsignal` repo and is not published
+  here; the items below that attach company data describe that private
+  layer.
+
 - **Grouping (started).** `company.py` gives the names one employer files
   under a shared key and groups rows by company, so 62 PG&E notices in one
   week are one item. Nothing is dropped for being hard to identify: a name
@@ -101,7 +108,9 @@ canonical company, its parent and, where public, an SEC identifier.
   layoffs that are large for the county.
 - **Daily site and feed (built).** `warnbot site` writes the page, Atom
   feeds (all states and one per state) and JSON/CSV; the scheduled run
-  publishes it to GitHub Pages.
+  publishes it to GitHub Pages. The page leads with the week: total
+  employees, companies and states, the ten largest layoffs and a table by
+  state, from the same notices as the weekly post.
 - **Weekly post (live).** The scheduled run posts the ten largest layoffs
   of the last complete week across all states, grouped by company within a
   state, with a link to the site. It replaced California's per-notice
