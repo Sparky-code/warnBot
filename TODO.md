@@ -21,14 +21,21 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** California and Texas are in the scheduled run (Texas is
-  recorded, not posted). Florida, Georgia, New York, Ohio and
-  Pennsylvania have sources (`warnbot run --state FL`) but are not
-  scheduled yet: check that each answers GitHub's runners first.
+- **Order.** Ten states are in the scheduled run: California, Florida,
+  Georgia, Illinois, New Jersey, New York, Ohio, Pennsylvania, Texas and
+  Washington. None is posted notice by notice.
+- **Not in yet.** Michigan: michigan.gov answers warnBot with 403,
+  robots.txt included, and the state publishes the list nowhere else.
+  North Carolina: one PDF report a year, so it needs a PDF reader.
+  Maryland and Virginia: their robots.txt files ask AI agents to stay out
+  (Maryland `ai-input=no`, Virginia bars Anthropic's agents by name), so
+  whether an agent may build those sources is the owner's decision.
 - **Per-state gaps.** Georgia's list has only company, date and employees
   (the rest is on a page per notice, to fetch for new notices only, never
   the contact details on it). Pennsylvania gives the month, not the day
-  (`date_precision`). Florida has no county. Ohio's file holds the
+  (`date_precision`), and so does New Jersey, which has no county either.
+  Illinois and Washington are read back to 1 January of the year before,
+  not from the start of their lists. Florida has no county. Ohio's file holds the
   current year only and its address is built from the year (jfs.ohio.gov
   itself answers warnBot with 404): confirm the address each January. New
   York is read from the
