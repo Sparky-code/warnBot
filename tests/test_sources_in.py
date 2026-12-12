@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import datetime as dt
 from pathlib import Path
 
 import httpx
@@ -103,10 +104,19 @@ def test_values_outside_the_fixture() -> None:
 
 def test_the_page_is_read_in_one_request(monkeypatch: pytest.MonkeyPatch) -> None:
     asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    monkeypatch.setattr(in_, "_since", lambda: dt.date(2000, 1, 1))
     rows, origin = in_.load()
     assert [str(request.url) for request in asked] == [in_.PAGE]
     assert asked[0].headers["User-Agent"] == fetch.USER_AGENT
     assert origin == in_.PAGE and len(rows) == 12
+
+
+def test_a_run_keeps_only_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    monkeypatch.setattr(in_, "_since", lambda: dt.date(2025, 1, 1))
+    rows, _ = in_.load()
+    assert rows and len(rows) < 12
+    assert min(row["notice_date"] for row in rows) >= "2025-01-01"
 
 
 def test_a_given_address_is_read_instead(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -129,6 +139,6 @@ def test_a_page_without_the_table_is_refused() -> None:
 @pytest.mark.live
 def test_live_indiana_list_answers() -> None:
     rows, _ = in_.load()
-    assert len(rows) > 900
+    assert len(rows) > 20
     assert all(row["state"] == "IN" and row["notice_ref"] for row in rows)
     assert max(row["notice_date"] for row in rows) >= "2026-01-01"

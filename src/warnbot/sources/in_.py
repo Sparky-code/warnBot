@@ -3,9 +3,11 @@
 The department lists every notice it has received since mid-2008 in one
 table on in.gov, "Current WARN Notices", newest first. The whole table is in
 the page as plain HTML (the browser only sorts and pages it), so a run is
-one request of about 800 kB and reads the whole history; there is no way to
-ask for less. in.gov's robots.txt disallows nothing. (The module is `in_`
-because `in` is a Python keyword.)
+one request of about 800 kB; there is no way to ask for less. A run keeps
+the notices dated from 1 January of the year before, as the other states'
+sources do, and leaves the older ones for a later backfill. in.gov's
+robots.txt disallows nothing. (The module is `in_` because `in` is a Python
+keyword.)
 
 The table is typed by hand, and each record is one worksite of a notice:
 
@@ -70,6 +72,7 @@ from warnbot.sources import _table
 log = logging.getLogger(__name__)
 
 STATE = "IN"
+HISTORY_YEARS = 1  # whole years kept before the current one
 PAGE = "https://www.in.gov/dwd/warn-notices/current-warn-notices/"
 
 # Table heading (lower case) -> what it holds.
@@ -178,6 +181,11 @@ def parse(html: str) -> list[dict[str, Any]]:
     return rows
 
 
+def _since() -> dt.date:
+    """1 January of the year before the current one."""
+    return dt.date(dt.datetime.now(dt.UTC).year - HISTORY_YEARS, 1, 1)
+
+
 def load(
     url: str | None = None, file: str | Path | None = None
 ) -> tuple[list[dict[str, Any]], str]:
@@ -189,4 +197,5 @@ def load(
     with httpx.Client(headers=headers, timeout=fetch.TIMEOUT, follow_redirects=True) as http:
         res = http.get(origin)
         res.raise_for_status()
-        return parse(res.text), origin
+    floor = _since().isoformat()
+    return [row for row in parse(res.text) if row["notice_date"] >= floor], origin

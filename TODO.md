@@ -21,13 +21,19 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Thirteen states are in the scheduled run: California,
-  Florida, Georgia, Illinois, Maryland, New Jersey, New York, North
-  Carolina, Ohio, Pennsylvania, Texas, Virginia and Washington. None is
-  posted notice by notice.
-- **Not in yet.** Michigan: michigan.gov answers warnBot with 403,
-  robots.txt included, and the state publishes the list nowhere else. The
-  owner is looking into it.
+- **Order.** Seventeen states are in the scheduled run: Arizona,
+  California, Florida, Georgia, Illinois, Indiana, Maryland,
+  Massachusetts, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
+  Texas, Virginia, Washington and Wisconsin. None is posted notice by
+  notice.
+- **Not in yet.** Five states refused warnBot when tried from the owner's
+  machine, robots.txt included: Michigan (403, Akamai), Tennessee (403),
+  Colorado (403, CloudFront), Missouri (Incapsula browser challenge) and
+  Minnesota (Radware challenge after two requests; its lists are monthly
+  PDFs, and its robots.txt sets visiting hours of 00:00 to 12:00 GMT).
+  None publishes the list anywhere else. Those requests left from a VPN
+  address, so GitHub's runners may be answered differently: probe from a
+  runner before writing a state off.
 - **Backfill.** A window of about a year is the base for now. Illinois,
   Washington, Maryland and North Carolina are read back to 1 January of
   the year before (North Carolina only from 2026: earlier years are PDF
@@ -39,7 +45,13 @@ each reading the state agency's own publication.
   owner's ruling: collect with warnBot's ordinary fetch, and analysing the
   collected data locally with AI is fine. Don't point AI browsing tools at
   those sites.
-- **Per-state gaps.** Georgia's list has only company, date and employees
+- **Per-state gaps.** Arizona's list has no worker counts, layoff
+  dates or type: they are on a page per notice, so Arizona cannot rank in
+  the weekly post. Fetching the detail page for notices not seen before
+  would fix this and Georgia's gap. Massachusetts and Wisconsin list an
+  update as a further record that repeats the notice's whole count: it
+  replaces the original's figure, except when the update also moves the
+  layoff date, where the two add up. Georgia's list has only company, date and employees
   (the rest is on a page per notice, to fetch for new notices only, never
   the contact details on it). Pennsylvania gives the month, not the day
   (`date_precision`), and so does New Jersey, which has no county either.
