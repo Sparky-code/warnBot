@@ -47,6 +47,27 @@ each reading the state agency's own publication.
   robots.txt sets visiting hours of 00:00 to 12:00 GMT. Colorado has at
   times shown its list through an embedded Google Sheet (not confirmed:
   the page could not be read).
+- **The other thirty, surveyed 2026-12-12** (the 28 remaining states, DC
+  and Puerto Rico), each asked once from the owner's machine. "Refused"
+  therefore means refused from abroad; `ops/probe.py` asks again from a
+  runner.
+
+  | Result | States |
+  |---|---|
+  | Open, a table in the page | Alaska, South Dakota (one page, all years); DC (a page per year) |
+  | Open, a file | Alabama (CSV feed the agency asks aggregators to use), Iowa and Montana (workbook linked from the page; the name changes) |
+  | Open, a PDF list | North Dakota (one file, 2015 on), South Carolina (one per year, renamed at each update) |
+  | Open, a link per notice | Hawaii (a page or PDF per notice; no counts in the list), West Virginia (a PDF per notice) |
+  | Open, but empty without scripts | Oklahoma (a Salesforce site: the list comes from its internal call) |
+  | Open, out of date | Puerto Rico (workbooks for 2019 to 2021 only) |
+  | A JobLink job site (as Arizona) | Kansas, Maine, Delaware (refused); Vermont (not asked) |
+  | Refused or no answer | Connecticut (the list's host, with a 200 status), Idaho, Kentucky, Louisiana, Mississippi, Nebraska, Nevada, New Mexico, Oregon, Rhode Island, Utah, Wyoming |
+  | Does not publish | Arkansas (cites A.C.A. § 11-10-314), New Hampshire (no list found) |
+
+  By search results only, not seen: PDF lists in Idaho, Mississippi (per
+  quarter), Nevada and New Mexico (per year); a workbook in Rhode Island;
+  the site's own paged list in Oregon; a table in Utah and Nebraska. Iowa
+  also embeds a Tableau Public dashboard, which is not read.
 - **Patterns so far.** How a state can be read falls into a few kinds;
   build for the kind, not the state:
   1. *A table in the page* (plain HTML): MD, NC, IN, VA, WI, PA. Read with
@@ -59,6 +80,12 @@ each reading the state agency's own publication.
      Each needs the owner's decision.
   5. *PDF only*: a list per month or year (MN, NC before 2026), or a PDF
      per notice. Needs a PDF reader; a PDF per notice is out of scope.
+  7. *A link per notice* (HI, WV; AZ and GA for the counts): the list
+     gives a name and a date, the rest is on a page or PDF per notice.
+     Wants a step that fetches the detail for notices not seen before.
+  8. *A shared product*: the JobLink search at `/search/warn_lookups`
+     (AZ, KS, ME, DE, VT). One source should serve them all.
+  9. *Empty without scripts* (OK): set aside.
   6. *The site refused the request* (the table above). First find out
      whether a US runner is refused too. If it is: a file on another
      state host, asking the agency, or the owner's decision on a relay.
