@@ -23,15 +23,19 @@ from warnbot.sources import (
     az,
     ca,
     dc,
+    de,
     fl,
     ga,
     ia,
     il,
     in_,
+    ks,
     ma,
     md,
+    me,
     mt,
     nc,
+    ne,
     nj,
     ny,
     oh,
@@ -39,6 +43,7 @@ from warnbot.sources import (
     sd,
     tx,
     va,
+    vt,
     wa,
     wi,
 )
@@ -92,6 +97,12 @@ SOURCES: dict[str, Source] = {
         page=dc.PAGE,
         load=dc.load,
     ),
+    "DE": Source(
+        state="DE",
+        agency="Delaware Department of Labor",
+        page=de.PAGE,
+        load=de.load,
+    ),
     "FL": Source(
         state="FL",
         agency="FloridaCommerce",
@@ -122,6 +133,12 @@ SOURCES: dict[str, Source] = {
         page=in_.PAGE,
         load=in_.load,
     ),
+    "KS": Source(
+        state="KS",
+        agency="Kansas Department of Commerce",
+        page=ks.PAGE,
+        load=ks.load,
+    ),
     "MA": Source(
         state="MA",
         agency="MassHire Department of Career Services",
@@ -134,6 +151,12 @@ SOURCES: dict[str, Source] = {
         page=md.PAGE,
         load=md.load,
     ),
+    "ME": Source(
+        state="ME",
+        agency="Maine Department of Labor",
+        page=me.PAGE,
+        load=me.load,
+    ),
     "MT": Source(
         state="MT",
         agency="Montana Department of Labor & Industry",
@@ -145,6 +168,12 @@ SOURCES: dict[str, Source] = {
         agency="North Carolina Department of Commerce",
         page=nc.PAGE,
         load=nc.load,
+    ),
+    "NE": Source(
+        state="NE",
+        agency="Nebraska Department of Labor",
+        page=ne.PAGE,
+        load=ne.load,
     ),
     "NJ": Source(
         state="NJ",
@@ -187,6 +216,12 @@ SOURCES: dict[str, Source] = {
         agency="Virginia Works",
         page=va.PAGE,
         load=va.load,
+    ),
+    "VT": Source(
+        state="VT",
+        agency="Vermont Department of Labor",
+        page=vt.PAGE,
+        load=vt.load,
     ),
     "WA": Source(
         state="WA",

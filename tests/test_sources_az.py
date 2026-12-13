@@ -7,7 +7,7 @@ import httpx
 import pytest
 
 from warnbot import store
-from warnbot.sources import az
+from warnbot.sources import az, joblink
 
 # Pages of the WARN search as fetched by warnBot on 2026-12-12, cut down to the
 # page's main part and a few records each.
@@ -31,7 +31,7 @@ def serve(monkeypatch: pytest.MonkeyPatch, pages: list[Path]) -> list[httpx.Requ
         return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(az, "DELAY", 0)
+    monkeypatch.setattr(joblink, "DELAY", 0)
     return asked
 
 
@@ -93,12 +93,13 @@ def test_the_sorted_heading_and_the_last_page_read_the_same() -> None:
 
 
 def test_dates_and_areas() -> None:
-    assert az._date("Sep 04, 2025") == "2025-09-04"
-    assert az._date("Feb 30, 2025") is None
-    assert az._date("") is None
-    assert az._area("2003 - ARIZONA@WORK - Pinal") == "Pinal"
+    assert joblink._date("Sep 04, 2025") == "2025-09-04"
+    assert joblink._date("Feb 30, 2025") is None
+    assert joblink._date("") is None
+    assert joblink._area("2003 - ARIZONA@WORK - Pinal") == "Pinal"
     assert (
-        az._area("11 - ARIZONA@WORK - Mohave and La Paz Counties") == "Mohave and La Paz Counties"
+        joblink._area("11 - ARIZONA@WORK - Mohave and La Paz Counties")
+        == "Mohave and La Paz Counties"
     )
 
 
@@ -145,7 +146,7 @@ def test_a_search_that_stops_filtering_is_refused(monkeypatch: pytest.MonkeyPatc
 
 
 def test_paging_that_never_ends_is_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(az, "MAX_PAGES", 3)
+    monkeypatch.setattr(joblink, "MAX_PAGES", 3)
     serve(monkeypatch, [FIRST] * 4)
     with pytest.raises(ValueError, match="more than 3 pages"):
         az.read(dt.date(2025, 1, 1))
