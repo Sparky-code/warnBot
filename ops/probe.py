@@ -149,7 +149,7 @@ def main(wanted: list[str]) -> int:
         print(f"No target for: {', '.join(unknown)} (have: {', '.join(TARGETS)})")
         return 2
     lines = ["| State | robots.txt | WARN page |", "|---|---|---|"]
-    headers = {"User-Agent": fetch.USER_AGENT, "Accept": "text/html, text/plain;q=0.9"}
+    headers = {"User-Agent": fetch.USER_AGENT, "Accept": "text/html, text/plain;q=0.9, */*;q=0.5"}
     with httpx.Client(headers=headers, timeout=TIMEOUT, follow_redirects=False) as http:
         for state in wanted or list(TARGETS):
             row = probe(http, state, TARGETS[state])
