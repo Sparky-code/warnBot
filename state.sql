@@ -87,6 +87,7 @@ INSERT INTO runs VALUES(75,'run VA','2026-12-13T05:57:37Z','2026-12-13T05:57:39Z
 INSERT INTO runs VALUES(76,'run WA','2026-12-13T05:57:39Z','2026-12-13T05:58:03Z',1,0,'WA: 276 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(77,'run WI','2026-12-13T05:58:03Z','2026-12-13T05:58:04Z',1,0,'WI: seeded 109 notices from 142 rows');
 INSERT INTO runs VALUES(78,'weekly','2026-12-13T05:58:05Z','2026-12-13T05:58:05Z',1,0,'weekly:2026-W49 is before the weekly post began (2026-12-07); nothing to post');
+INSERT INTO runs VALUES(79,'reset','2026-12-13T06:28:34Z','2026-12-13T06:28:47Z',1,0,'deleted 30 posts; 3 left: run reset again; forgot intro');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -20016,9 +20017,8 @@ CREATE TABLE announcements (
         status_id TEXT NOT NULL,
         posted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
     );
-INSERT INTO announcements VALUES('intro','117716519285251330','2026-12-02T11:38:57Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',78);
+INSERT INTO sqlite_sequence VALUES('runs',79);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
