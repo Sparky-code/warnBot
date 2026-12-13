@@ -139,13 +139,43 @@ def site(
 ) -> None:
     """Build the public site (page, feeds, data files) from the state. Posts nothing."""
     from . import site as builder
+    from . import weekly as post
 
     conn = db.connect()
     try:
-        since = dt.datetime.now(dt.UTC).date() - dt.timedelta(days=builder.DAYS)
-        rows = Store(conn).recent_rows(since.isoformat())
+        today = dt.datetime.now(dt.UTC).date()
+        store = Store(conn)
+        rows = store.recent_rows((today - dt.timedelta(days=builder.DAYS)).isoformat())
+        # Lead with the last complete week, as the weekly post does; until the
+        # first such week has ended, with the week so far.
+        start, end = post.week_of(today)
+        complete = start >= post.FIRST_WEEK
+        if not complete:
+            start, end = end, today + dt.timedelta(days=1)
+        before = start - dt.timedelta(days=7)
+        week = builder.Week(
+            start=start,
+            end=end,
+            rows=store.new_rows(start.isoformat(), end.isoformat()),
+            complete=complete,
+            previous=(
+                store.new_rows(before.isoformat(), start.isoformat())
+                if before >= post.FIRST_WEEK
+                else None
+            ),
+            context=store.recent_rows((start - dt.timedelta(days=60)).isoformat()),
+            joined=[
+                r[0]
+                for r in conn.execute(
+                    "SELECT state FROM rows GROUP BY state"
+                    " HAVING substr(MIN(first_seen), 1, 10) >= ?"
+                    " AND substr(MIN(first_seen), 1, 10) < ? ORDER BY state",
+                    (start.isoformat(), end.isoformat()),
+                )
+            ],
+        )
         address = url or os.environ.get("WARNBOT_SITE_URL") or builder.SITE_URL
-        counts = builder.build(rows, out, address)
+        counts = builder.build(rows, out, address, week)
     finally:
         conn.close()
     typer.echo(

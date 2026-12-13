@@ -56,7 +56,9 @@ def test_filed_text_is_escaped_in_the_page() -> None:
     assert "<b>" not in text
     assert "&lt;b&gt;Bold&lt;/b&gt; &amp; Sons" in text
     assert 'id="d2026-12-04"' in text and "not stated" in text
+    assert "Friday, 4 December 2026" in text
     assert "Dates for PA show the month only." in text
+    assert 'id="week"' not in text  # no week given: the page starts with the days
 
 
 def test_build_writes_every_file(tmp_path: Path) -> None:
@@ -98,4 +100,56 @@ def test_history_is_listed_by_its_own_dates_and_news_by_the_day_it_was_seen() ->
     assert [r["company"] for r in week] == ["New Co"]  # the first run's rows are not news
     assert [r["company"] for r in store.new_rows("2026-11-16", "2026-11-23", by="notice")] == [
         "Old Co", "New Co",
+    ]  # fmt: skip
+
+
+def _week(**overrides: object) -> site.Week:
+    base: dict[str, object] = {
+        "start": dt.date(2026, 11, 30),
+        "end": dt.date(2026, 12, 7),
+        "rows": rows(),
+    }
+    return site.Week(**{**base, **overrides})  # type: ignore[arg-type]
+
+
+def test_the_week_leads_with_figures_the_largest_and_each_state() -> None:
+    text = site.page(rows(), NOW, _week())
+    assert text.index('id="week"') < text.index('id="days"')
+    assert "Week of 30 November 2026" in text
+    assert "Monday 30 November 2026 to Sunday 6 December 2026" in text
+    week = text[text.index('id="week"') : text.index('id="days"')]
+    # Acme's two California sites are one company; Bold gave no count
+    assert '<p class="tile-value">105</p>' in week
+    assert '<p class="tile-value">3</p>' in week  # companies: Acme CA, Acme TX, Bold PA
+    assert "1 company gave no count" in week
+    assert "CA, PA, TX" in week
+    by_state = week[week.index("By state") :]
+    assert (
+        by_state.index("<td>CA</td>")
+        < by_state.index("<td>TX</td>")
+        < by_state.index("<td>PA</td>")
+    )
+
+
+def test_a_week_so_far_and_a_comparison() -> None:
+    earlier = [{**rows()[0], "employees": 7}]
+    text = site.page(rows(), NOW, _week(complete=False, end=dt.date(2026, 12, 3), previous=earlier))
+    assert "This week so far" in text
+    assert "Monday 30 November 2026 to Wednesday 2 December 2026" in text
+    assert "7 the week before" in text
+    assert "started reading" not in text
+
+
+def test_states_that_joined_during_the_week_are_named() -> None:
+    text = site.page(rows(), NOW, _week(joined=["IL", "NC"]))
+    assert "warnBot started reading IL, NC during this week." in text
+
+
+def test_an_empty_week_says_so() -> None:
+    assert "No new notices this week." in site.page(rows(), NOW, _week(rows=[]))
+
+
+def test_large_figures_are_compact() -> None:
+    assert [site._compact(n) for n in (1284, 12_900, 10_000, 2_450_000)] == [
+        "1,284", "12.9K", "10K", "2.5M",
     ]  # fmt: skip

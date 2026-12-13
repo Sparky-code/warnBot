@@ -1,7 +1,8 @@
 """The public site: a page of recent notices, Atom feeds and the data as files.
 
 Built from the state into a folder of static files (GitHub Pages serves it):
-  index.html        the last weeks, a table per day, one line per company per state
+  index.html        the week at a glance (the same notices as the weekly post),
+                    then the last weeks, a table per day, one line per company per state
   feed.xml          Atom, every state, one entry per company per state per day
   states/XX.xml     the same for one state
   notices.json/csv  the rows behind them
@@ -20,6 +21,7 @@ import io
 import json
 import re
 from collections import defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
@@ -49,6 +51,42 @@ DATA_FIELDS = (
     "industry",
 )
 _TOKENS = Path(__file__).parent / "site_assets" / "tokens.css"
+TOP = 10  # largest layoffs listed for the week, as in the weekly post
+
+
+@dataclass
+class Week:
+    """The week the page leads with: notices first seen in [start, end)."""
+
+    start: dt.date
+    end: dt.date  # exclusive
+    rows: list[dict[str, Any]]
+    complete: bool = True
+    previous: list[dict[str, Any]] | None = None  # the week before, when it can be compared
+    context: list[dict[str, Any]] = field(default_factory=list)  # for "also in"
+    joined: list[str] = field(default_factory=list)  # states first read during the week
+
+
+def _date(day: dt.date) -> str:
+    return f"{day.day} {day:%B %Y}"
+
+
+def _heading_day(day: str) -> str:
+    """2026-12-11 as "Friday, 11 December 2026"."""
+    try:
+        when = dt.date.fromisoformat(day)
+    except ValueError:
+        return day
+    return f"{when:%A}, {_date(when)}"
+
+
+def _compact(value: int) -> str:
+    """1,284 as is; 12,900 as 12.9K, as a figure in a tile."""
+    if value < 10_000:
+        return f"{value:,}"
+    if value < 1_000_000:
+        return f"{value / 1_000:.1f}".rstrip("0").rstrip(".") + "K"
+    return f"{value / 1_000_000:.1f}".rstrip("0").rstrip(".") + "M"
 
 
 def _days(rows: list[dict[str, Any]]) -> list[tuple[str, list[Group]]]:
@@ -129,99 +167,235 @@ PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<meta name="description" content="Layoff and closure notices filed under the WARN Act,
+read daily from state agencies: the week at a glance, every notice by day, and feeds.">
 <link rel="alternate" type="application/atom+xml" title="{title}" href="feed.xml">
 <link rel="stylesheet" href="tokens.css">
 <style>
 body {{ background: var(--background); color: var(--text); font-family: var(--font-sans);
   font-size: var(--type-body-medium-size); line-height: var(--type-body-medium-line);
   margin: 0; padding: var(--space-6); }}
-main {{ max-width: 110ch; margin: 0 auto; }}
+main, footer {{ max-width: 110ch; margin: 0 auto; }}
 h1 {{ font-size: var(--type-headline-medium-size); line-height: var(--type-headline-medium-line);
-  font-weight: var(--type-headline-medium-weight); margin: 0 0 var(--space-3); }}
-h2 {{ font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line);
-  font-weight: var(--type-title-medium-weight); margin: var(--space-6) 0 var(--space-2); }}
+  font-weight: var(--type-headline-medium-weight); margin: 0 0 var(--space-2); }}
+h2 {{ font-size: var(--type-title-large-size); line-height: var(--type-title-large-line);
+  font-weight: var(--type-title-large-weight); margin: var(--space-7) 0 var(--space-2); }}
+h3 {{ font-size: var(--type-title-medium-size); line-height: var(--type-title-medium-line);
+  font-weight: var(--type-title-medium-weight); margin: var(--space-5) 0 var(--space-2); }}
 p, ul {{ margin: 0 0 var(--space-3); }}
 .muted {{ color: var(--text-muted); }}
 a {{ color: var(--primary); }}
-a:focus-visible {{ outline: 3px solid var(--primary); outline-offset: 2px; }}
+a:focus-visible, summary:focus-visible {{ outline: 3px solid var(--primary); outline-offset: 2px; }}
+.sr-only {{ position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; }}
 .card {{ background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--rounded-lg); box-shadow: var(--elevation-1); overflow-x: auto; }}
-table {{ border-collapse: collapse; width: 100%; table-layout: fixed; }}
-th:nth-child(1) {{ width: 40%; }}
-th:nth-child(2) {{ width: 8%; }}
-th:nth-child(5) {{ width: 22%; }}
-td:first-child {{ overflow-wrap: anywhere; }}
+.card.narrow {{ max-width: 28rem; }}
+table {{ border-collapse: collapse; width: 100%; }}
+table.notices {{ table-layout: fixed; min-width: 40rem; }}
+th, td {{ box-sizing: border-box; }}
+.notices th:nth-child(1) {{ width: 36%; }}
+.notices th:nth-child(2) {{ width: 8%; }}
+.notices th:nth-child(3) {{ width: 13%; }}
+.notices th:nth-child(4) {{ width: 8%; }}
+.notices th:nth-child(5) {{ width: 22%; }}
+.notices th:nth-child(6) {{ width: 13%; }}
+.notices td:first-child {{ overflow-wrap: anywhere; }}
 th, td {{ text-align: left; padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border); vertical-align: top; }}
 tr:last-child td {{ border-bottom: none; }}
 th {{ font-size: var(--type-label-medium-size); font-weight: var(--type-label-medium-weight);
   color: var(--text-muted); }}
 .num {{ text-align: right; font-variant-numeric: tabular-nums; }}
+.tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3); margin: var(--space-4) 0; }}
+.tile {{ background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--rounded-lg); box-shadow: var(--elevation-1); padding: var(--space-4); }}
+.tile p {{ margin: 0; }}
+.tile-label {{ font-size: var(--type-label-large-size); line-height: var(--type-label-large-line);
+  font-weight: var(--type-label-large-weight); color: var(--text-muted); }}
+.tile-value {{ font-size: var(--type-headline-large-size);
+  line-height: var(--type-headline-large-line); font-weight: 600;
+  margin: var(--space-1) 0 0; }}
+.tile-note {{ color: var(--text-muted); margin-top: var(--space-1); }}
+footer {{ border-top: 1px solid var(--border); margin-top: var(--space-8);
+  padding-top: var(--space-5); color: var(--text-muted); }}
+footer ul {{ padding-left: var(--space-5); }}
+summary {{ cursor: pointer; color: var(--text); margin-bottom: var(--space-2); }}
+@media (max-width: 40rem) {{
+  body {{ padding: var(--space-4); }}
+}}
 </style>
 </head>
 <body>
 <main>
 <h1>{title}</h1>
 <p>Layoff and closure notices filed under the WARN Act, read each day from the state agencies
-that publish them and grouped by company within each state. {states_line}</p>
-<p>Subscribe: <a href="feed.xml">all states (Atom)</a>{state_feeds}.
-Data for the last {days} days: <a href="notices.json">JSON</a>, <a href="notices.csv">CSV</a>.
-<a href="{repo}">Source code and method</a>.</p>
-<p class="muted">Updated {updated} UTC. Figures are as the agencies published them and can
-change when a notice is amended. Dates for {month_only} show the month only.</p>
+that publish them, grouped by company within each state.</p>
+<p><a href="feed.xml">Subscribe (Atom)</a> · Data:
+<a href="notices.json">JSON</a>, <a href="notices.csv">CSV</a> ·
+<a href="#days">Every notice, by day</a></p>
+{week_html}
+<section aria-labelledby="days">
+<h2 id="days">Every notice of the last {days} days, by day</h2>
 {days_html}
+</section>
 </main>
+<footer>
+<p>Updated {updated} UTC. Figures are as the agencies published them and can change when a
+notice is amended. Dates for {month_only} show the month only.</p>
+<p>Feeds by state: <a href="feed.xml">all states</a>{state_feeds}.
+<a href="{repo}">Source code and method</a>.</p>
+<details><summary>Sources: {states} state agencies</summary><ul>{agencies}</ul></details>
+</footer>
 </body>
 </html>
 """
 
 
-def page(rows: list[dict[str, Any]], now: dt.datetime) -> str:
+def _table(groups: list[Group], caption: str) -> str:
+    e = html.escape
+    body = "".join(
+        "<tr>"
+        f"<td>{e(g.name)}</td><td>{e(g.state)}</td>"
+        f'<td class="num">{e(_count(g.employees))}</td><td class="num">{g.sites}</td>'
+        f"<td>{e(_span(g.effective_from, g.effective_to))}</td>"
+        f"<td>{e(', '.join(g.other_states))}</td>"
+        "</tr>"
+        for g in groups
+    )
+    return (
+        '<div class="card"><table class="notices">'
+        f'<caption class="sr-only">{e(caption)}</caption>'
+        '<thead><tr><th scope="col">Company</th><th scope="col">State</th>'
+        '<th scope="col" class="num">Employees</th><th scope="col" class="num">Sites</th>'
+        '<th scope="col">Effective</th><th scope="col">Also in</th></tr></thead>'
+        f"<tbody>{body}</tbody></table></div>"
+    )
+
+
+def _known(groups: list[Group]) -> int:
+    return sum(g.employees for g in groups if g.employees is not None)
+
+
+def _tile(label: str, value: str, note: str = "") -> str:
+    e = html.escape
+    extra = f'<p class="tile-note">{e(note)}</p>' if note else ""
+    return (
+        f'<div class="tile"><p class="tile-label">{e(label)}</p>'
+        f'<p class="tile-value">{e(value)}</p>{extra}</div>'
+    )
+
+
+def week_html(week: Week) -> str:
+    """The week at a glance: headline figures, the largest layoffs, and each state."""
+    e = html.escape
+    groups = group(week.rows, seen_in=week.context or week.rows)
+    last_day = week.end - dt.timedelta(days=1)
+    if week.complete:
+        heading = f"Week of {_date(week.start)}"
+        span = f"Monday {_date(week.start)} to Sunday {_date(last_day)}"
+    else:
+        heading = "This week so far"
+        span = f"Monday {_date(week.start)} to {last_day:%A} {_date(last_day)}"
+    intro = (
+        f'<p class="muted">Notices first published from {e(span)}, grouped by company'
+        " within each state: the notices the weekly post lists.</p>"
+    )
+    if week.joined:
+        names = ", ".join(week.joined)
+        intro += (
+            f'<p class="muted">warnBot started reading {e(names)} during this week. What those'
+            " states already listed then is in the daily list below but not in these"
+            " figures; their new notices count from then on.</p>"
+        )
+    if not groups:
+        return (
+            f'<section aria-labelledby="week"><h2 id="week">{e(heading)}</h2>{intro}'
+            "<p>No new notices this week.</p></section>"
+        )
+
+    states = sorted({g.state for g in groups})
+    unstated = sum(1 for g in groups if g.employees is None)
+    note = ""
+    if week.previous is not None:
+        earlier = group(week.previous, seen_in=week.context or week.previous)
+        note = f"{_known(earlier):,} the week before"
+    elif unstated:
+        note = f"{unstated} {'company' if unstated == 1 else 'companies'} gave no count"
+    tiles = (
+        _tile("Employees affected", _compact(_known(groups)), note)
+        + _tile("Companies", f"{len(groups):,}")
+        + _tile("States", f"{len(states)}", ", ".join(states))
+    )
+
+    by_state: dict[str, list[Group]] = defaultdict(list)
+    for g in groups:
+        by_state[g.state].append(g)
+    order = sorted(by_state, key=lambda st: (-_known(by_state[st]), st))
+    state_rows = "".join(
+        f'<tr><td>{e(st)}</td><td class="num">{len(by_state[st]):,}</td>'
+        f'<td class="num">{_known(by_state[st]):,}</td></tr>'
+        for st in order
+    )
+    more = len(groups) - TOP
+    top = min(TOP, len(groups))
+    return (
+        f'<section aria-labelledby="week"><h2 id="week">{e(heading)}</h2>{intro}'
+        f'<div class="tiles">{tiles}</div>'
+        "<h3>Largest layoffs</h3>"
+        + _table(groups[:TOP], f"The {top} largest layoffs of the week")
+        + (f'<p class="muted">And {more} more below, by day.</p>' if more > 0 else "")
+        + '<h3>By state</h3><div class="card narrow"><table>'
+        '<caption class="sr-only">Companies and employees by state this week</caption>'
+        '<thead><tr><th scope="col">State</th><th scope="col" class="num">Companies</th>'
+        '<th scope="col" class="num">Employees</th></tr></thead>'
+        f"<tbody>{state_rows}</tbody></table></div></section>"
+    )
+
+
+def page(rows: list[dict[str, Any]], now: dt.datetime, week: Week | None = None) -> str:
     e = html.escape
     present = sorted({str(r["state"]) for r in rows})
     month_only = sorted({str(r["state"]) for r in rows if r.get("date_precision") == "month"})
-    sections = []
-    for day, groups in _days(rows):
-        body = "".join(
-            "<tr>"
-            f"<td>{e(g.name)}</td><td>{e(g.state)}</td>"
-            f'<td class="num">{e(_count(g.employees))}</td><td class="num">{g.sites}</td>'
-            f"<td>{e(_span(g.effective_from, g.effective_to))}</td>"
-            f"<td>{e(', '.join(g.other_states))}</td>"
-            "</tr>"
-            for g in groups
-        )
-        sections.append(
-            f'<h2 id="d{e(day)}">{e(day)}</h2>\n<div class="card"><table>'
-            "<thead><tr><th>Company</th><th>State</th>"
-            '<th class="num">Employees</th><th class="num">Sites</th>'
-            "<th>Effective</th><th>Also filed in</th></tr></thead>"
-            f"<tbody>{body}</tbody></table></div>"
-        )
+    sections = [
+        f'<h3 id="d{e(day)}">{e(_heading_day(day))}</h3>\n'
+        + _table(groups, f"Notices listed on {day}")
+        for day, groups in _days(rows)
+    ]
     state_feeds = "".join(f', <a href="states/{e(s)}.xml">{e(s)}</a>' for s in present)
-    agencies = "; ".join(
-        f"{s.state}: {s.agency}" for s in sources.SOURCES.values() if s.state in present
+    agencies = "".join(
+        f'<li>{e(s.state)}: <a href="{e(s.page)}">{e(s.agency)}</a></li>'
+        for s in sources.SOURCES.values()
+        if s.state in present
     )
     return PAGE.format(
         title=e(TITLE),
-        states_line=e(f"Sources: {agencies}.") if agencies else "",
+        week_html=week_html(week) if week else "",
         state_feeds=state_feeds,
+        states=len(present),
         days=DAYS,
         repo=e(REPO_URL),
         updated=e(now.strftime("%Y-%m-%d %H:%M")),
         month_only=e(", ".join(month_only) or "no state"),
+        agencies=agencies,
         days_html="\n".join(sections) or '<p class="muted">No notices in this period.</p>',
     )
 
 
-def build(rows: list[dict[str, Any]], out: Path, site: str = SITE_URL) -> dict[str, int]:
-    """Write the site for `rows` (store.recent_rows) into `out`; returns counts."""
+def build(
+    rows: list[dict[str, Any]], out: Path, site: str = SITE_URL, week: Week | None = None
+) -> dict[str, int]:
+    """Write the site for `rows` (store.recent_rows) into `out`; returns counts.
+
+    `week`, when given, leads the page (see Week).
+    """
     site = site.rstrip("/") + "/"
     now = dt.datetime.now(dt.UTC)
     out.mkdir(parents=True, exist_ok=True)
     (out / "states").mkdir(exist_ok=True)
     (out / "tokens.css").write_text(_TOKENS.read_text(encoding="utf-8"), encoding="utf-8")
-    (out / "index.html").write_text(page(rows, now), encoding="utf-8")
+    (out / "index.html").write_text(page(rows, now, week), encoding="utf-8")
     (out / "feed.xml").write_bytes(feed(rows, site, None, now))
     states = sorted({str(r["state"]) for r in rows})
     for state in states:
