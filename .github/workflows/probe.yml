@@ -1,6 +1,8 @@
 # Asks the state sites that refused warnBot from the owner's machine whether
 # they answer a GitHub runner, where the scheduled run leaves from. By hand
 # only; it reads robots.txt and one page per state and changes nothing.
+# With `urls`, it instead saves copies of those addresses (ops/samples.py) as
+# an artifact, for building a source from what a runner sees.
 name: Probe state sites
 
 on:
@@ -8,6 +10,10 @@ on:
     inputs:
       states:
         description: States to ask, space separated (empty for all)
+        type: string
+        default: ""
+      urls:
+        description: Instead, save copies of these addresses (space separated) as an artifact
         type: string
         default: ""
 
@@ -23,8 +29,23 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync --locked
       - name: Ask each site once
+        if: ${{ inputs.urls == '' }}
         env:
           STATES: ${{ inputs.states }}
         run: |
           read -r -a states <<< "$STATES"
           uv run python ops/probe.py "${states[@]}"
+      - name: Save copies
+        if: ${{ inputs.urls != '' }}
+        env:
+          URLS: ${{ inputs.urls }}
+        run: |
+          read -r -a urls <<< "$URLS"
+          uv run python ops/samples.py samples "${urls[@]}"
+      - name: Upload the copies
+        if: ${{ inputs.urls != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: samples
+          path: samples/
+          retention-days: 3
