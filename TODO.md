@@ -21,12 +21,13 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Twenty-eight jurisdictions are in the scheduled run:
+- **Order.** Thirty-two jurisdictions are in the scheduled run:
   Alabama, Alaska, Arizona, California, Delaware, the District of
-  Columbia, Florida, Georgia, Illinois, Indiana, Iowa, Kansas, Maine,
-  Maryland, Massachusetts, Montana, Nebraska, New Jersey, New York, North
-  Carolina, Ohio, Pennsylvania, South Dakota, Texas, Vermont, Virginia,
-  Washington and Wisconsin. None is posted notice by notice.
+  Columbia, Florida, Georgia, Illinois, Indiana, Iowa, Kansas, Kentucky,
+  Maine, Maryland, Massachusetts, Montana, Nebraska, New Jersey, New York,
+  North Carolina, Ohio, Oregon, Pennsylvania, Rhode Island, South Dakota,
+  Texas, Utah, Vermont, Virginia, Washington and Wisconsin. None is posted
+  notice by notice.
 - **Building from a runner.** Most states left refuse the owner's machine
   (it is outside the US) and answer GitHub's runners. The "Probe state
   sites" workflow asks them from a runner, and with `urls` saves copies of
@@ -108,7 +109,9 @@ each reading the state agency's own publication.
   owner's ruling: collect with warnBot's ordinary fetch, and analysing the
   collected data locally with AI is fine. Don't point AI browsing tools at
   those sites.
-- **Per-state gaps.** Iowa and DC list an amendment as a
+- **Per-state gaps.** Oregon lists small layoffs below the WARN threshold
+  too. Kentucky and Rhode Island list updates as notices of their own.
+Iowa and DC list an amendment as a
   further record without saying which notice it amends, so it becomes a
   notice of its own and a restated schedule can be counted twice. DC and
   South Dakota have no city or type; Montana no city. Arizona's list has no worker counts, layoff
