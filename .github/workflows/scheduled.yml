@@ -13,9 +13,9 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: run (record notices, post the week if due) or intro (post the intro once)
+        description: run (record notices, post the week if due), intro (post the intro once) or reset (delete the account's posts, max a run)
         type: choice
-        options: [run, intro]
+        options: [run, intro, reset]
         default: run
       dry_run:
         description: Show what would happen; change nothing
@@ -64,7 +64,7 @@ jobs:
           JOB: ${{ inputs.job || 'run' }}
         run: |
           args=()
-          if [ "$JOB" = "run" ]; then args+=(--max "$MAX"); fi
+          if [ "$JOB" = "run" ] || [ "$JOB" = "reset" ]; then args+=(--max "$MAX"); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           uv run warnbot "$JOB" "${args[@]}"
       - name: Record the other states

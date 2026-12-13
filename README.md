@@ -98,7 +98,11 @@ from the `state` branch and saves it back afterwards
 (`ops/state.sh`). The state is public like the repo; it holds only public WARN
 data and run records. Run it by hand from the Actions tab (Run workflow);
 manual runs are dry runs unless you untick the box. Choose the `intro` job to
-post the account's intro (`warnbot intro`); it posts once and then skips.
+post the account's intro (`warnbot intro`); it posts once and then skips. Choose
+`reset` to delete the account's posts, oldest first and at most `max` a run
+(`warnbot reset`); mastodon.social allows about 30 deletions in 30 minutes,
+so a longer history takes more than one run. It forgets the intro and weekly
+posts it deletes, so they can be posted again.
 
 Settings, under Settings → Secrets and variables → Actions:
 

@@ -195,3 +195,58 @@ def test_weeks_before_the_weekly_post_began_are_left_alone(
     monkeypatch.setattr(weekly, "FIRST_WEEK", dt.date(2999, 1, 4))
     assert runner.invoke(app, ["weekly"]).exit_code == 0
     assert "before the weekly post began" in runner.invoke(app, ["status"]).output
+
+
+def test_reset_deletes_oldest_first_and_forgets_the_intro(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from warnbot import db, mastodon
+
+    posts = [
+        {"id": str(n), "created_at": f"2026-12-0{n}T10:00:00Z", "url": f"u/{n}"} for n in (3, 2, 1)
+    ]
+    deleted: list[str] = []
+    monkeypatch.setattr(mastodon, "statuses", lambda: [p for p in posts if p["id"] not in deleted])
+    monkeypatch.setattr(mastodon, "delete_status", deleted.append)
+    conn = db.connect()
+    conn.execute("INSERT INTO announcements (key, status_id) VALUES ('intro', '1')")
+    conn.commit()
+    conn.close()
+
+    dry = runner.invoke(app, ["reset", "--dry-run", "--max", "2"])
+    assert dry.exit_code == 0, dry.output
+    assert "would delete 2 of 3 posts" in dry.output and deleted == []
+
+    first = runner.invoke(app, ["reset", "--max", "2"])
+    assert first.exit_code == 0, first.output
+    assert deleted == ["1", "2"]  # oldest first
+    assert "deleted 2 posts; 1 left" in first.output and "forgot intro" in first.output
+
+    second = runner.invoke(app, ["reset", "--max", "2"])
+    assert deleted == ["1", "2", "3"]
+    assert "the account has no posts" in second.output
+    conn = db.connect()
+    assert conn.execute("SELECT COUNT(*) FROM announcements").fetchone()[0] == 0
+    conn.close()
+
+
+def test_reset_stops_at_the_rate_limit(monkeypatch: pytest.MonkeyPatch) -> None:
+    from warnbot import mastodon
+
+    posts = [{"id": str(n), "created_at": "2026-12-02T10:00:00Z"} for n in (2, 1)]
+    calls: list[str] = []
+
+    def delete(status_id: str) -> None:
+        calls.append(status_id)
+        if len(calls) == 2:
+            raise mastodon.RateLimited("2026-12-13T06:00:00Z")
+
+    monkeypatch.setattr(mastodon, "statuses", lambda: posts)
+    monkeypatch.setattr(mastodon, "delete_status", delete)
+    result = runner.invoke(app, ["reset"])
+    assert result.exit_code == 0, result.output
+    assert (
+        "deleted 1 posts; the instance stopped deletions until 2026-12-13T06:00:00Z"
+        in result.output
+    )
+    assert "1 left" in result.output

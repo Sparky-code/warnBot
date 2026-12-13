@@ -1,8 +1,9 @@
-"""Command line: `warnbot run`, `intro`, `account` and `status`."""
+"""Command line: `warnbot run`, `intro`, `reset`, `account` and `status`."""
 
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import os
 from pathlib import Path
 from typing import Annotated
@@ -106,7 +107,9 @@ def intro(
         ctx.log(INTRO)
         if ctx.dry_run:
             return "would post the intro"
-        status = post_status(INTRO, idempotency_key="warnbot-intro")
+        # keyed on the text, so a new intro is never taken for a repeat of the old
+        key = "warnbot-intro-" + hashlib.sha256(INTRO.encode()).hexdigest()[:12]
+        status = post_status(INTRO, idempotency_key=key)
         conn.execute(
             "INSERT INTO announcements (key, status_id) VALUES ('intro', ?)", (status["id"],)
         )
@@ -121,6 +124,84 @@ def intro(
             lock_path=Path("data/run.lock"),
             dry_run=dry_run,
             max_items=1,
+            notify=ntfy_notifier(),
+            log=typer.echo,
+        )
+    finally:
+        conn.close()
+    if not ok:
+        raise typer.Exit(1)
+
+
+@app.command()
+def reset(
+    dry_run: Annotated[
+        bool, typer.Option(help="List the posts that would be deleted; delete nothing.")
+    ] = False,
+    max_items: Annotated[
+        int, typer.Option("--max", min=1, help="Most posts to delete in this run.")
+    ] = 20,
+) -> None:
+    """Delete the account's posts, oldest first, at most --max a run.
+
+    For starting the account over. mastodon.social allows about 30 deletions
+    in 30 minutes, so a longer history takes more than one run: each run
+    says how many are left. The intro and weekly posts deleted are
+    forgotten, so `warnbot intro` and the weekly post can post again.
+    Notices already posted stay marked as posted: they are never re-posted.
+    """
+    from . import mastodon
+
+    conn = db.connect()
+
+    def work(ctx: JobContext) -> str:
+        result = delete(ctx)
+        ctx.log(result)
+        return result
+
+    def delete(ctx: JobContext) -> str:
+        posts = list(reversed(mastodon.statuses()))  # oldest first
+        if not posts:
+            forgotten = forget(set())
+            return "the account has no posts" + forgotten
+        batch = posts[: ctx.max_items]
+        for post in batch:
+            ctx.log(
+                f"{'would delete' if ctx.dry_run else 'deleting'} {post['created_at'][:10]} "
+                f"{post.get('url') or post['id']}"
+            )
+        if ctx.dry_run:
+            return f"would delete {len(batch)} of {len(posts)} posts"
+        deleted: set[str] = set()
+        stopped = ""
+        for post in batch:
+            try:
+                mastodon.delete_status(post["id"])
+            except mastodon.RateLimited as limit:
+                stopped = f"; the instance stopped deletions until {limit.reset or 'later'}"
+                break
+            deleted.add(str(post["id"]))
+        left = len(posts) - len(deleted)
+        forgotten = forget({str(p["id"]) for p in posts} - deleted)
+        more = f"; {left} left: run reset again" if left else "; the account has no posts"
+        return f"deleted {len(deleted)} posts{stopped}{more}{forgotten}"
+
+    def forget(remaining: set[str]) -> str:
+        """Drop the record of intro and weekly posts that no longer exist."""
+        rows = conn.execute("SELECT key, status_id FROM announcements").fetchall()
+        gone = [row["key"] for row in rows if str(row["status_id"]) not in remaining]
+        conn.executemany("DELETE FROM announcements WHERE key = ?", [(key,) for key in gone])
+        conn.commit()
+        return f"; forgot {', '.join(gone)}" if gone else ""
+
+    try:
+        ok = run_job(
+            "reset",
+            work,
+            conn=conn,
+            lock_path=Path("data/run.lock"),
+            dry_run=dry_run,
+            max_items=max_items,
             notify=ntfy_notifier(),
             log=typer.echo,
         )
