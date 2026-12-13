@@ -30,12 +30,22 @@ YEAR = dt.datetime.now(dt.UTC).year
 PAUSE = 2  # seconds between requests
 TIMEOUT = 30
 
-# State -> the agency's WARN page (the list itself where the agency page only links to it).
-TARGETS = {
+# State -> the agency's WARN page (the list itself where the agency page only links to it),
+# or several addresses to try on one host.
+TARGETS: dict[str, str | tuple[str, ...]] = {
     "CO": "https://cdle.colorado.gov/employers/layoff-separations/layoff-warn-list",
-    "CT": "https://dolpublicdocumentlibrary.ct.gov/CsblrCategory?prefix=%2Frapid_response%2Fwarn_documents",
-    "DE": "https://www.joblink.delaware.gov/warn_info",
-    "ID": "https://www.labor.idaho.gov/warnnotice",
+    "CT": (
+        "https://dolpublicdocumentlibrary.ct.gov/",
+        "https://dolpublicdocumentlibrary.ct.gov/CsblrCategory?prefix=%2Frapid_response%2Fwarn_documents",
+    ),
+    "DE": (
+        "https://joblink.delaware.gov/search/warn_lookups/new",
+        "https://joblink.delaware.gov/warn_info",
+    ),
+    "ID": (
+        "https://www.labor.idaho.gov/wp-content/uploads/publications/WARNNotice.pdf",
+        "https://www.labor.idaho.gov/wp-content/uploads/2026/07/Idaho-WARN-Notices-7.9.26.pdf",
+    ),
     "KS": "https://www.kansasworks.com/search/warn_lookups/new",
     "KY": "https://kcc.ky.gov/Pages/News.aspx",
     "LA": "https://www.laworks.net/",
@@ -53,8 +63,8 @@ TARGETS = {
     "major-publications-redirect/reports.html",
     "UT": "https://jobs.utah.gov/employer/business/warnnotices.html",
     "VT": "https://www.vermontjoblink.com/search/warn_lookups/new",
-    "WY": "https://dws.wyo.gov/dws-division/workforce-centers-and-program-operations/"
-    "employers/business-expansion-closing-services/",
+    "WY": "https://dws.wyo.gov/dws-division/workforce-center-program-operations/programs/"
+    "business-expansion-closing-services/",
 }
 
 # Words that mark a page served in place of the one asked for.
@@ -105,15 +115,16 @@ def ask(http: httpx.Client, url: str) -> tuple[str, str]:
     return ", ".join(part for part in parts if part), body
 
 
-def probe(http: httpx.Client, state: str, page: str) -> tuple[str, str, str]:
-    """(state, what robots.txt gave, what the page gave)."""
-    root = "{0.scheme}://{0.netloc}".format(urlsplit(page))
+def probe(http: httpx.Client, state: str, pages: str | tuple[str, ...]) -> tuple[str, str, str]:
+    """(state, what robots.txt gave, what each page gave)."""
+    pages = (pages,) if isinstance(pages, str) else pages
+    root = "{0.scheme}://{0.netloc}".format(urlsplit(pages[0]))
     robots, body = ask(http, f"{root}/robots.txt")
     allowed = True
     if robots.startswith("200") and "user-agent" in body.lower():
         rules = robotparser.RobotFileParser()
         rules.parse(body.splitlines())
-        allowed = rules.can_fetch(fetch.USER_AGENT, page)
+        allowed = all(rules.can_fetch(fetch.USER_AGENT, page) for page in pages)
         delay = rules.crawl_delay(fetch.USER_AGENT)
         robots += f", allows the page: {'yes' if allowed else 'NO'}"
         if delay:
@@ -123,9 +134,13 @@ def probe(http: httpx.Client, state: str, page: str) -> tuple[str, str, str]:
             robots += ", AI clauses"
     if not allowed:
         return state, robots, "not asked: robots.txt disallows it"
-    time.sleep(PAUSE)
-    answer, _ = ask(http, page)
-    return state, robots, answer
+    answers = []
+    for page in pages:
+        time.sleep(PAUSE)
+        answer, _ = ask(http, page)
+        path = urlsplit(page).path or "/"
+        answers.append(answer if len(pages) == 1 else f"`{path[-40:]}`: {answer}")
+    return state, robots, "<br>".join(answers)
 
 
 def main(wanted: list[str]) -> int:
@@ -134,7 +149,7 @@ def main(wanted: list[str]) -> int:
         print(f"No target for: {', '.join(unknown)} (have: {', '.join(TARGETS)})")
         return 2
     lines = ["| State | robots.txt | WARN page |", "|---|---|---|"]
-    headers = {"User-Agent": fetch.USER_AGENT, "Accept": "text/html, text/plain;q=0.9"}
+    headers = {"User-Agent": fetch.USER_AGENT, "Accept": "text/html, text/plain;q=0.9, */*;q=0.5"}
     with httpx.Client(headers=headers, timeout=TIMEOUT, follow_redirects=False) as http:
         for state in wanted or list(TARGETS):
             row = probe(http, state, TARGETS[state])

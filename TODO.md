@@ -21,12 +21,16 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Twenty-three jurisdictions are in the scheduled run:
-  Alabama, Alaska, Arizona, California, the District of Columbia,
-  Florida, Georgia, Illinois, Indiana, Iowa, Maryland, Massachusetts,
-  Montana, New Jersey, New York, North Carolina, Ohio, Pennsylvania,
-  South Dakota, Texas, Virginia, Washington and Wisconsin. None is posted
-  notice by notice.
+- **Order.** Twenty-eight jurisdictions are in the scheduled run:
+  Alabama, Alaska, Arizona, California, Delaware, the District of
+  Columbia, Florida, Georgia, Illinois, Indiana, Iowa, Kansas, Maine,
+  Maryland, Massachusetts, Montana, Nebraska, New Jersey, New York, North
+  Carolina, Ohio, Pennsylvania, South Dakota, Texas, Vermont, Virginia,
+  Washington and Wisconsin. None is posted notice by notice.
+- **Building from a runner.** Most states left refuse the owner's machine
+  (it is outside the US) and answer GitHub's runners. The "Probe state
+  sites" workflow asks them from a runner, and with `urls` saves copies of
+  pages as an artifact (`ops/samples.py`) to build a source from.
 - **Not in yet: five states refused warnBot from the owner's machine.**
   Tried on 2026-12-12 through a VPN and again without it, with the same
   answers. Both addresses are outside the United States (the machine is

@@ -4,7 +4,7 @@ Records WARN Act layoff notices from state agencies, publishes them as a
 site with feeds, and posts a weekly top ten to Mastodon.
 
 - Site, feeds and data: https://sparky-code.github.io/warnBot/
-- States: Alabama, Alaska, Arizona, California, District of Columbia, Florida, Georgia, Illinois, Indiana, Iowa, Maryland, Massachusetts, Montana, New Jersey, New York, North Carolina, Ohio, Pennsylvania, South Dakota, Texas, Virginia, Washington, Wisconsin
+- States: Alabama, Alaska, Arizona, California, Delaware, District of Columbia, Florida, Georgia, Illinois, Indiana, Iowa, Kansas, Maine, Maryland, Massachusetts, Montana, Nebraska, New Jersey, New York, North Carolina, Ohio, Pennsylvania, South Dakota, Texas, Vermont, Virginia, Washington, Wisconsin
 
 ## How it works
 
