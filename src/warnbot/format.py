@@ -129,13 +129,14 @@ def format_notice(notice: dict[str, Any]) -> str:
 
 
 INTRO = """\
-Hello! I'm a bot that posts California WARN Act layoff notices as the \
-Employment Development Department (EDD) publishes them.
+Hello! I'm a bot that follows layoff notices filed under the WARN Act with \
+state agencies across the US.
 
-Each post is one notice: the company, the county, how many employees, and the \
-notice and effective dates. I check EDD's report every morning, Pacific time.
+Once a week I post the ten largest layoffs filed that week. Every notice, \
+updated daily, is on the site, with Atom feeds per state and CSV/JSON downloads:
+https://sparky-code.github.io/warnBot/
 
-Source: https://edd.ca.gov/en/jobs_and_training/Layoff_Services_WARN
+All data comes straight from state agencies.
 Code: https://github.com/Sparky-code/warnBot
 
-#CAWARN #layoffs #California"""
+#WARNAct #layoffs"""
