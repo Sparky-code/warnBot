@@ -21,13 +21,19 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Thirty-two jurisdictions are in the scheduled run:
-  Alabama, Alaska, Arizona, California, Delaware, the District of
-  Columbia, Florida, Georgia, Illinois, Indiana, Iowa, Kansas, Kentucky,
-  Maine, Maryland, Massachusetts, Montana, Nebraska, New Jersey, New York,
-  North Carolina, Ohio, Oregon, Pennsylvania, Rhode Island, South Dakota,
-  Texas, Utah, Vermont, Virginia, Washington and Wisconsin. None is posted
-  notice by notice.
+- **Order.** Thirty-six jurisdictions are in the scheduled run: Alabama,
+  Alaska, Arizona, California, Delaware, the District of Columbia,
+  Florida, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky,
+  Maine, Maryland, Massachusetts, Mississippi, Montana, Nebraska, New
+  Jersey, New York, North Carolina, North Dakota, Ohio, Oregon,
+  Pennsylvania, Rhode Island, South Carolina, South Dakota, Texas, Utah,
+  Vermont, Virginia, Washington and Wisconsin. None is posted notice by
+  notice. North Dakota, Idaho, South Carolina and Mississippi publish
+  only PDFs, read with `sources/_pdf.py`.
+- **Minnesota.** Answers a runner, but its bot manager challenged a
+  repeat request within seconds, its archive lists company and date only
+  (the counts are in a PDF per notice), and its monthly report PDFs mix in
+  layoffs found in the news. Left out for now.
 - **Building from a runner.** Most states left refuse the owner's machine
   (it is outside the US) and answer GitHub's runners. The "Probe state
   sites" workflow asks them from a runner, and with `urls` saves copies of

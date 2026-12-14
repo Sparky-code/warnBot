@@ -75,7 +75,7 @@ jobs:
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && (inputs.job || 'run') == 'run' }}
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-          STATES: AK AL AZ DC DE FL GA IA IL IN KS KY MA MD ME MT NC NE NJ NY OH OR PA RI SD TX UT VA VT WA WI
+          STATES: AK AL AZ DC DE FL GA IA ID IL IN KS KY MA MD ME MS MT NC ND NE NJ NY OH OR PA RI SC SD TX UT VA VT WA WI
         run: |
           for state in $STATES; do
             args=(--state "$state")
