@@ -72,6 +72,11 @@ class Source:
     # replaced California's per-notice posts. The pipeline can still post a
     # source that sets this; doing so needs the owner's go-ahead.
     posts: bool = False
+    # notice_ref -> fields from the notice's own page, for a state whose list
+    # leaves out what the page has (the number of workers). Fetched once per
+    # notice when it is first seen; see pipeline._with_details.
+    details: Callable[[str], dict[str, Any]] | None = None
+    details_cap: int = 30  # most pages fetched a run; the rest wait for the next
 
 
 SOURCES: dict[str, Source] = {
@@ -92,6 +97,7 @@ SOURCES: dict[str, Source] = {
         agency="Arizona Department of Economic Security",
         page=az.PAGE,
         load=az.load,
+        details=az.details,
     ),
     "CA": Source(
         state="CA",
@@ -110,6 +116,7 @@ SOURCES: dict[str, Source] = {
         agency="Delaware Department of Labor",
         page=de.PAGE,
         load=de.load,
+        details=de.details,
     ),
     "FL": Source(
         state="FL",
@@ -152,6 +159,7 @@ SOURCES: dict[str, Source] = {
         agency="Kansas Department of Commerce",
         page=ks.PAGE,
         load=ks.load,
+        details=ks.details,
     ),
     "KY": Source(
         state="KY",
@@ -176,6 +184,7 @@ SOURCES: dict[str, Source] = {
         agency="Maine Department of Labor",
         page=me.PAGE,
         load=me.load,
+        details=me.details,
     ),
     "MS": Source(
         state="MS",
@@ -278,6 +287,7 @@ SOURCES: dict[str, Source] = {
         agency="Vermont Department of Labor",
         page=vt.PAGE,
         load=vt.load,
+        details=vt.details,
     ),
     "WA": Source(
         state="WA",

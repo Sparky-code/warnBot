@@ -85,3 +85,7 @@ def load(
     url: str | None = None, file: str | Path | None = None
 ) -> tuple[list[dict[str, Any]], str]:
     return joblink.load(SITE, url, file)
+
+
+def details(ref: str) -> dict[str, Any]:
+    return joblink.details(SITE, ref)

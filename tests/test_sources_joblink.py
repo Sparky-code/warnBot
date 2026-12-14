@@ -48,3 +48,23 @@ def test_each_state_is_registered_on_its_own_site(module: ModuleType) -> None:
 def test_live_search_answers(module: ModuleType) -> None:
     rows, _ = module.load()
     assert rows and all(row["state"] == module.STATE for row in rows)
+
+
+def test_a_records_page_gives_its_number_of_workers() -> None:
+    from warnbot.sources import joblink
+
+    page = (FIXTURES / "ks-record.html").read_text(encoding="utf-8")
+    assert joblink.parse_details(page) == {"employees": 73}
+    assert joblink.parse_details(
+        page.replace(
+            "<p class='definition-list__definition'>73</p>",
+            "<p class='definition-list__definition'>TBD</p>",
+        )
+    ) == {"employees": None}
+    with pytest.raises(ValueError, match="company name"):
+        joblink.parse_details("<html>Just a moment...</html>")
+
+
+def test_each_job_site_state_has_its_records_pages_read() -> None:
+    for module in EXPECTED:
+        assert sources.get(module.STATE).details is module.details

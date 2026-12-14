@@ -120,10 +120,10 @@ each reading the state agency's own publication.
 Iowa and DC list an amendment as a
   further record without saying which notice it amends, so it becomes a
   notice of its own and a restated schedule can be counted twice. DC and
-  South Dakota have no city or type; Montana no city. Arizona's list has no worker counts, layoff
-  dates or type: they are on a page per notice, so Arizona cannot rank in
-  the weekly post. Fetching the detail page for notices not seen before
-  would fix this and Georgia's gap. Massachusetts and Wisconsin list an
+  South Dakota have no city or type; Montana no city. The job-site states (Arizona, Kansas, Maine,
+  Vermont, Delaware) list no worker counts; each new notice's own page is
+  read once for its count (`Source.details`). Notices recorded before that
+  have none. Hawaii and West Virginia could use the same step. Massachusetts and Wisconsin list an
   update as a further record that repeats the notice's whole count: it
   replaces the original's figure, except when the update also moves the
   layoff date, where the two add up. Georgia's list has only company, date and employees

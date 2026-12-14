@@ -136,3 +136,94 @@ def test_california_is_recorded_and_not_posted_by_default(
     later = run(conn, report_file=write(tmp_path, report_rows), poster=poster, log=quiet)
     assert (later["new"], later["posted"], poster.posts) == (1, 0, [])
     assert later["status"] == {"seeded": 3}  # nothing left pending
+
+
+def _paged(
+    monkeypatch: pytest.MonkeyPatch,
+    lists: list[list[dict[str, Any]]],
+    pages: dict[str, Any],
+    cap: int = 30,
+) -> list[str]:
+    """Texas as a source whose list leaves out the count and whose pages give it.
+
+    Each run loads the next list in `lists`; `pages` maps a notice_ref to its
+    page's fields, or to an exception the page raises. Returns the refs asked.
+    """
+    asked: list[str] = []
+    runs = iter(lists)
+
+    def load(url: str | None, file: str | Path | None) -> tuple[list[dict[str, Any]], str]:
+        return [dict(r) for r in next(runs)], "list"
+
+    def details(ref: str) -> dict[str, Any]:
+        asked.append(ref)
+        page = pages[ref]
+        if isinstance(page, Exception):
+            raise page
+        return dict(page)
+
+    monkeypatch.setitem(
+        sources.SOURCES,
+        "TX",
+        dataclasses.replace(sources.SOURCES["TX"], load=load, details=details, details_cap=cap),
+    )
+    return asked
+
+
+def _listed(ref: str, company: str) -> dict[str, Any]:
+    return {
+        "state": "TX", "county": "", "notice_date": "2026-12-01", "processed_date": None,
+        "effective_date": None, "company": company, "layoff_closure": "", "employees": None,
+        "address": "", "industry": None, "city": "Austin", "region": None, "notice_ref": ref,
+    }  # fmt: skip
+
+
+def test_a_new_notices_page_is_read_once_and_its_rows_keep_their_keys(
+    conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    old, new = _listed("1", "Old Co"), _listed("2", "New Co")
+    asked = _paged(
+        monkeypatch,
+        [[old], [old, new], [old, new]],
+        {"1": {"employees": 5}, "2": {"employees": 73}},
+    )
+
+    run(conn, state="TX", log=quiet)  # the first run seeds, and reads no page
+    second = run(conn, state="TX", log=quiet)
+    third = run(conn, state="TX", log=quiet)
+
+    assert asked == ["2"]  # only the new notice's page, and only once
+    assert (second["new"], third["new"]) == (1, 0)
+    counts = dict(conn.execute("SELECT company, employees FROM rows WHERE state = 'TX'").fetchall())
+    assert counts == {"Old Co": None, "New Co": 73}  # one row each: the keys held
+    assert conn.execute("SELECT COUNT(*) FROM rows WHERE state = 'TX'").fetchone()[0] == 2
+
+
+def test_notices_past_the_cap_wait_for_the_next_run(
+    conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed, a, b = _listed("0", "Seed"), _listed("1", "A"), _listed("2", "B")
+    asked = _paged(
+        monkeypatch,
+        [[seed], [seed, a, b], [seed, a, b]],
+        {"1": {"employees": 1}, "2": {"employees": 2}},
+        cap=1,
+    )
+    run(conn, state="TX", log=quiet)
+    assert run(conn, state="TX", log=quiet)["new"] == 1  # B waits
+    assert run(conn, state="TX", log=quiet)["new"] == 1
+    assert asked == ["1", "2"]
+    counts = dict(conn.execute("SELECT company, employees FROM rows WHERE state = 'TX'").fetchall())
+    assert counts == {"Seed": None, "A": 1, "B": 2}
+
+
+def test_a_page_that_fails_lets_the_notice_be_recorded_without_it(
+    conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed, new = _listed("0", "Seed"), _listed("1", "New")
+    asked = _paged(monkeypatch, [[seed], [seed, new], [seed, new]], {"1": RuntimeError("HTTP 403")})
+    run(conn, state="TX", log=quiet)
+    assert run(conn, state="TX", log=quiet)["new"] == 1
+    run(conn, state="TX", log=quiet)
+    assert asked == ["1"]  # not asked again
+    assert conn.execute("SELECT COUNT(*) FROM rows WHERE company = 'New'").fetchone()[0] == 1

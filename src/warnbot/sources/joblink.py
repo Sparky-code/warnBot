@@ -27,8 +27,11 @@ IDs, and so three notices. A record the agency corrects keeps its ID, so a
 changed date or name becomes a further row of the same notice.
 
 The table has no number of workers, no layoff date and nothing that tells a
-closure from a layoff, so those are empty. They are on each record's own
-page, one request per notice, which is why they are not read. The city and
+closure from a layoff. The number of workers is on each record's own page
+(/search/warn_lookups/843, with the company, the street address and the
+notice date); `details` reads it, and the pipeline asks for it once per
+notice, when the notice is first seen. The layoff date and the type are on
+no page and stay empty. The city and
 ZIP are stored together as the address; the city is stored as the city only
 when the ZIP is the state's own, since a company based elsewhere gives its
 head office. The workforce area, less its number and any program name, is
@@ -288,3 +291,59 @@ def load(
     rows, pages = read(site, _since(), origin)
     log.info("Read %d page(s) of the %s WARN search", pages, site.name)
     return rows, origin
+
+
+class _Details(HTMLParser):
+    """A record's page: its "definition list" of headings and values."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.fields: dict[str, str] = {}
+        self._heading: list[str] | None = None
+        self._value: list[str] | None = None
+        self._name = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        kind = dict(attrs).get("class") or ""
+        if tag == "h3" and "definition-list__title" in kind:
+            self._heading = []
+        elif tag == "p" and "definition-list__definition" in kind:
+            self._value = []
+        elif tag == "br" and self._value is not None:
+            self._value.append(", ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "h3" and self._heading is not None:
+            self._name = _text("".join(self._heading)).lower()
+            self._heading = None
+        elif tag == "p" and self._value is not None:
+            self.fields[self._name] = _text("".join(self._value)).strip(" ,")
+            self._value = None
+
+    def handle_data(self, data: str) -> None:
+        if self._heading is not None:
+            self._heading.append(data)
+        elif self._value is not None:
+            self._value.append(data)
+
+
+def parse_details(html: str) -> dict[str, Any]:
+    """The fields a record's page adds to its row: the number of workers."""
+    page = _Details()
+    page.feed(html)
+    page.close()
+    if "company name" not in page.fields:
+        raise ValueError("Not a WARN record's page: no company name")
+    count = re.match(r"\s*(\d[\d,]*)", page.fields.get("number of employees affected", ""))
+    return {"employees": int(count.group(1).replace(",", "")) if count else None}
+
+
+def details(site: Site, ref: str) -> dict[str, Any]:
+    """Fetch record `ref`'s page and read what it adds (see parse_details)."""
+    time.sleep(DELAY)
+    headers = {"User-Agent": fetch.USER_AGENT, "Accept": "text/html"}
+    res = httpx.get(
+        f"{site.list}/{ref}", headers=headers, timeout=fetch.TIMEOUT, follow_redirects=True
+    )
+    res.raise_for_status()
+    return parse_details(res.text)
