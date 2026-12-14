@@ -115,28 +115,27 @@ each reading the state agency's own publication.
   owner's ruling: collect with warnBot's ordinary fetch, and analysing the
   collected data locally with AI is fine. Don't point AI browsing tools at
   those sites.
-- **Per-state gaps.** Oregon lists small layoffs below the WARN threshold
-  too. Kentucky and Rhode Island list updates as notices of their own.
-Iowa and DC list an amendment as a
-  further record without saying which notice it amends, so it becomes a
-  notice of its own and a restated schedule can be counted twice. DC and
-  South Dakota have no city or type; Montana no city. The job-site states (Arizona, Kansas, Maine,
-  Vermont, Delaware) list no worker counts; each new notice's own page is
-  read once for its count (`Source.details`). Notices recorded before that
-  have none. Hawaii and West Virginia could use the same step. Massachusetts and Wisconsin list an
-  update as a further record that repeats the notice's whole count: it
-  replaces the original's figure, except when the update also moves the
-  layoff date, where the two add up. Georgia's list has only company, date and employees
-  (the rest is on a page per notice, to fetch for new notices only, never
-  the contact details on it). Pennsylvania gives the month, not the day
-  (`date_precision`), and so does New Jersey, which has no county either.
-  Illinois and Washington are read back to 1 January of the year before,
-  not from the start of their lists. Florida has no county. Ohio's file holds the
-  current year only and its address is built from the year (jfs.ohio.gov
-  itself answers warnBot with 404): confirm the address each January. New
-  York is read from the
-  Department of Labor's Tableau Public dashboard, the one allowed
-  exception to government-hosted sources.
+- **Per-state gaps.**
+  - *Counts.* The job-site states (Arizona, Kansas, Maine, Vermont,
+    Delaware) list none; each new notice's own page is read once for it
+    (`Source.details`). Notices recorded before that have none. Hawaii and
+    West Virginia could use the same step.
+  - *Updates and amendments.* Massachusetts and Wisconsin list an update
+    under its notice; Iowa and DC list an amendment as a notice of its own.
+    `company.group` counts a restated site once at its latest figure (an
+    Iowa "Additional Employees" amendment adds instead). Kentucky and Rhode
+    Island mark updates in the company name or count, not the type, so
+    theirs still count as separate notices.
+  - *Thin lists.* Georgia has only company, date and employees (the rest is
+    on a page per notice). DC and South Dakota have no city or type;
+    Montana no city; Florida and New Jersey no county. Pennsylvania and New
+    Jersey give the month, not the day (`date_precision`). Oregon and
+    Mississippi list layoffs below the WARN threshold too, labelled.
+  - *Addresses to watch.* Ohio's file holds the current year only and its
+    address is built from the year (jfs.ohio.gov itself answers warnBot
+    with 404): confirm it each January.
+  - *New York* is read from the Department of Labor's Tableau Public
+    dashboard, the one allowed exception to government-hosted sources.
 - **Texas.** Read from the Workforce Commission's dataset on
   data.texas.gov, because twc.texas.gov answers automated requests with a
   browser challenge. The scheduled run keeps its full history (2,400
