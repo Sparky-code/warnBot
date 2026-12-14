@@ -15,8 +15,11 @@ MAX_LENGTH = 500  # Mastodon's default status limit
 URL_LENGTH = 23  # Mastodon counts any link as this many characters
 TOP = 10
 # The first week the weekly post covers. Earlier weeks' notices went out one
-# by one (California) or are history from a state's first run.
-FIRST_WEEK = dt.date(2026, 12, 7)
+# by one (California) or are history from a state's first run. The week of
+# 2026-12-07 is left out too: most states were first loaded during it, so
+# only three states' notices counted as new and the post would have been
+# California's week, not the country's.
+FIRST_WEEK = dt.date(2026, 12, 14)
 TAGS = "#WARNAct #layoffs"
 
 
