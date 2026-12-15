@@ -160,6 +160,43 @@ INSERT INTO runs VALUES(148,'run VT','2026-12-15T02:05:50Z','2026-12-15T02:05:50
 INSERT INTO runs VALUES(149,'run WA','2026-12-15T02:05:50Z','2026-12-15T02:06:11Z',1,0,'WA: 277 rows, 1 new notices, not posted');
 INSERT INTO runs VALUES(150,'run WI','2026-12-15T02:06:12Z','2026-12-15T02:06:13Z',1,0,'WI: 142 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(151,'weekly','2026-12-15T02:06:13Z','2026-12-15T02:06:37Z',1,0,'posted weekly:2026-W50: https://mastodon.social/@warnbot/117787878855654202');
+INSERT INTO runs VALUES(152,'run','2026-12-15T06:41:21Z','2026-12-15T06:41:22Z',1,0,'655 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(153,'run AK','2026-12-15T06:41:22Z','2026-12-15T06:41:23Z',1,0,'AK: 3 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(154,'run AL','2026-12-15T06:41:23Z','2026-12-15T06:41:23Z',1,0,'AL: 64 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(155,'run AZ','2026-12-15T06:41:24Z','2026-12-15T06:41:36Z',1,0,'AZ: 112 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(156,'run DC','2026-12-15T06:41:36Z','2026-12-15T06:41:38Z',1,0,'DC: 55 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(157,'run DE','2026-12-15T06:41:38Z','2026-12-15T06:41:38Z',1,0,'DE: 8 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(158,'run FL','2026-12-15T06:41:39Z','2026-12-15T06:43:28Z',1,0,'FL: 496 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(159,'run GA','2026-12-15T06:43:29Z','2026-12-15T06:43:43Z',1,0,'GA: 295 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(160,'run IA','2026-12-15T06:43:44Z','2026-12-15T06:43:45Z',1,0,'IA: 301 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(161,'run ID','2026-12-15T06:43:45Z','2026-12-15T06:43:48Z',1,0,'ID: 22 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(162,'run IL','2026-12-15T06:43:49Z','2026-12-15T06:43:50Z',1,0,'IL: 394 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(163,'run IN','2026-12-15T06:43:50Z','2026-12-15T06:43:50Z',1,0,'IN: 65 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(164,'run KS','2026-12-15T06:43:51Z','2026-12-15T06:43:51Z',1,0,'KS: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(165,'run KY','2026-12-15T06:43:52Z','2026-12-15T06:43:54Z',1,0,'KY: 106 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(166,'run MA','2026-12-15T06:43:55Z','2026-12-15T06:43:58Z',1,0,'MA: 172 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(167,'run MD','2026-12-15T06:43:59Z','2026-12-15T06:44:00Z',1,0,'MD: 270 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(168,'run ME','2026-12-15T06:44:00Z','2026-12-15T06:44:00Z',1,0,'ME: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(169,'run MS','2026-12-15T06:44:01Z','2026-12-15T06:44:01Z',0,0,'No WARN report since 2025 linked from https://mdes.ms.gov/information-center/warn-information/');
+INSERT INTO runs VALUES(170,'run MT','2026-12-15T06:44:02Z','2026-12-15T06:44:03Z',1,0,'MT: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(171,'run NC','2026-12-15T06:44:04Z','2026-12-15T06:44:04Z',1,0,'NC: 73 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(172,'run ND','2026-12-15T06:44:04Z','2026-12-15T06:44:04Z',1,0,'ND: 5 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(173,'run NE','2026-12-15T06:44:05Z','2026-12-15T06:44:05Z',1,0,'NE: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(174,'run NJ','2026-12-15T06:44:06Z','2026-12-15T06:44:06Z',1,0,'NJ: 2388 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(175,'run NY','2026-12-15T06:44:07Z','2026-12-15T06:44:10Z',1,0,'NY: 954 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(176,'run OH','2026-12-15T06:44:10Z','2026-12-15T06:44:10Z',1,0,'OH: 84 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(177,'run OR','2026-12-15T06:44:10Z','2026-12-15T06:44:16Z',1,0,'OR: 81 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(178,'run PA','2026-12-15T06:44:17Z','2026-12-15T06:44:18Z',1,0,'PA: 326 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(179,'run RI','2026-12-15T06:44:19Z','2026-12-15T06:44:20Z',1,0,'RI: 12 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(180,'run SC','2026-12-15T06:44:20Z','2026-12-15T06:44:23Z',1,0,'SC: 72 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(181,'run SD','2026-12-15T06:44:24Z','2026-12-15T06:44:24Z',1,0,'SD: 10 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(182,'run TX','2026-12-15T06:44:24Z','2026-12-15T06:44:27Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(183,'run UT','2026-12-15T06:44:27Z','2026-12-15T06:44:28Z',1,0,'UT: 33 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(184,'run VA','2026-12-15T06:44:28Z','2026-12-15T06:44:31Z',1,0,'VA: 1143 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(185,'run VT','2026-12-15T06:44:31Z','2026-12-15T06:44:32Z',1,0,'VT: 14 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(186,'run WA','2026-12-15T06:44:32Z','2026-12-15T06:44:54Z',1,0,'WA: 277 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(187,'run WI','2026-12-15T06:44:55Z','2026-12-15T06:44:56Z',1,0,'WI: 142 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(188,'weekly','2026-12-15T06:44:56Z','2026-12-15T06:44:56Z',1,0,'weekly:2026-W50 already posted (status 117787878855654202)');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -20933,7 +20970,7 @@ CREATE TABLE announcements (
 INSERT INTO announcements VALUES('intro','117777718342760011','2026-12-13T07:02:40Z');
 INSERT INTO announcements VALUES('weekly:2026-W50','117787878855654202','2026-12-15T02:06:37Z');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',151);
+INSERT INTO sqlite_sequence VALUES('runs',188);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
