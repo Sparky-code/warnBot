@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 from typer.testing import CliRunner
 
-from tests.conftest import make_report
+from tests.conftest import Clock, make_report
 from warnbot import sources
 from warnbot.cli import app
 
@@ -147,8 +149,6 @@ def test_a_failed_run_names_its_state(tmp_path: Path) -> None:
 def test_weekly_shows_the_post_and_posts_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import json
-
     records = [
         {"job_site_name": "Acme Corp", "notice_date": "2026-12-01T00:00:00.000",
          "total_layoff_number": "120", "county_name": "Travis", "city_name": "Austin"},
@@ -195,3 +195,98 @@ def test_weeks_before_the_weekly_post_began_are_left_alone(
     monkeypatch.setattr(weekly, "FIRST_WEEK", dt.date(2999, 1, 4))
     assert runner.invoke(app, ["weekly"]).exit_code == 0
     assert "before the weekly post began" in runner.invoke(app, ["status"]).output
+
+
+class Mastodon:
+    """Stands in for mastodon.post_status; `error` makes the next posts fail."""
+
+    def __init__(self) -> None:
+        self.posts: list[tuple[str, str]] = []
+        self.error: Exception | None = None
+
+    def __call__(self, text: str, idempotency_key: str) -> dict[str, str]:
+        if self.error:
+            raise self.error
+        self.posts.append((text, idempotency_key))
+        return {"id": str(len(self.posts)), "url": "https://mastodon.example/1"}
+
+
+@pytest.fixture
+def mastodon(monkeypatch: pytest.MonkeyPatch) -> Mastodon:
+    fake = Mastodon()
+    monkeypatch.setattr("warnbot.mastodon.post_status", fake)
+    return fake
+
+
+@pytest.fixture
+def texas_run(tmp_path: Path, clock: Clock) -> Callable[..., None]:
+    """Record Texas at a given time, its dataset listing these companies."""
+
+    def record(now: str, **companies: int) -> None:
+        clock(now)
+        data = tmp_path / "tx.json"
+        records = [
+            {"job_site_name": name, "notice_date": "2026-12-10T00:00:00.000",
+             "total_layoff_number": str(count), "city_name": "Austin"}
+            for name, count in companies.items()
+        ]  # fmt: skip
+        data.write_text(json.dumps(records), encoding="utf-8")
+        result = runner.invoke(app, ["run", "--state", "TX", "--file", str(data)])
+        assert result.exit_code == 0, result.output
+
+    return record
+
+
+def test_the_scheduled_weekly_post_holds_what_was_new_last_week(
+    texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock
+) -> None:
+    # Texas is first read during the week: what it listed then is its history, not news.
+    texas_run("2026-12-15T06:30:00+00:00", Backlog=5000)
+    texas_run("2026-12-17T06:30:00+00:00", Backlog=5000, Newco=73)
+    clock("2026-12-21T06:30:00+00:00")  # the Monday after
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    [(text, key)] = mastodon.posts
+    assert text.startswith(
+        "WARN layoff notices, week of Dec 14: 1 company in 1 state, 73 employees."
+    )
+    assert "1. Newco, TX: 73" in text and "Backlog" not in text
+    assert key == "warnbot-weekly:2026-W51"  # Mastodon drops a repeat with the same key
+
+
+def test_a_weekly_post_that_fails_is_tried_again(
+    texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock
+) -> None:
+    texas_run("2026-12-15T06:30:00+00:00", Backlog=5000)
+    texas_run("2026-12-17T06:30:00+00:00", Backlog=5000, Newco=73)
+    clock("2026-12-21T06:30:00+00:00")
+    mastodon.error = RuntimeError("HTTP 503")
+    assert runner.invoke(app, ["weekly"]).exit_code == 1
+    assert "FAILED  HTTP 503" in runner.invoke(app, ["status"]).output
+
+    mastodon.error = None
+    clock("2026-12-22T06:30:00+00:00")
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    assert len(mastodon.posts) == 1 and "week of Dec 14" in mastodon.posts[0][0]
+
+
+def test_a_week_with_nothing_new_posts_nothing(
+    texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock
+) -> None:
+    texas_run("2026-12-15T06:30:00+00:00", Backlog=5000)
+    clock("2026-12-21T06:30:00+00:00")
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    assert mastodon.posts == []
+    assert "nothing to post" in runner.invoke(app, ["status"]).output
+
+
+def test_the_site_leads_with_the_last_complete_week_and_compares_it(
+    texas_run: Callable[..., None], tmp_path: Path, clock: Clock
+) -> None:
+    texas_run("2026-12-07T06:30:00+00:00", Backlog=5000)
+    texas_run("2026-12-09T06:30:00+00:00", Backlog=5000, Before=41)
+    texas_run("2026-12-17T06:30:00+00:00", Backlog=5000, Before=41, Newco=73)
+    clock("2026-12-21T06:30:00+00:00")
+    assert runner.invoke(app, ["site", "--out", str(tmp_path / "public")]).exit_code == 0
+    page = (tmp_path / "public" / "index.html").read_text(encoding="utf-8")
+    assert "Week of 14 December 2026" in page and "This week so far" not in page
+    assert "41 the week before" in page

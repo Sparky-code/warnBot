@@ -40,3 +40,13 @@ def test_account_names_the_token_owner(monkeypatch: pytest.MonkeyPatch) -> None:
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
     assert account(client) == "@warnbot@mastodon.example"
+
+
+@pytest.mark.parametrize("status", [401, 422, 503])
+def test_a_refused_post_is_an_error(monkeypatch: pytest.MonkeyPatch, status: int) -> None:
+    monkeypatch.setenv("MASTODON_HOST", "https://mastodon.example")
+    monkeypatch.setenv("MASTODON_TOKEN", "secret")
+    answer = httpx.Response(status, json={"error": "no"})
+    client = httpx.Client(transport=httpx.MockTransport(lambda _: answer))
+    with pytest.raises(httpx.HTTPStatusError):
+        post_status("hello", client=client)

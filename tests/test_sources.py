@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -93,3 +94,10 @@ def test_texas_refuses_something_that_is_not_a_record_list(tmp_path: Path) -> No
 
 def test_no_state_is_posted_notice_by_notice() -> None:
     assert [s.state for s in sources.SOURCES.values() if s.posts] == []
+
+
+def test_the_schedule_runs_every_state() -> None:
+    workflow = Path(__file__).parent.parent / ".github" / "workflows" / "scheduled.yml"
+    [states] = re.findall(r"^ +STATES: ([A-Z ]+)$", workflow.read_text(encoding="utf-8"), re.M)
+    # California has a step of its own.
+    assert sorted(states.split()) == sorted(set(sources.SOURCES) - {"CA"})
