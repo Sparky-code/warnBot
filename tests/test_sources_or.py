@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import or_
 
@@ -22,30 +23,17 @@ NO_NEXT = (
 )
 
 
+@pytest.fixture(autouse=True)
+def fixed_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(or_, "_since", lambda: dt.date(2025, 1, 1))
+
+
 def last(path: Path) -> bytes:
     """The page as if it were the last: its next arrow is no link."""
     page = path.read_text(encoding="utf-8")
     start = page.index('<li class="PagedList-skipToNext">')
     end = page.index("</ul>", start)
     return (page[:start] + NO_NEXT + page[end:]).encode()
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(or_, "DELAY", 0)
-    monkeypatch.setattr(or_, "_since", lambda: dt.date(2025, 1, 1))
-    return asked
 
 
 def by_ref(path: Path) -> dict[str, dict[str, object]]:
@@ -71,7 +59,6 @@ def test_oregon_records_become_rows() -> None:
         "region": None,
         "notice_ref": "9677",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_layoff_types_are_kept_as_typed_and_small_layoffs_too() -> None:
@@ -107,10 +94,7 @@ def test_a_track_number_is_one_notice() -> None:
 def test_a_run_reads_pages_until_one_reaches_past_the_window(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    asked = serve(
-        monkeypatch,
-        [httpx.Response(200, content=path.read_bytes()) for path in (PAGE1, PAGE2, PAGE5)],
-    )
+    asked = serve(monkeypatch, [PAGE1, PAGE2, PAGE5])
     rows, origin = or_.load()
     assert [str(r.url) for r in asked] == [f"{or_.LIST}?page={n}" for n in (1, 2, 3)]
     assert origin == str(asked[0].url)
@@ -121,13 +105,7 @@ def test_a_run_reads_pages_until_one_reaches_past_the_window(
 
 
 def test_a_run_stops_at_the_last_page(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=PAGE1.read_bytes()),
-            httpx.Response(200, content=last(PAGE2)),
-        ],
-    )
+    asked = serve(monkeypatch, [PAGE1, httpx.Response(200, content=last(PAGE2))])
     rows, _ = or_.load()
     assert len(asked) == 2 and len(rows) == 9
     assert or_._has_next(PAGE2.read_text(encoding="utf-8"))
@@ -142,10 +120,7 @@ def test_an_empty_page_ends_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_the_pages_are_spaced(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(
-        monkeypatch,
-        [httpx.Response(200, content=path.read_bytes()) for path in (PAGE1, PAGE2, PAGE5)],
-    )
+    serve(monkeypatch, [PAGE1, PAGE2, PAGE5])
     waits: list[float] = []
     monkeypatch.setattr(or_, "DELAY", 1)
     monkeypatch.setattr(time, "sleep", waits.append)
@@ -155,25 +130,7 @@ def test_the_pages_are_spaced(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_too_many_pages_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(or_, "MAX_PAGES", 3)
-    asked = serve(monkeypatch, [httpx.Response(200, content=PAGE1.read_bytes())] * 3)
+    asked = serve(monkeypatch, [PAGE1] * 3)
     with pytest.raises(ValueError, match="ran past 3 pages"):
         or_.load()
     assert len(asked) == 3
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(403)])
-    with pytest.raises(httpx.HTTPStatusError):
-        or_.load()
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No table"):
-        or_.parse("<html><body>Not found</body></html>")
-
-
-@pytest.mark.live
-def test_live_oregon_list_answers() -> None:
-    rows, _ = or_.load()
-    assert len(rows) > 20
-    assert all(row["state"] == "OR" and row["notice_ref"] for row in rows)

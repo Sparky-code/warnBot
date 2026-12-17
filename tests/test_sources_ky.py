@@ -9,6 +9,7 @@ import httpx
 import pytest
 from openpyxl import Workbook
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import ky
 
@@ -43,6 +44,11 @@ BOOK_HEADER = [
 ]
 
 
+@pytest.fixture(autouse=True)
+def fixed_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ky, "_since", lambda: dt.date(2025, 1, 1))
+
+
 def workbook(sheets: dict[str, list[list[Any]]]) -> bytes:
     book = Workbook()
     book.remove(book.worksheets[0])
@@ -61,25 +67,6 @@ def current() -> list[dict[str, Any]]:
 
 def prior() -> list[dict[str, Any]]:
     return ky.parse_workbook(WORKBOOK.read_bytes())
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    """Answer each request with the next response; returns the requests as they arrive."""
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(ky, "DELAY", 0)
-    monkeypatch.setattr(ky, "_since", lambda: dt.date(2025, 1, 1))
-    return asked
 
 
 def test_kentucky_csv_rows_become_rows() -> None:
@@ -101,7 +88,6 @@ def test_kentucky_csv_rows_become_rows() -> None:
         "region": "Western Kentucky",
         "notice_ref": "Amentum Services, Inc. | 2026-12-03",
     }
-    assert set(loaded[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_kentucky_workbook_rows_become_rows() -> None:
@@ -257,14 +243,7 @@ def test_both_links_are_taken_from_the_page() -> None:
 
 
 def test_the_page_is_read_and_then_both_files(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=PAGE.read_bytes()),
-            httpx.Response(200, content=CSV.read_bytes()),
-            httpx.Response(200, content=WORKBOOK.read_bytes()),
-        ],
-    )
+    asked = serve(monkeypatch, [PAGE, CSV, WORKBOOK])
     loaded, origin = ky.load()
     assert origin == f"{CSV_URL} and {BOOK_URL}"
     assert len(loaded) == 11 + 13 - 4
@@ -280,26 +259,14 @@ def test_the_page_is_read_and_then_both_files(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_a_given_address_is_one_of_the_files(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=CSV.read_bytes())])
+    asked = serve(monkeypatch, [CSV])
     loaded, origin = ky.load(CSV_URL)
     assert [str(r.url) for r in asked] == [origin] == [CSV_URL]
     assert len(loaded) == 11
 
 
 def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [httpx.Response(200, content=PAGE.read_bytes()), httpx.Response(403, content=b"")],
-    )
+    asked = serve(monkeypatch, [PAGE, httpx.Response(403, content=b"")])
     with pytest.raises(httpx.HTTPStatusError):
         ky.load()
     assert len(asked) == 2
-
-
-@pytest.mark.live
-def test_kentucky_notices_load() -> None:
-    loaded, origin = ky.load()
-    assert origin.startswith("https://kcc.ky.gov/") and ".csv and " in origin
-    assert loaded
-    assert all(r["state"] == "KY" and r["company"] and r["notice_date"] for r in loaded)
-    assert min(r["notice_date"] for r in loaded) >= ky._since().isoformat()

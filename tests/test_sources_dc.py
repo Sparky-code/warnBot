@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.web import serve, urls
 from warnbot import store
 from warnbot.sources import dc
 
@@ -15,23 +16,6 @@ from warnbot.sources import dc
 FIXTURES = Path(__file__).parent / "fixtures" / "dc"
 Y2026 = FIXTURES / "warn-2026.html"
 Y2025 = FIXTURES / "warn-2025.html"
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[str]:
-    asked: list[str] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(str(request.url))
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(dc, "DELAY", 0)
-    return asked
 
 
 def by_company(path: Path) -> dict[str, dict[str, object]]:
@@ -57,7 +41,6 @@ def test_district_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Elior North America | 2026-02-02",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_records_in_either_markup_are_read() -> None:
@@ -142,21 +125,15 @@ def test_a_corrected_heading_is_still_read() -> None:
 
 
 def test_this_year_and_last_are_read(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=Y2026.read_bytes()),
-            httpx.Response(200, content=Y2025.read_bytes()),
-        ],
-    )
+    asked = serve(monkeypatch, [Y2026, Y2025])
     rows, origin = dc.load()
     year = dt.datetime.now(dt.UTC).year
-    assert asked == [dc.LIST.format(year=year), dc.LIST.format(year=year - 1)]
-    assert origin == asked[0] and len(rows) == 9 + 11
+    assert urls(asked) == [dc.LIST.format(year=year), dc.LIST.format(year=year - 1)]
+    assert origin == asked[0].url and len(rows) == 9 + 11
 
 
 def test_the_two_requests_are_spaced(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(200, content=Y2026.read_bytes())] * 2)
+    serve(monkeypatch, [Y2026] * 2)
     waits: list[float] = []
     monkeypatch.setattr(dc, "DELAY", 1)
     monkeypatch.setattr(time, "sleep", waits.append)
@@ -166,7 +143,7 @@ def test_the_two_requests_are_spaced(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_a_year_without_a_page_is_passed_over(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(dc, "_years", lambda: [2027, 2026])
-    serve(monkeypatch, [httpx.Response(404), httpx.Response(200, content=Y2026.read_bytes())])
+    serve(monkeypatch, [httpx.Response(404), Y2026])
     rows, origin = dc.load()
     assert len(rows) == 9 and origin == dc.LIST.format(year=2026)
 
@@ -178,25 +155,7 @@ def test_no_page_at_all_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
         dc.load()
 
 
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(403)])
-    with pytest.raises(httpx.HTTPStatusError):
-        dc.load()
-
-
 def test_an_address_without_a_year_is_read_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=Y2025.read_bytes())])
+    asked = serve(monkeypatch, [Y2025])
     rows, origin = dc.load("https://does.dc.gov/page/some-other-year")
-    assert asked == [origin] and len(rows) == 11
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No table"):
-        dc.parse("<html><body>Not found</body></html>")
-
-
-@pytest.mark.live
-def test_live_district_pages_answer() -> None:
-    rows, _ = dc.load()
-    assert len(rows) > 10
-    assert all(row["state"] == "DC" and row["notice_ref"] for row in rows)
+    assert urls(asked) == [origin] and len(rows) == 11

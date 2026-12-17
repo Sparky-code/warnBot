@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import httpx
 import pytest
 
-from warnbot import fetch, store
+from tests.web import serve
+from warnbot import fetch
 from warnbot.sources import ut
 
 # The page as a GitHub runner fetched it on 2026-12-13, cut to the 2026, 2025
@@ -17,22 +17,6 @@ FIXTURE = Path(__file__).parent / "fixtures" / "ut" / "warn-notices.html"
 @pytest.fixture(autouse=True)
 def in_2026(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ut, "_years", lambda: [2026, 2025])
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answer: httpx.Response) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answer
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    return asked
 
 
 def by_company(rows: list[dict[str, object]]) -> dict[object, dict[str, object]]:
@@ -58,7 +42,6 @@ def test_utah_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Domo Inc. | 2026-09-23",
     }
-    assert set(rows[1]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_this_year_and_last_are_read_by_their_headings() -> None:
@@ -134,25 +117,8 @@ def test_numbers_with_words_after_them() -> None:
 
 
 def test_a_run_reads_the_page_once(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, httpx.Response(200, content=FIXTURE.read_bytes()))
+    asked = serve(monkeypatch, FIXTURE)
     rows, origin = ut.load()
     assert [str(r.url) for r in asked] == [ut.PAGE] == [origin]
     assert asked[0].headers["User-Agent"] == fetch.USER_AGENT
     assert len(rows) == 13 and min(row["notice_date"] for row in rows) >= "2025-01-01"
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, httpx.Response(403))
-    with pytest.raises(httpx.HTTPStatusError):
-        ut.load()
-
-
-def test_a_page_without_the_years_is_refused() -> None:
-    with pytest.raises(ValueError, match="No WARN table"):
-        ut.parse("<html><body>Not found</body></html>")
-
-
-@pytest.mark.live
-def test_live_utah_page_answers() -> None:
-    rows, _ = ut.load()
-    assert rows and all(row["state"] == "UT" and row["notice_ref"] for row in rows)

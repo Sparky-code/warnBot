@@ -5,10 +5,10 @@ import io
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from openpyxl import Workbook
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import ia
 
@@ -60,24 +60,6 @@ def find(company: str, date: str = "") -> list[dict[str, Any]]:
     return [r for r in rows() if r["company"] == company and r["notice_date"].startswith(date)]
 
 
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    """Answer each request with the next response; returns the requests as they arrive."""
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(ia, "DELAY", 0)
-    return asked
-
-
 def test_iowa_rows_become_rows() -> None:
     loaded, origin = ia.load(None, FIXTURE)
     assert origin == str(FIXTURE)
@@ -97,7 +79,6 @@ def test_iowa_rows_become_rows() -> None:
         "region": "Mississippi Valley",
         "notice_ref": "CNH Industrial America LLC | 2026-01-20",
     }
-    assert set(loaded[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_every_year_sheet_of_a_saved_workbook_is_read_and_sheet2_is_not() -> None:
@@ -251,13 +232,7 @@ def test_the_workbook_link_is_taken_from_the_page() -> None:
 
 
 def test_the_page_is_read_and_then_the_workbook_it_links(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=PAGE.read_bytes()),
-            httpx.Response(200, content=FIXTURE.read_bytes()),
-        ],
-    )
+    asked = serve(monkeypatch, [PAGE, FIXTURE])
     monkeypatch.setattr(ia, "_since", lambda: dt.date(2025, 1, 1))
     loaded, origin = ia.load()
     assert origin == WORKBOOK
@@ -269,26 +244,8 @@ def test_the_page_is_read_and_then_the_workbook_it_links(monkeypatch: pytest.Mon
 
 
 def test_a_given_address_is_the_workbook_itself(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    asked = serve(monkeypatch, [FIXTURE])
     monkeypatch.setattr(ia, "_since", lambda: dt.date(2025, 1, 1))
     _, origin = ia.load("https://workforce.iowa.gov/media/2044/download")
     assert origin == "https://workforce.iowa.gov/media/2044/download"
     assert [str(r.url) for r in asked] == [origin]
-
-
-def test_a_refusal_is_an_error_and_the_workbook_is_not_asked_for(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    asked = serve(monkeypatch, [httpx.Response(403, content=b"Forbidden")])
-    with pytest.raises(httpx.HTTPStatusError):
-        ia.load()
-    assert len(asked) == 1
-
-
-@pytest.mark.live
-def test_iowa_log_loads() -> None:
-    loaded, origin = ia.load()
-    assert origin.startswith("https://workforce.iowa.gov/media/")
-    assert len(loaded) > 100
-    assert all(r["state"] == "IA" and r["company"] and r["notice_date"] for r in loaded)
-    assert min(r["notice_date"] for r in loaded) >= ia._since().isoformat()

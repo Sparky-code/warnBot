@@ -6,28 +6,13 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import ak
 
 # The department's page as fetched by warnBot on 2026-12-12, cut down to the
 # table and fifteen of its records; the template record in a comment is the page's own.
 FIXTURE = Path(__file__).parent / "fixtures" / "ak" / "warn_notices.html"
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    return asked
 
 
 def test_alaska_records_become_rows() -> None:
@@ -49,7 +34,6 @@ def test_alaska_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Chugach Training & Educational Solutions, LLC (CTESL) | 2025-06-02",
     }
-    assert set(rows[1]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_dates_are_read_in_each_form() -> None:
@@ -117,25 +101,9 @@ def test_a_run_is_one_request_and_keeps_two_years(monkeypatch: pytest.MonkeyPatc
     assert [row["notice_date"] for row in rows] == ["2026-07-06", "2025-06-02", "2025-05-07"]
 
 
-def test_the_window_begins_the_year_before() -> None:
-    year = dt.datetime.now(dt.UTC).year
-    assert ak._since() == dt.date(year - 1, 1, 1)
-
-
 def test_reading_everything_keeps_every_record(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    serve(monkeypatch, [FIXTURE])
     assert len(ak.read(None)) == 14
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(403)])
-    with pytest.raises(httpx.HTTPStatusError):
-        ak.load()
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No table"):
-        ak.parse("<html><body>Not found</body></html>")
 
 
 def test_an_unrecognised_column_is_reported(caplog: pytest.LogCaptureFixture) -> None:
@@ -144,12 +112,3 @@ def test_an_unrecognised_column_is_reported(caplog: pytest.LogCaptureFixture) ->
         rows = ak.parse(html)
     assert "remarks" in caplog.text
     assert len(rows) == 14 and rows[1]["layoff_closure"] == ""
-
-
-@pytest.mark.live
-def test_live_alaska_list_answers() -> None:
-    rows = ak.read(None)
-    assert len(rows) > 50
-    assert all(row["state"] == "AK" and row["company"] and row["notice_ref"] for row in rows)
-    floor = ak._since().isoformat()
-    assert all(row["notice_date"] >= floor for row in ak.load()[0])

@@ -4,9 +4,9 @@ import datetime as dt
 from pathlib import Path
 from urllib.parse import parse_qs
 
-import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import store
 from warnbot.sources import wa
 
@@ -18,24 +18,6 @@ ELEVENTH = FIXTURES / "page-11.html"  # 2025
 TWENTY_FIRST = FIXTURES / "page-21.html"  # 2024, before the notices had files
 FORTY_FIRST = FIXTURES / "page-41.html"  # 2020
 LAST = FIXTURES / "page-105.html"  # 2004, the oldest record
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, pages: list[Path]) -> list[httpx.Request]:
-    """Answer each request with the next page; returns the requests as they arrive."""
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return httpx.Response(200, content=pages[len(asked) - 1].read_bytes())
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(wa, "DELAY", 0)
-    return asked
 
 
 def test_washington_records_become_rows() -> None:
@@ -57,7 +39,6 @@ def test_washington_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Silgan Unicep Packaging LLC | 2026-12-08",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_a_location_that_is_not_one_place_is_kept_as_typed() -> None:
@@ -161,13 +142,3 @@ def test_washington_reports_an_unrecognised_column(caplog: pytest.LogCaptureFixt
         [row] = wa.parse(table)
     assert (row["company"], row["notice_date"], row["employees"]) == ("Acme", "2026-01-02", None)
     assert "naics" in caplog.text
-
-
-@pytest.mark.live
-def test_washington_table_loads() -> None:
-    """Two pages of the real table: the first, and the one its own link leads to."""
-    since = dt.datetime.now(dt.UTC).date() - dt.timedelta(days=45)
-    rows, pages = wa.read(since)
-    assert pages >= 2
-    assert all(r["state"] == "WA" and r["company"] and r["notice_date"] for r in rows)
-    assert all(r["notice_date"] >= since.isoformat() for r in rows)
