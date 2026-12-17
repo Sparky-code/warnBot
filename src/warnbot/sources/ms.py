@@ -9,6 +9,9 @@ ending in last year or this one, and reads those: one request for the page
 and one a file, a second apart (eight requests in all late in a year).
 mdes.ms.gov sits behind Cloudflare; it refused requests from outside the
 United States and answers GitHub's runners. Its robots.txt answers 404.
+Since 2026-12-15 MDES has had its whole site offline after a cyberattack,
+answering every address with an "MDES Services are Offline" notice; a run
+that gets that notice fails saying so, rather than that no report is linked.
 
 Each report is a table, one notice to a record, its cells wrapping over
 several lines:
@@ -65,6 +68,8 @@ _STARTS = re.compile(r"\d{1,2}/\d{1,2}/\d{2,4}$")
 # in the report) and headings.
 _STOP = re.compile("^\\s*[A-Z]+\\s*[\u2013-]\\s*[A-Z]+\\s+\\d{4}\\s*$|Types of Notices")
 _LINK = re.compile(r'<a[^>]+href="([^"]+\.pdf)"[^>]*>(.*?)</a>', re.IGNORECASE | re.DOTALL)
+# The notice MDES puts up in place of every page while its site is offline.
+_OFFLINE = re.compile(r"Services\s+are\s+Offline", re.IGNORECASE)
 _NOT_A_TOWN = re.compile(r"\b(?:and|remote|statewide)\b|[,/&]", re.IGNORECASE)
 
 
@@ -131,6 +136,11 @@ def load(
         else:
             page = http.get(PAGE)
             page.raise_for_status()
+            if _OFFLINE.search(page.text):
+                raise ValueError(
+                    f"MDES site offline: {PAGE} shows the 'MDES Services are Offline' notice"
+                    " in place of the WARN page"
+                )
             floor_year = dt.datetime.now(dt.UTC).year - 1
             reports = [link for year, link in links(page.text, str(page.url)) if year >= floor_year]
             if not reports:

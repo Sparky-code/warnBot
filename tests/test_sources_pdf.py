@@ -196,6 +196,15 @@ def test_mississippi_reads_each_quarter_since_last_year_once(
     assert len(rows) == 6  # the same notices in every file are kept once
 
 
+def test_mississippi_says_when_mdes_is_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    # the notice a GitHub runner got in place of the page on 2026-12-17, shortened
+    page = (FIXTURES / "ms" / "services-offline.html").read_bytes()
+    asked = serve(monkeypatch, {"warn-information/": page})
+    with pytest.raises(ValueError, match="MDES site offline"):
+        ms.load()
+    assert asked == [ms.PAGE]
+
+
 def _year(year: int) -> type[dt.datetime]:
     class Fixed(dt.datetime):
         @classmethod
