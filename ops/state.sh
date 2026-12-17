@@ -19,11 +19,19 @@ if [[ -z "$cmd" || -z "$db" ]]; then
   exit 2
 fi
 
-# Prints the branch tip, or nothing if the branch doesn't exist yet.
+# Prints the branch tip, or nothing if the branch doesn't exist yet. Fails when
+# the remote can't be read: taking that for a missing branch would start an
+# empty database, and the next save would put it in place of the history.
 fetch_tip() {
-  if git fetch --quiet --depth=1 "$remote" "refs/heads/$branch" 2>/dev/null; then
-    git rev-parse FETCH_HEAD
+  local found=0
+  git ls-remote --exit-code "$remote" "refs/heads/$branch" >/dev/null || found=$?
+  if [[ "$found" == 2 ]]; then return 0; fi # 2: the remote answered, no such branch
+  if [[ "$found" != 0 ]]; then
+    echo "could not read $branch from $remote" >&2
+    return 1
   fi
+  git fetch --quiet --depth=1 "$remote" "refs/heads/$branch" || return 1
+  git rev-parse FETCH_HEAD
 }
 
 case "$cmd" in

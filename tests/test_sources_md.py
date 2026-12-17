@@ -5,6 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.conftest import Clock
 from warnbot import store
 from warnbot.sources import md
 
@@ -76,7 +77,7 @@ def test_an_earlier_years_page_reads_the_same() -> None:
     assert penney["layoff_closure"] == "Plant Closure (rescinded)"
 
 
-def test_a_run_reads_this_year_and_last(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_run_reads_this_year_and_last(monkeypatch: pytest.MonkeyPatch, clock: Clock) -> None:
     asked = serve(
         monkeypatch,
         [
@@ -84,9 +85,10 @@ def test_a_run_reads_this_year_and_last(monkeypatch: pytest.MonkeyPatch) -> None
             httpx.Response(200, content=EARLIER.read_bytes()),
         ],
     )
+    clock("2027-01-04T06:00:00+00:00")
     rows, origin = md.load()
     assert origin == md.PAGE
-    assert asked[0] == md.PAGE and asked[1].endswith(".shtml") and "warn20" in asked[1]
+    assert asked == [md.PAGE, md.EARLIER.format(year=2026)]
     assert len(rows) == 8 + 5
 
 

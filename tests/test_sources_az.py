@@ -6,6 +6,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.conftest import Clock
 from warnbot import store
 from warnbot.sources import az, joblink
 
@@ -107,6 +108,7 @@ def test_a_run_searches_from_last_january_and_follows_next(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     asked = serve(monkeypatch, [FIRST, LAST])
+    monkeypatch.setattr(joblink, "_since", lambda: dt.date(2025, 1, 1))  # the fixture's window
     rows, origin = az.load()
     assert origin == az.LIST and len(rows) == 13
     assert len({row["notice_ref"] for row in rows}) == 13
@@ -117,13 +119,18 @@ def test_a_run_searches_from_last_january_and_follows_next(
         "q[notice_eq]": "true",
         "q[s]": "notice_on asc",
         "commit": "Search",
-        "q[notice_on_gteq]": f"{dt.datetime.now(dt.UTC).year - 1}-01-01",
+        "q[notice_on_gteq]": "2025-01-01",
     }
     # The second request is the first page's own "Next" link.
     assert str(second.url).split("?")[0] == az.LIST
     assert second.url.params["page"] == "2"
     assert second.url.params["q[s]"] == "notice_on asc"
     assert "warnBot" in first.headers["user-agent"]
+
+
+def test_the_window_begins_the_year_before(clock: Clock) -> None:
+    clock("2027-01-01T00:10:00+00:00")
+    assert joblink._since() == dt.date(2026, 1, 1)
 
 
 def test_a_record_seen_on_two_pages_is_one_row(monkeypatch: pytest.MonkeyPatch) -> None:

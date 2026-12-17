@@ -80,3 +80,34 @@ def test_ntfy_notifier_is_off_without_a_url_and_posts_with_one() -> None:
     assert notify is not None
     notify("boom")
     assert seen[0].content == b"boom"
+
+
+def test_a_job_holds_the_lock_while_it_works(conn: sqlite3.Connection, tmp_path: Path) -> None:
+    lock = tmp_path / "run.lock"
+
+    def second(ctx: JobContext) -> str:
+        raise AssertionError("a second job must not start")
+
+    def first(ctx: JobContext) -> str:
+        with pytest.raises(LockedError):
+            run_job("second", second, conn=conn, lock_path=lock, dry_run=False, max_items=1)
+        return "done"
+
+    assert run_job("first", first, conn=conn, lock_path=lock, dry_run=False, max_items=1)
+    assert [r["job"] for r in conn.execute("SELECT job FROM runs")] == ["first"]
+
+
+def test_an_alert_that_cannot_be_sent_leaves_the_failure_recorded(
+    conn: sqlite3.Connection, tmp_path: Path
+) -> None:
+    def work(ctx: JobContext) -> str:
+        raise RuntimeError("upstream down")
+
+    def notify(message: str) -> None:
+        raise httpx.ConnectError("ntfy is down too")
+
+    lock = tmp_path / "run.lock"
+    assert not run_job(
+        "demo", work, conn=conn, lock_path=lock, dry_run=False, max_items=1, notify=notify
+    )
+    assert tuple(conn.execute("SELECT ok, detail FROM runs").fetchone()) == (0, "upstream down")
