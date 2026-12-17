@@ -113,6 +113,58 @@ class Group:
     effective_to: str | None = None
 
 
+# How agencies mark an update or an amendment in a row's type: "Updated"
+# (Massachusetts), "Update 1: ..." (Wisconsin), "Amendment - Change in
+# Number" (Iowa), "Layoff (amended)" (the District of Columbia).
+_AMENDS = re.compile(r"\b(?:updat|amend|revis)", re.IGNORECASE)
+
+
+# Iowa's "Amendment - Additional Employees" gives only the workers added, not
+# a new total: it adds to the notice, as a further site does.
+_ADDS = re.compile(r"\badditional\b", re.IGNORECASE)
+
+
+def amends(row: dict[str, Any]) -> bool:
+    """True for a row that restates a notice (an update or amendment), not one adding to it."""
+    kind = str(row.get("layoff_closure") or "")
+    return bool(_AMENDS.search(kind)) and not _ADDS.search(kind)
+
+
+def _order(row: dict[str, Any]) -> tuple[str, str, str]:
+    """Oldest first: by the date the agency processed it, else filed it, then when seen."""
+    return (
+        row.get("processed_date") or row.get("notice_date") or "",
+        row.get("first_seen") or "",
+        row.get("notice_date") or "",
+    )
+
+
+def _latest_at(
+    latest: dict[tuple[Any, ...], dict[str, Any]], row: dict[str, Any]
+) -> tuple[Any, ...] | None:
+    """The site an amendment is about: the same notice's, else the same place's, latest."""
+    same_place = [
+        site
+        for site, kept in latest.items()
+        if (kept.get("address"), kept.get("city")) == (row.get("address"), row.get("city"))
+    ]
+    same_notice = [s for s in same_place if latest[s].get("notice_key") == row.get("notice_key")]
+    found = same_notice or same_place
+    return max(found, key=lambda s: _order(latest[s])) if found else None
+
+
+def _amended(earlier: dict[str, Any], amendment: dict[str, Any]) -> dict[str, Any]:
+    """The amendment, keeping the earlier row's count or date where it gives none.
+
+    Iowa lists a change of date with 0 workers: that is no count.
+    """
+    merged = dict(amendment)
+    for name in ("employees", "effective_date"):
+        if merged.get(name) in (None, "", 0):
+            merged[name] = earlier.get(name)
+    return merged
+
+
 def group(
     rows: Iterable[dict[str, Any]], seen_in: Iterable[dict[str, Any]] | None = None
 ) -> list[Group]:
@@ -123,7 +175,16 @@ def group(
 
     Pass the rows of the period wanted (a week's new rows, say). A site that
     an agency lists again for an amendment is counted once, at its latest
-    figure, so an amended notice does not double its employees.
+    figure, so an amended notice does not double its employees. That holds
+    whether the agency lists the amendment under the notice it amends
+    (Massachusetts, Wisconsin: the same notice_key) or as a notice of its
+    own (Iowa, the District of Columbia): a row marked as an update or an
+    amendment (`amends`) takes the place of the company's latest row at the
+    same site, even when it moves the layoff date, keeping that row's count
+    or date where the amendment gives none. An amendment that adds workers
+    ("Additional Employees") adds to the count instead. Rows that are not amendments
+    and list one site with different dates are a staged layoff and add up.
+    An amendment whose original falls before the period is counted in it.
     """
     rows = [r for r in rows if r.get("company")]
     context = [r for r in (seen_in or []) if r.get("company")]
@@ -140,15 +201,18 @@ def group(
     groups: list[Group] = []
     for (key, state), items in members.items():
         latest: dict[tuple[Any, ...], dict[str, Any]] = {}
-        for row in sorted(
-            items, key=lambda r: (r.get("processed_date") or "", r.get("first_seen") or "")
-        ):
+        for row in sorted(items, key=_order):
             site: tuple[Any, ...] = (
                 row.get("state"),
                 row.get("notice_key"),
                 row.get("address"),
                 row.get("city"),
             )
+            if amends(row):
+                earlier = _latest_at(latest, row)
+                if earlier is not None:
+                    latest[earlier] = _amended(latest[earlier], row)
+                    continue
             if site in latest and row.get("effective_date") != latest[site].get("effective_date"):
                 site = (*site, row.get("effective_date"))  # staged dates at one site are separate
             latest[site] = row

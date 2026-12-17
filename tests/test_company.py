@@ -122,3 +122,87 @@ def test_staged_dates_at_one_site_all_count() -> None:
 def test_unknown_counts_stay_unknown() -> None:
     [acme] = group([row("Acme", employees=None)])
     assert acme.employees is None
+
+
+def test_an_update_that_moves_the_date_replaces_the_original() -> None:
+    # Massachusetts and Wisconsin list an update under the notice it updates,
+    # restating its total; a new layoff date must not make it a second site.
+    rows = [
+        row(
+            "Charles River", employees=68, effective_date="2026-03-01", processed_date="2026-01-05"
+        ),
+        row(
+            "Charles River",
+            employees=71,
+            effective_date="2026-04-01",
+            processed_date="2026-02-01",
+            layoff_closure="Update 1: Change to Layoff Schedule",
+        ),
+    ]
+    [g] = group(rows)
+    assert (g.employees, g.sites, g.effective_from) == (71, 1, "2026-04-01")
+
+
+def test_an_amendment_filed_as_its_own_notice_replaces_the_original() -> None:
+    # Iowa and DC list an amendment as a notice of its own at the same place.
+    rows = [
+        row("CNH", notice_key="a", employees=52, notice_date="2026-01-06", city="Burlington"),
+        row(
+            "CNH",
+            notice_key="b",
+            employees=40,
+            notice_date="2026-02-10",
+            city="Burlington",
+            layoff_closure="Amendment - Change in Number",
+        ),
+    ]
+    [g] = group(rows)
+    assert (g.employees, g.notices, g.sites) == (40, 2, 1)
+
+
+def test_an_amendment_without_a_count_keeps_the_originals() -> None:
+    rows = [
+        row("Deere", notice_key="a", employees=90, effective_date="2026-03-01", city="Waterloo"),
+        row(
+            "Deere",
+            notice_key="b",
+            employees=0,  # Iowa's change of date carries 0 workers
+            notice_date="2026-12-01",
+            effective_date="2026-05-01",
+            city="Waterloo",
+            layoff_closure="Amendment - Change in Date",
+        ),
+    ]
+    [g] = group(rows)
+    assert (g.employees, g.effective_from) == (90, "2026-05-01")
+
+
+def test_an_amendment_adding_workers_adds_to_the_count() -> None:
+    rows = [
+        row("Wells Fargo", notice_key="a", employees=49, city="Des Moines"),
+        row(
+            "Wells Fargo",
+            notice_key="b",
+            employees=7,
+            notice_date="2026-12-01",
+            city="Des Moines",
+            layoff_closure="Amendment - Additional Employees",
+        ),
+    ]
+    [g] = group(rows)
+    assert g.employees == 56
+
+
+def test_an_amendment_elsewhere_is_a_site_of_its_own() -> None:
+    rows = [
+        row("Acme", notice_key="a", employees=20, city="Ames", address=""),
+        row(
+            "Acme",
+            notice_key="b",
+            employees=5,
+            city="Ottumwa",
+            address="",
+            layoff_closure="Updated",
+        ),
+    ]
+    assert group(rows)[0].employees == 25

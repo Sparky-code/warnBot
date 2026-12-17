@@ -25,6 +25,7 @@ from typing import Any
 from warnbot import sources
 from warnbot.format import format_notice
 from warnbot.store import DEFAULT_STATE, Store
+from warnbot.store import notice_key as store_notice_key
 
 Poster = Callable[[str, str], dict[str, Any]]
 
@@ -67,6 +68,8 @@ def run(
         store = Store(conn)
     try:
         first = store.is_empty(source.state)
+        if source.details and not first:
+            rows = _with_details(store, source, rows, log)
         seed = first or not source.posts
         new = store.record(rows, seed=seed)
         if first:
@@ -111,6 +114,56 @@ def run(
     if errors:
         raise PostsFailedError(f"{len(errors)} post(s) failed, last: {errors[-1]}")
     return summary
+
+
+def _with_details(
+    store: Store, source: sources.Source, rows: list[dict[str, Any]], log: Callable[[str], None]
+) -> list[dict[str, Any]]:
+    """The rows, with what each notice's own page adds, for a source that has pages.
+
+    A notice's page is fetched once, the first time the notice is seen, and
+    what it gave is kept (`details`) and applied to the notice's rows on every
+    run after, so the rows keep their row keys. Notices recorded before (on
+    the state's first run, or before this was added) are left as they were:
+    filling them in now would record them again as new rows. At most
+    `source.details_cap` pages are fetched a run; a notice still waiting for
+    its page is held back to the next run rather than recorded without it. A
+    page that cannot be fetched lets the notice be recorded without it.
+    """
+    assert source.details is not None
+    known = store.known(source.state)
+    kept = store.details(source.state)
+    waiting: set[str] = set()
+    fetched = 0
+    for row in rows:
+        key = store_notice_key(row)
+        if key in known or key in kept or key in waiting or not row.get("notice_ref"):
+            continue
+        if fetched >= source.details_cap:
+            waiting.add(key)
+            continue
+        fetched += 1
+        try:
+            fields = source.details(str(row["notice_ref"]))
+        except Exception as exc:  # recorded without it; the run goes on
+            log(f"No details for {row['company']} ({row['notice_ref']}): {exc}")
+            fields = {}
+        store.save_details(key, source.state, fields)
+        kept[key] = fields
+    if fetched:
+        log(f"Fetched {fetched} notice page(s)")
+    if waiting:
+        log(f"{len(waiting)} new notice(s) wait for their pages until the next run")
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        key = store_notice_key(row)
+        if key in waiting:
+            continue
+        for name, value in kept.get(key, {}).items():
+            if value not in (None, "") and row.get(name) in (None, ""):
+                row = {**row, name: value}
+        out.append(row)
+    return out
 
 
 def describe(summary: dict[str, Any]) -> str:

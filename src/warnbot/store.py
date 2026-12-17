@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import sqlite3
 from collections.abc import Iterable
 from typing import Any
@@ -138,6 +139,26 @@ class Store:
                 if cur.rowcount:
                     new_notices.append(nk)
         return new_notices
+
+    def known(self, state: str) -> set[str]:
+        """The notice keys already recorded for `state`."""
+        rows = self.db.execute("SELECT notice_key FROM notices WHERE state = ?", (state.upper(),))
+        return {row["notice_key"] for row in rows}
+
+    def details(self, state: str) -> dict[str, dict[str, Any]]:
+        """Notice key -> the fields its own page added, for `state`."""
+        rows = self.db.execute(
+            "SELECT notice_key, fields FROM details WHERE state = ?", (state.upper(),)
+        )
+        return {row["notice_key"]: json.loads(row["fields"]) for row in rows}
+
+    def save_details(self, key: str, state: str, fields: dict[str, Any]) -> None:
+        with self.db:
+            self.db.execute(
+                "INSERT OR REPLACE INTO details (notice_key, state, fields, fetched_at)"
+                " VALUES (?, ?, ?, ?)",
+                (key, state.upper(), json.dumps(fields, sort_keys=True), _now()),
+            )
 
     def pending(self, limit: int, state: str = DEFAULT_STATE) -> list[dict[str, Any]]:
         """One state's notices waiting to be posted, oldest notice date first, rows aggregated."""

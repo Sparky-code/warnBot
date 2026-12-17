@@ -84,6 +84,18 @@ MIGRATIONS: list[str] = [
     ALTER TABLE rows ADD COLUMN notice_ref TEXT;
     ALTER TABLE rows ADD COLUMN date_precision TEXT;
     """,
+    # 7: what a notice's own page added to its rows (the number of workers,
+    # where a state's list leaves it out), fetched once when the notice is
+    # first seen and applied to its rows on every later run, so they keep
+    # their row keys
+    """
+    CREATE TABLE details (
+        notice_key TEXT PRIMARY KEY,
+        state TEXT NOT NULL,
+        fields TEXT NOT NULL,
+        fetched_at TEXT NOT NULL
+    );
+    """,
 ]
 
 
