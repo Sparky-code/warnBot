@@ -270,6 +270,7 @@ def test_the_page_is_read_and_then_the_workbook_it_links(monkeypatch: pytest.Mon
 
 def test_a_given_address_is_the_workbook_itself(monkeypatch: pytest.MonkeyPatch) -> None:
     asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    monkeypatch.setattr(ia, "_since", lambda: dt.date(2025, 1, 1))
     _, origin = ia.load("https://workforce.iowa.gov/media/2044/download")
     assert origin == "https://workforce.iowa.gov/media/2044/download"
     assert [str(r.url) for r in asked] == [origin]

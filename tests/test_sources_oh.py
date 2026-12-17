@@ -5,6 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from tests.conftest import Clock
 from warnbot import store
 from warnbot.sources import oh
 
@@ -69,7 +70,7 @@ def test_ohio_refuses_a_file_without_its_header() -> None:
         oh.parse("Company,City/County\nAcme,Columbus/Franklin\n")
 
 
-def test_in_january_the_year_before_is_read(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_in_january_the_year_before_is_read(monkeypatch: pytest.MonkeyPatch, clock: Clock) -> None:
     asked: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -84,6 +85,8 @@ def test_in_january_the_year_before_is_read(monkeypatch: pytest.MonkeyPatch) -> 
         return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(httpx, "Client", client)
+    clock("2027-01-04T06:00:00+00:00")
     rows, origin = oh.load()
-    assert len(rows) == 5 and len(asked) == 2
-    assert origin == asked[1] and asked[0] != asked[1]
+    assert len(rows) == 5
+    assert asked == [oh.FILE.format(year=2027), oh.FILE.format(year=2026)]
+    assert origin == asked[1]

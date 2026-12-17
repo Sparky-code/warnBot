@@ -2,10 +2,31 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+from collections.abc import Callable
 from typing import Any
 
 import pytest
 from openpyxl import Workbook
+
+Clock = Callable[[str], None]
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    """Set the time warnBot sees, as an ISO time with its offset; call again to move it."""
+
+    def at(now: str) -> None:
+        moment = dt.datetime.fromisoformat(now)
+
+        class Fixed(dt.datetime):
+            @classmethod
+            def now(cls, tz: dt.tzinfo | None = None) -> Fixed:
+                return cls.fromtimestamp(moment.timestamp(), tz)
+
+        monkeypatch.setattr(dt, "datetime", Fixed)
+
+    return at
+
 
 HEADERS = [
     "County/Parish",
