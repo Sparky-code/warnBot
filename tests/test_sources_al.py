@@ -3,9 +3,9 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
-import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import al
 
@@ -18,22 +18,6 @@ SINCE = dt.date(2025, 1, 1)
 @pytest.fixture(autouse=True)
 def fixed_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(al, "_since", lambda: SINCE)
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answer: httpx.Response) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answer
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    return asked
 
 
 def test_alabama_records_become_rows() -> None:
@@ -55,7 +39,6 @@ def test_alabama_records_become_rows() -> None:
         "region": None,
         "notice_ref": "AL202600019",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
     assert rows[1]["city"] == "Fort Payne" and rows[1]["company"] == "Children's Place Distribution"
 
 
@@ -73,11 +56,6 @@ def test_records_before_last_year_are_dropped() -> None:
     assert "AL202400014" not in {row["notice_ref"] for row in rows}  # reported 24 December 2024
 
 
-def test_the_window_starts_on_1_january_of_last_year(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.undo()
-    assert al._since() == dt.date(dt.datetime.now(dt.UTC).year - 1, 1, 1)
-
-
 def test_parse_alone_reads_the_whole_history() -> None:
     rows = al.parse(FIXTURE.read_text(encoding="utf-8"))
     assert len(rows) == 11
@@ -89,7 +67,7 @@ def test_parse_alone_reads_the_whole_history() -> None:
 
 
 def test_the_feed_is_read_in_one_request(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, httpx.Response(200, content=FIXTURE.read_bytes()))
+    asked = serve(monkeypatch, FIXTURE)
     rows, origin = al.load()
     assert [str(request.url) for request in asked] == [al.FEED]
     assert asked[0].method == "GET"
@@ -98,15 +76,9 @@ def test_the_feed_is_read_in_one_request(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_another_address_can_be_given(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, httpx.Response(200, content=FIXTURE.read_bytes()))
+    asked = serve(monkeypatch, FIXTURE)
     _, origin = al.load("https://example.test/feed.csv")
     assert [str(request.url) for request in asked] == [origin] == ["https://example.test/feed.csv"]
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, httpx.Response(403))
-    with pytest.raises(httpx.HTTPStatusError):
-        al.load()
 
 
 def test_text_that_is_not_the_feed_is_refused() -> None:
@@ -127,12 +99,3 @@ def test_records_of_another_shape_are_passed_over() -> None:
     assert [row["company"] for row in rows] == ["Kept Co"]
     assert rows[0]["effective_date"] is None and rows[0]["employees"] is None
     assert rows[0]["city"] is None
-
-
-@pytest.mark.live
-def test_live_alabama_feed_answers() -> None:
-    rows, origin = al.load()
-    assert origin == al.FEED
-    assert len(rows) > 20
-    assert all(row["state"] == "AL" and row["notice_ref"] for row in rows)
-    assert min(row["notice_date"] for row in rows) >= al._since().isoformat()

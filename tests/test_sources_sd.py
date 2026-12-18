@@ -3,31 +3,15 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
-import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import sd
 
 # The department's page as fetched by warnBot on 2026-12-12, cut down to the
 # table and seventeen of its records.
 FIXTURE = Path(__file__).parent / "fixtures" / "sd" / "warn_notices.html"
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    return asked
 
 
 def test_south_dakota_records_become_rows() -> None:
@@ -49,7 +33,6 @@ def test_south_dakota_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Christ The King School | 2026-02-24",
     }
-    assert set(rows[3]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_a_count_with_a_remark_keeps_its_leading_number() -> None:
@@ -102,7 +85,7 @@ def test_the_notice_file_is_never_kept() -> None:
 
 def test_a_run_is_one_request_and_keeps_two_years(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sd, "_since", lambda: dt.date(2025, 1, 1))
-    asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    asked = serve(monkeypatch, [FIXTURE])
     rows, origin = sd.load()
     assert origin == sd.PAGE and [str(request.url) for request in asked] == [sd.PAGE]
     assert asked[0].method == "GET" and asked[0].headers["user-agent"] == fetch.USER_AGENT
@@ -111,25 +94,9 @@ def test_a_run_is_one_request_and_keeps_two_years(monkeypatch: pytest.MonkeyPatc
     assert len(rows) == 10 and min(row["notice_date"] for row in rows) == "2025-01-08"
 
 
-def test_the_window_begins_the_year_before() -> None:
-    year = dt.datetime.now(dt.UTC).year
-    assert sd._since() == dt.date(year - 1, 1, 1)
-
-
 def test_reading_everything_keeps_every_record(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    serve(monkeypatch, [FIXTURE])
     assert len(sd.read(None)) == 17
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(403)])
-    with pytest.raises(httpx.HTTPStatusError):
-        sd.load()
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No table"):
-        sd.parse("<html><body>Not found</body></html>")
 
 
 def test_an_unrecognised_column_is_reported(caplog: pytest.LogCaptureFixture) -> None:
@@ -138,12 +105,3 @@ def test_an_unrecognised_column_is_reported(caplog: pytest.LogCaptureFixture) ->
         rows = sd.parse(html)
     assert "town" in caplog.text
     assert len(rows) == 17 and rows[3]["city"] is None
-
-
-@pytest.mark.live
-def test_live_south_dakota_list_answers() -> None:
-    rows = sd.read(None)
-    assert len(rows) > 50
-    assert all(row["state"] == "SD" and row["company"] and row["notice_ref"] for row in rows)
-    floor = sd._since().isoformat()
-    assert all(row["notice_date"] >= floor for row in sd.load()[0])

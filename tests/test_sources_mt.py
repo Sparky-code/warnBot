@@ -9,6 +9,7 @@ import httpx
 import pytest
 from openpyxl import Workbook
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import mt
 
@@ -50,24 +51,6 @@ def find(company: str) -> list[dict[str, Any]]:
     return [r for r in rows() if r["company"] == company]
 
 
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    """Answer each request with the next response; returns the requests as they arrive."""
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(mt, "DELAY", 0)
-    return asked
-
-
 def test_montana_rows_become_rows() -> None:
     loaded, origin = mt.load(None, FIXTURE)
     assert origin == str(FIXTURE)
@@ -87,7 +70,6 @@ def test_montana_rows_become_rows() -> None:
         "region": None,
         "notice_ref": "Wells Fargo & Company | 2026-03-30",
     }
-    assert set(loaded[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_blank_rows_between_the_years_are_not_rows() -> None:
@@ -206,13 +188,7 @@ def test_the_workbook_link_is_taken_from_the_page() -> None:
 
 
 def test_the_page_is_read_and_then_the_workbook_it_links(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=PAGE.read_bytes()),
-            httpx.Response(200, content=FIXTURE.read_bytes()),
-        ],
-    )
+    asked = serve(monkeypatch, [PAGE, FIXTURE])
     monkeypatch.setattr(mt, "_since", lambda: dt.date(2025, 1, 1))
     loaded, origin = mt.load()
     assert origin == WORKBOOK
@@ -225,25 +201,13 @@ def test_the_page_is_read_and_then_the_workbook_it_links(monkeypatch: pytest.Mon
 
 
 def test_a_given_address_is_the_workbook_itself(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    asked = serve(monkeypatch, [FIXTURE])
     _, origin = mt.load("https://wsd.dli.mt.gov/_docs/wioa/warn.xlsx")
     assert [str(r.url) for r in asked] == [origin]
 
 
 def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [httpx.Response(200, content=PAGE.read_bytes()), httpx.Response(406, content=b"")],
-    )
+    asked = serve(monkeypatch, [PAGE, httpx.Response(406, content=b"")])
     with pytest.raises(httpx.HTTPStatusError):
         mt.load()
     assert len(asked) == 2
-
-
-@pytest.mark.live
-def test_montana_list_loads() -> None:
-    loaded, origin = mt.load()
-    assert origin.startswith("https://wsd.dli.mt.gov/") and origin.endswith(".xlsx")
-    assert loaded
-    assert all(r["state"] == "MT" and r["company"] and r["notice_date"] for r in loaded)
-    assert min(r["notice_date"] for r in loaded) >= mt._since().isoformat()

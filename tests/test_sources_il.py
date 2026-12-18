@@ -8,6 +8,7 @@ from typing import Any
 import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import store
 from warnbot.sources import il
 
@@ -16,22 +17,12 @@ from warnbot.sources import il
 FIXTURE = Path(__file__).parent / "fixtures" / "il" / "search-warn.json"
 
 
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[Any]) -> list[dict[str, Any]]:
-    """Answer each search with the next payload; returns the bodies asked for."""
-    asked: list[dict[str, Any]] = []
+def serve_json(monkeypatch: pytest.MonkeyPatch, answers: list[Any]) -> list[httpx.Request]:
+    return serve(monkeypatch, [httpx.Response(200, json=answer) for answer in answers])
 
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(json.loads(request.content))
-        return httpx.Response(200, json=answers[len(asked) - 1])
 
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(il, "PAUSE", 0)
-    return asked
+def bodies(asked: list[httpx.Request]) -> list[dict[str, Any]]:
+    return [json.loads(request.content) for request in asked]
 
 
 def record(ref: str, **fields: Any) -> dict[str, Any]:
@@ -67,7 +58,6 @@ def test_illinois_records_become_a_row_per_scheduled_layoff() -> None:
         }
         for date, workers in (("2026-01-02", 487), ("2026-11-05", 111))
     ]
-    assert set(first[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_a_notices_rows_add_up_to_the_agencys_figure() -> None:
@@ -126,7 +116,7 @@ def test_an_answer_of_another_shape_is_refused() -> None:
 
 def test_the_search_is_read_page_by_page(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(il, "PAGE_SIZE", 2)
-    asked = serve(
+    asked = serve_json(
         monkeypatch,
         [
             {"Total": 3, "Layoffs": [record("1"), record("2")]},
@@ -136,22 +126,22 @@ def test_the_search_is_read_page_by_page(monkeypatch: pytest.MonkeyPatch) -> Non
     rows, origin = il.load()
     assert origin == il.SEARCH
     assert [row["notice_ref"] for row in rows] == ["1", "2", "3"]
-    assert [(body["skip"], body["take"]) for body in asked] == [(0, 2), (2, 2)]
-    assert asked[0]["search"] == "" and asked[0]["statuses"] == []
+    assert [(body["skip"], body["take"]) for body in bodies(asked)] == [(0, 2), (2, 2)]
+    assert bodies(asked)[0]["search"] == "" and bodies(asked)[0]["statuses"] == []
     # Only records reported since 1 January of the year before are asked for.
     year = dt.datetime.now(dt.UTC).year - 1
-    assert {body["lastDateReportedStart"] for body in asked} == {f"{year}-01-01"}
+    assert {body["lastDateReportedStart"] for body in bodies(asked)} == {f"{year}-01-01"}
 
 
 def test_the_whole_list_can_be_read(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [{"Total": 1, "Layoffs": [record("1")]}])
+    asked = serve_json(monkeypatch, [{"Total": 1, "Layoffs": [record("1")]}])
     assert len(il.search(il.SEARCH, None)) == 1
-    assert asked[0]["lastDateReportedStart"] is None
+    assert bodies(asked)[0]["lastDateReportedStart"] is None
 
 
 def test_a_short_read_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(il, "PAGE_SIZE", 2)
-    serve(
+    serve_json(
         monkeypatch,
         [
             {"Total": 4, "Layoffs": [record("1"), record("2")]},
@@ -160,10 +150,3 @@ def test_a_short_read_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     with pytest.raises(ValueError, match="said 4 records but gave 2"):
         il.load()
-
-
-@pytest.mark.live
-def test_live_illinois_search_answers() -> None:
-    rows, _ = il.load()
-    assert len(rows) > 50
-    assert all(row["state"] == "IL" and row["notice_ref"] for row in rows)

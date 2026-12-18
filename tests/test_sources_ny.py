@@ -31,7 +31,6 @@ def test_new_york_records_become_rows() -> None:
         "region": "Albany-Rensselaer-Schenectady",
         "notice_ref": "TL Cannon Management Corp. - Applebee's (Capital) | 2026-01-12",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_new_york_placeholders_are_left_blank() -> None:

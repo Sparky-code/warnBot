@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import va
 
@@ -33,7 +33,6 @@ def test_virginia_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Huntington Ingalls Mission Technologies | 2026-11-13",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_the_location_is_the_city_and_the_address_is_the_employers() -> None:
@@ -99,24 +98,8 @@ def test_records_without_a_company_or_a_date_are_skipped() -> None:
 
 
 def test_the_page_is_asked_for_once_as_warnbot(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked: list[httpx.Request] = []
-
-    def get(url: str, **kwargs: object) -> httpx.Response:
-        request = httpx.Request("GET", url, headers=kwargs["headers"])  # type: ignore[arg-type]
-        asked.append(request)
-        return httpx.Response(200, text=PAGE, request=request)
-
-    monkeypatch.setattr(httpx, "get", get)
+    asked = serve(monkeypatch, FIXTURE)
     rows, origin = va.load()
     assert len(rows) == 9 and origin == va.PAGE
     assert [str(r.url) for r in asked] == [va.PAGE]
     assert asked[0].headers["User-Agent"] == fetch.USER_AGENT
-
-
-@pytest.mark.live
-def test_virginia_page_loads() -> None:
-    rows, origin = va.load()
-    assert origin == va.PAGE
-    assert len(rows) > 1000  # every notice since 2010
-    assert all(r["state"] == "VA" and r["company"] and r["notice_date"] for r in rows)
-    assert min(r["notice_date"] for r in rows) < "2011-01-01"

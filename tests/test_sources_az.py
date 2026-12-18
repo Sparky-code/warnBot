@@ -3,10 +3,9 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
-import httpx
 import pytest
 
-from tests.conftest import Clock
+from tests.web import serve
 from warnbot import store
 from warnbot.sources import az, joblink
 
@@ -16,24 +15,6 @@ FIXTURES = Path(__file__).parent / "fixtures" / "az"
 FIRST = FIXTURES / "page-1.html"  # has a "Next" link
 LAST = FIXTURES / "page-5.html"  # has none
 NO_MATCHES = FIXTURES / "no-matches.html"  # a page past the last
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, pages: list[Path]) -> list[httpx.Request]:
-    """Answer each request with the next page; returns the requests as they arrive."""
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return httpx.Response(200, content=pages[len(asked) - 1].read_bytes())
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(joblink, "DELAY", 0)
-    return asked
 
 
 def test_arizona_records_become_rows() -> None:
@@ -55,7 +36,6 @@ def test_arizona_records_become_rows() -> None:
         "region": "City of Phoenix",
         "notice_ref": "843",  # the record's ID in its link
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_each_site_of_a_filing_is_a_notice_of_its_own() -> None:
@@ -128,11 +108,6 @@ def test_a_run_searches_from_last_january_and_follows_next(
     assert "warnBot" in first.headers["user-agent"]
 
 
-def test_the_window_begins_the_year_before(clock: Clock) -> None:
-    clock("2027-01-01T00:10:00+00:00")
-    assert joblink._since() == dt.date(2026, 1, 1)
-
-
 def test_a_record_seen_on_two_pages_is_one_row(monkeypatch: pytest.MonkeyPatch) -> None:
     serve(monkeypatch, [FIRST, FIRST, LAST])
     rows, pages = az.read(dt.date(2025, 1, 1))
@@ -161,16 +136,3 @@ def test_paging_that_never_ends_is_refused(monkeypatch: pytest.MonkeyPatch) -> N
 
 def test_a_search_with_no_matches_is_no_rows() -> None:
     assert az.parse(NO_MATCHES.read_text(encoding="utf-8")) == []
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No notice table"):
-        az.parse("<html><body>Just a moment...</body></html>")
-
-
-@pytest.mark.live
-def test_live_arizona_search_answers() -> None:
-    rows, _ = az.load()
-    assert len(rows) > 20
-    assert all(row["state"] == "AZ" and row["notice_ref"].isdigit() for row in rows)
-    assert min(row["notice_date"] for row in rows) >= f"{dt.datetime.now(dt.UTC).year - 1}-01-01"

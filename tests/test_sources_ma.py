@@ -7,7 +7,8 @@ from typing import Any
 import httpx
 import pytest
 
-from warnbot import fetch, store
+from tests.web import serve
+from warnbot import fetch
 from warnbot.sources import ma
 
 # The department's page and reports as fetched by warnBot on 2026-12-12: the page cut
@@ -26,22 +27,9 @@ CSV = (
 HEADER = "RECEIVED,EMPLOYER,CITY/TOWN,REGION,DATE(S) OF LAYOFFS,# EMPLOYEES IMPACTED\r\n"
 
 
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(ma, "DELAY", 0)
+@pytest.fixture(autouse=True)
+def fixed_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ma, "_since", lambda: dt.date(2025, 1, 1))
-    return asked
 
 
 def everything() -> list[dict[str, Any]]:
@@ -72,7 +60,6 @@ def test_massachusetts_records_become_rows() -> None:
         "region": "Boston",
         "notice_ref": "Merlin Labs, Inc. | 2026-12-09",
     }
-    assert set(rows[0]) <= {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, *store.OPTIONAL_FIELDS}
 
 
 def test_the_csv_is_read_as_windows_1252() -> None:
@@ -224,15 +211,7 @@ def test_the_page_gives_the_csv_and_the_fiscal_years_in_reach() -> None:
 
 
 def test_a_run_reads_the_page_the_csv_and_two_workbooks(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=PAGE.read_bytes()),
-            httpx.Response(200, content=CURRENT.read_bytes()),
-            httpx.Response(200, content=FY26.read_bytes()),
-            httpx.Response(200, content=FY25.read_bytes()),
-        ],
-    )
+    asked = serve(monkeypatch, [PAGE, CURRENT, FY26, FY25])
     rows, origin = ma.load()
     assert origin == ma.PAGE
     assert [str(request.url) for request in asked] == [
@@ -249,21 +228,14 @@ def test_a_run_reads_the_page_the_csv_and_two_workbooks(monkeypatch: pytest.Monk
 
 def test_a_redirect_is_not_followed(monkeypatch: pytest.MonkeyPatch) -> None:
     moved = httpx.Response(301, headers={"Location": "https://www.mass.gov/files/documents/x.xlsx"})
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=PAGE.read_bytes()),
-            httpx.Response(200, content=CURRENT.read_bytes()),
-            moved,
-        ],
-    )
+    asked = serve(monkeypatch, [PAGE, CURRENT, moved])
     with pytest.raises(httpx.HTTPStatusError):
         ma.load()
     assert len(asked) == 3
 
 
 def test_a_given_address_is_read_as_one_report(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=FY26.read_bytes())])
+    asked = serve(monkeypatch, [FY26])
     rows, origin = ma.load("https://www.mass.gov/doc/fy26-warn-report-0/download")
     assert origin == str(asked[0].url) == "https://www.mass.gov/doc/fy26-warn-report-0/download"
     assert len(asked) == 1 and len(rows) == 16
@@ -274,11 +246,3 @@ def test_a_file_that_is_not_a_report_is_refused() -> None:
         ma.parse(b"<html><body>Access denied</body></html>")
     with pytest.raises(ValueError, match="lacks column"):
         ma.parse(b"RECEIVED,COMPANY\r\n7/1/2026,Acme\r\n")
-
-
-@pytest.mark.live
-def test_live_massachusetts_reports_answer() -> None:
-    rows, origin = ma.load()
-    assert origin == ma.PAGE
-    assert len(rows) > 50
-    assert all(row["state"] == "MA" and row["company"] and row["notice_date"] for row in rows)

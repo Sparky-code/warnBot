@@ -3,30 +3,14 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
-import httpx
 import pytest
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import in_
 
 # The department's page as fetched by warnBot on 2026-12-12, cut down to thirteen records.
 FIXTURE = Path(__file__).parent / "fixtures" / "in" / "current-warn-notices.html"
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[httpx.Request]:
-    asked: list[httpx.Request] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(request)
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    return asked
 
 
 def by_company(name: str) -> list[dict[str, object]]:
@@ -53,7 +37,6 @@ def test_indiana_records_become_rows() -> None:
         "region": None,
         "notice_ref": "Matthew Warren, LLC | 2026-11-12",
     }
-    assert set(rows[0]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_two_sites_filed_on_one_day_are_one_notice() -> None:
@@ -103,7 +86,7 @@ def test_values_outside_the_fixture() -> None:
 
 
 def test_the_page_is_read_in_one_request(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    asked = serve(monkeypatch, [FIXTURE])
     monkeypatch.setattr(in_, "_since", lambda: dt.date(2000, 1, 1))
     rows, origin = in_.load()
     assert [str(request.url) for request in asked] == [in_.PAGE]
@@ -112,7 +95,7 @@ def test_the_page_is_read_in_one_request(monkeypatch: pytest.MonkeyPatch) -> Non
 
 
 def test_a_run_keeps_only_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    serve(monkeypatch, [FIXTURE])
     monkeypatch.setattr(in_, "_since", lambda: dt.date(2025, 1, 1))
     rows, _ = in_.load()
     assert rows and len(rows) < 12
@@ -120,25 +103,6 @@ def test_a_run_keeps_only_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_a_given_address_is_read_instead(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked = serve(monkeypatch, [httpx.Response(200, content=FIXTURE.read_bytes())])
+    asked = serve(monkeypatch, [FIXTURE])
     _, origin = in_.load("https://example.test/warn")
     assert [str(request.url) for request in asked] == [origin] == ["https://example.test/warn"]
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(403)])
-    with pytest.raises(httpx.HTTPStatusError):
-        in_.load()
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No table"):
-        in_.parse("<html><body>Not found</body></html>")
-
-
-@pytest.mark.live
-def test_live_indiana_list_answers() -> None:
-    rows, _ = in_.load()
-    assert len(rows) > 20
-    assert all(row["state"] == "IN" and row["notice_ref"] for row in rows)
-    assert max(row["notice_date"] for row in rows) >= "2026-01-01"

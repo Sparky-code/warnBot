@@ -6,30 +6,13 @@ import httpx
 import pytest
 
 from tests.conftest import Clock
-from warnbot import store
+from tests.web import serve, urls
 from warnbot.sources import md
 
 # The department's pages as fetched by warnBot on 2026-12-12, cut down to a few records.
 FIXTURES = Path(__file__).parent / "fixtures" / "md"
 CURRENT = FIXTURES / "warn.html"
 EARLIER = FIXTURES / "warn2025.html"  # its headings are plain cells, not <th>
-
-
-def serve(monkeypatch: pytest.MonkeyPatch, answers: list[httpx.Response]) -> list[str]:
-    asked: list[str] = []
-
-    def handler(request: httpx.Request) -> httpx.Response:
-        asked.append(str(request.url))
-        return answers[len(asked) - 1]
-
-    real = httpx.Client
-
-    def client(**kwargs: object) -> httpx.Client:
-        return real(transport=httpx.MockTransport(handler), **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(httpx, "Client", client)
-    monkeypatch.setattr(md, "DELAY", 0)
-    return asked
 
 
 def test_maryland_records_become_rows() -> None:
@@ -51,7 +34,6 @@ def test_maryland_records_become_rows() -> None:
         "region": "Baltimore City",
         "notice_ref": "Enterprise Community Partners, Inc. | 2026-12-03",
     }
-    assert set(rows[1]) == {"state", *store.ROW_FIELDS, *store.EXTRA_FIELDS, "notice_ref"}
 
 
 def test_a_count_with_a_remark_keeps_its_number() -> None:
@@ -78,32 +60,14 @@ def test_an_earlier_years_page_reads_the_same() -> None:
 
 
 def test_a_run_reads_this_year_and_last(monkeypatch: pytest.MonkeyPatch, clock: Clock) -> None:
-    asked = serve(
-        monkeypatch,
-        [
-            httpx.Response(200, content=CURRENT.read_bytes()),
-            httpx.Response(200, content=EARLIER.read_bytes()),
-        ],
-    )
+    asked = serve(monkeypatch, [CURRENT, EARLIER])
     clock("2027-01-04T06:00:00+00:00")
     rows, origin = md.load()
     assert origin == md.PAGE
-    assert asked == [md.PAGE, md.EARLIER.format(year=2026)]
+    assert urls(asked) == [md.PAGE, md.EARLIER.format(year=2026)]
     assert len(rows) == 8 + 5
 
 
 def test_a_missing_earlier_page_is_passed_over(monkeypatch: pytest.MonkeyPatch) -> None:
-    serve(monkeypatch, [httpx.Response(200, content=CURRENT.read_bytes()), httpx.Response(404)])
+    serve(monkeypatch, [CURRENT, httpx.Response(404)])
     assert len(md.load()[0]) == 8
-
-
-def test_a_page_without_the_table_is_refused() -> None:
-    with pytest.raises(ValueError, match="No table"):
-        md.parse("<html><body>Access denied</body></html>")
-
-
-@pytest.mark.live
-def test_live_maryland_log_answers() -> None:
-    rows, _ = md.load()
-    assert len(rows) > 50
-    assert all(row["state"] == "MD" and row["company"] for row in rows)

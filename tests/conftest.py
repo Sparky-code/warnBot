@@ -14,11 +14,16 @@ Clock = Callable[[str], None]
 @pytest.fixture
 def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
     """Set the time warnBot sees, as an ISO time with its offset; call again to move it."""
+    real = dt.datetime
+
+    class AnyDatetime(type):
+        def __instancecheck__(cls, value: object) -> bool:
+            return isinstance(value, real)  # a workbook's cells are plain datetimes
 
     def at(now: str) -> None:
         moment = dt.datetime.fromisoformat(now)
 
-        class Fixed(dt.datetime):
+        class Fixed(dt.datetime, metaclass=AnyDatetime):
             @classmethod
             def now(cls, tz: dt.tzinfo | None = None) -> Fixed:
                 return cls.fromtimestamp(moment.timestamp(), tz)

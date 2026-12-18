@@ -5,10 +5,10 @@ import io
 from pathlib import Path
 from typing import Any
 
-import httpx
 import pytest
 from openpyxl import Workbook
 
+from tests.web import serve
 from warnbot import fetch, store
 from warnbot.sources import nj
 
@@ -58,12 +58,6 @@ def test_new_jersey_rows_become_rows() -> None:
         "region": None,
         "date_precision": "month",
         "notice_ref": "The Fresh Market | 2026-01",
-    }
-    assert set(loaded[0]) == {
-        "state",
-        *store.ROW_FIELDS,
-        *store.EXTRA_FIELDS,
-        *store.OPTIONAL_FIELDS,
     }
 
 
@@ -218,33 +212,8 @@ def test_new_jersey_refuses_what_is_not_the_archive(caplog: pytest.LogCaptureFix
 
 
 def test_the_archive_is_asked_for_once_as_warnbot(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked: list[httpx.Request] = []
-
-    def get(url: str, **kwargs: Any) -> httpx.Response:
-        request = httpx.Request("GET", url, headers=kwargs["headers"])
-        asked.append(request)
-        return httpx.Response(200, content=FIXTURE.read_bytes(), request=request)
-
-    monkeypatch.setattr(httpx, "get", get)
+    asked = serve(monkeypatch, FIXTURE)
     loaded, origin = nj.load()
     assert len(loaded) == 31 and origin == nj.FILE
     assert [str(r.url) for r in asked] == [nj.FILE]
     assert asked[0].headers["User-Agent"] == fetch.USER_AGENT
-
-
-def test_a_refusal_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def get(url: str, **kwargs: Any) -> httpx.Response:
-        return httpx.Response(403, request=httpx.Request("GET", url))
-
-    monkeypatch.setattr(httpx, "get", get)
-    with pytest.raises(httpx.HTTPStatusError):
-        nj.load()
-
-
-@pytest.mark.live
-def test_new_jersey_archive_loads() -> None:
-    loaded, origin = nj.load()
-    assert origin == nj.FILE
-    assert len(loaded) > 2000
-    assert all(r["state"] == "NJ" and r["company"] and r["notice_date"] for r in loaded)
-    assert min(r["notice_date"] for r in loaded) == "2004-01-01"

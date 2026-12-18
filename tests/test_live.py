@@ -1,27 +1,23 @@
-"""Talks to the agencies' sites; run with `uv run pytest -m live`. Never posts."""
+"""Talks to the agencies' sites; run with `uv run pytest -m live`. Never posts.
+
+One state: `uv run pytest -m live -k TX`.
+"""
 
 from __future__ import annotations
 
 import pytest
 
-from warnbot import fetch
-from warnbot.parse import parse_report
+from tests.test_every_source import STATES, check_rows
+from warnbot import fetch, sources
 
 pytestmark = pytest.mark.live
 
 
-def test_finds_downloads_and_parses_the_current_report() -> None:
-    url = fetch.find_report_url()
-    assert url.endswith(".xlsx")
-    rows = parse_report(fetch.download(url))
-    assert len(rows) > 10
-    assert all(r["company"] and r["notice_date"] for r in rows)
+def test_the_edd_page_links_the_report() -> None:
+    assert fetch.find_report_url().endswith(".xlsx")
 
 
-def test_texas_dataset_loads() -> None:
-    from warnbot import sources
-
-    rows, origin = sources.get("TX").load(None, None)
-    assert origin.startswith("https://data.texas.gov/")
-    assert len(rows) > 100
-    assert all(r["state"] == "TX" and r["company"] and r["notice_date"] for r in rows)
+@pytest.mark.parametrize("state", STATES)
+def test_a_states_source_answers(state: str) -> None:
+    rows, _ = sources.get(state).load(None, None)
+    check_rows(state, rows)
