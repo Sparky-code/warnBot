@@ -345,6 +345,43 @@ INSERT INTO runs VALUES(333,'run VT','2026-12-19T06:30:55Z','2026-12-19T06:30:56
 INSERT INTO runs VALUES(334,'run WA','2026-12-19T06:30:56Z','2026-12-19T06:31:17Z',1,0,'WA: 278 rows, 1 new notices, not posted');
 INSERT INTO runs VALUES(335,'run WI','2026-12-19T06:31:18Z','2026-12-19T06:31:19Z',1,0,'WI: 144 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(336,'weekly','2026-12-19T06:31:19Z','2026-12-19T06:31:19Z',1,0,'weekly:2026-W50 already posted (status 117787878855654202)');
+INSERT INTO runs VALUES(337,'run','2026-12-20T06:30:01Z','2026-12-20T06:30:02Z',1,0,'671 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(338,'run AK','2026-12-20T06:30:02Z','2026-12-20T06:30:03Z',1,0,'AK: 3 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(339,'run AL','2026-12-20T06:30:03Z','2026-12-20T06:30:04Z',1,0,'AL: 64 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(340,'run AZ','2026-12-20T06:30:04Z','2026-12-20T06:30:13Z',1,0,'AZ: 113 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(341,'run DC','2026-12-20T06:30:14Z','2026-12-20T06:30:15Z',1,0,'DC: 55 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(342,'run DE','2026-12-20T06:30:16Z','2026-12-20T06:30:16Z',1,0,'DE: 8 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(343,'run FL','2026-12-20T06:30:16Z','2026-12-20T06:31:50Z',1,0,'FL: 497 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(344,'run GA','2026-12-20T06:31:50Z','2026-12-20T06:32:03Z',1,0,'GA: 298 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(345,'run IA','2026-12-20T06:32:04Z','2026-12-20T06:32:05Z',1,0,'IA: 301 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(346,'run ID','2026-12-20T06:32:05Z','2026-12-20T06:32:09Z',1,0,'ID: 22 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(347,'run IL','2026-12-20T06:32:09Z','2026-12-20T06:32:11Z',1,0,'IL: 396 rows, 1 new notices, not posted');
+INSERT INTO runs VALUES(348,'run IN','2026-12-20T06:32:11Z','2026-12-20T06:32:11Z',1,0,'IN: 65 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(349,'run KS','2026-12-20T06:32:12Z','2026-12-20T06:32:12Z',1,0,'KS: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(350,'run KY','2026-12-20T06:32:12Z','2026-12-20T06:32:15Z',1,0,'KY: 106 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(351,'run MA','2026-12-20T06:32:15Z','2026-12-20T06:32:19Z',1,0,'MA: 173 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(352,'run MD','2026-12-20T06:32:19Z','2026-12-20T06:32:20Z',1,0,'MD: 270 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(353,'run ME','2026-12-20T06:32:21Z','2026-12-20T06:32:21Z',1,0,'ME: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(354,'run MS','2026-12-20T06:32:21Z','2026-12-20T06:32:22Z',0,0,'MDES site offline: https://mdes.ms.gov/information-center/warn-information/ shows the ''MDES Services are Offline'' notice in place of the WARN page');
+INSERT INTO runs VALUES(355,'run MT','2026-12-20T06:32:22Z','2026-12-20T06:32:24Z',1,0,'MT: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(356,'run NC','2026-12-20T06:32:24Z','2026-12-20T06:32:24Z',1,0,'NC: 73 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(357,'run ND','2026-12-20T06:32:25Z','2026-12-20T06:32:25Z',1,0,'ND: 5 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(358,'run NE','2026-12-20T06:32:25Z','2026-12-20T06:32:26Z',1,0,'NE: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(359,'run NJ','2026-12-20T06:32:27Z','2026-12-20T06:32:27Z',1,0,'NJ: 2389 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(360,'run NY','2026-12-20T06:32:27Z','2026-12-20T06:32:30Z',1,0,'NY: 954 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(361,'run OH','2026-12-20T06:32:30Z','2026-12-20T06:32:31Z',1,0,'OH: 84 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(362,'run OR','2026-12-20T06:32:31Z','2026-12-20T06:32:37Z',1,0,'OR: 81 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(363,'run PA','2026-12-20T06:32:37Z','2026-12-20T06:32:37Z',1,0,'PA: 330 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(364,'run RI','2026-12-20T06:32:38Z','2026-12-20T06:32:39Z',1,0,'RI: 12 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(365,'run SC','2026-12-20T06:32:39Z','2026-12-20T06:32:42Z',1,0,'SC: 72 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(366,'run SD','2026-12-20T06:32:42Z','2026-12-20T06:32:43Z',1,0,'SD: 10 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(367,'run TX','2026-12-20T06:32:43Z','2026-12-20T06:32:44Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(368,'run UT','2026-12-20T06:32:44Z','2026-12-20T06:32:44Z',1,0,'UT: 33 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(369,'run VA','2026-12-20T06:32:45Z','2026-12-20T06:32:48Z',1,0,'VA: 1145 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(370,'run VT','2026-12-20T06:32:48Z','2026-12-20T06:32:48Z',1,0,'VT: 14 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(371,'run WA','2026-12-20T06:32:49Z','2026-12-20T06:33:12Z',1,0,'WA: 278 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(372,'run WI','2026-12-20T06:33:12Z','2026-12-20T06:33:13Z',1,0,'WI: 144 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(373,'weekly','2026-12-20T06:33:14Z','2026-12-20T06:33:14Z',1,0,'weekly:2026-W50 already posted (status 117787878855654202)');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -11517,6 +11554,9 @@ INSERT INTO "rows" VALUES('638a51fcf6abdc7ec9522c6d3d748c6df150fba8b7b423631a924
 INSERT INTO "rows" VALUES('01fefba85239996e08fabc2cae9f6671367c361246d64e58e8add28eb1fb0114','7262e34d9a8c186f229c71d05f9170b960b4c9b9a6c8173e299d968020e49281','','2026-10-30',NULL,'2026-12-19','Haynes Furniture Company, Inc.','Closure',83,'5324 Virginia Beach Boulevard, Virginia Beach, VA 23462., Virginia Beach, VA 23462',NULL,'2026-12-19T06:30:55+00:00','VA','Virginia Beach',NULL,'Haynes Furniture Company, Inc. | 2026-10-30',NULL);
 INSERT INTO "rows" VALUES('c444bdd57f9e6e75a91713e927f342b61e1738f09135022fa8b944f3bdf0c8d6','668847102c6f5087083c89b98d27ca9a46e87dc4de733038c290b3aa2144116d','','2026-04-29',NULL,'2026-12-19','AeroFarms, Inc. - Rescinded','Closure',133,'1526 Cane Creek Parkway, Ringgold, VA 24586',NULL,'2026-12-19T06:30:55+00:00','VA','Ringgold',NULL,'AeroFarms, Inc. | 2026-04-29',NULL);
 INSERT INTO "rows" VALUES('415281e2cff9205e9dc98432a89700f11debc7abceb9f82e71151109116c5cbe','9fe09f42ac770dafb2e63434acf91157b2c78321211d664a2c61889ac481b88f','','2026-12-18',NULL,'2026-12-18','James King Roofing LLC','Closure Permanent',108,'',NULL,'2026-12-19T06:31:17+00:00','WA','Fife',NULL,'James King Roofing LLC | 2026-12-18',NULL);
+INSERT INTO "rows" VALUES('163e4a2b4fc67d566caab26286b2009c4db383c061c5730e6675fbe670864875','d77b7236651d866f7f8b4a8b1e4db532e61acedf39a1c0f1d8a8ebec7acdcc59','','2026-12-16',NULL,'2027-02-15','Vonachen Group, Inc. (at Continental Tire the Americas, LLC)','Mass Layoff',215,'11509 State Route 142 Mount Vernon, IL 62864','Administrative, Support, Waste Management, and Remediation Services','2026-12-20T06:32:11+00:00','IL','Mount Vernon','LWIA 25','20261219001',NULL);
+INSERT INTO "rows" VALUES('f3fdd4a44bbc8fe5b77192f232ce8318953e51c1c3d755d4ac5c033a5b097fbb','7262e34d9a8c186f229c71d05f9170b960b4c9b9a6c8173e299d968020e49281','','2026-10-30',NULL,'2026-12-20','Haynes Furniture Company, Inc.','Closure',83,'5324 Virginia Beach Boulevard, Virginia Beach, VA 23462., Virginia Beach, VA 23462',NULL,'2026-12-20T06:32:48+00:00','VA','Virginia Beach',NULL,'Haynes Furniture Company, Inc. | 2026-10-30',NULL);
+INSERT INTO "rows" VALUES('90193631eedc50b2359dbfba777fe87597f26234495affd618b4a9c5153d70fe','668847102c6f5087083c89b98d27ca9a46e87dc4de733038c290b3aa2144116d','','2026-04-29',NULL,'2026-12-20','AeroFarms, Inc. - Rescinded','Closure',133,'1526 Cane Creek Parkway, Ringgold, VA 24586',NULL,'2026-12-20T06:32:48+00:00','VA','Ringgold',NULL,'AeroFarms, Inc. | 2026-04-29',NULL);
 CREATE TABLE notices (
         notice_key  TEXT PRIMARY KEY,
         status      TEXT NOT NULL CHECK (status IN ('seeded', 'pending', 'posted', 'failed')),
@@ -21191,6 +21231,7 @@ INSERT INTO notices VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6
 INSERT INTO notices VALUES('6742c404b5a3fa209e2492cc3d1d3345244d1ae227c920362789a417e60dad4e','seeded','2026-12-19T06:30:08+00:00',NULL,NULL,0,NULL,'GA');
 INSERT INTO notices VALUES('54e3b940a2afb2eeaa1dfd0c5052ee711822b307ab7d1dd8a752fe687ebbcc6b','seeded','2026-12-19T06:30:08+00:00',NULL,NULL,0,NULL,'GA');
 INSERT INTO notices VALUES('9fe09f42ac770dafb2e63434acf91157b2c78321211d664a2c61889ac481b88f','seeded','2026-12-19T06:31:17+00:00',NULL,NULL,0,NULL,'WA');
+INSERT INTO notices VALUES('d77b7236651d866f7f8b4a8b1e4db532e61acedf39a1c0f1d8a8ebec7acdcc59','seeded','2026-12-20T06:32:11+00:00',NULL,NULL,0,NULL,'IL');
 CREATE TABLE announcements (
         key       TEXT PRIMARY KEY,
         status_id TEXT NOT NULL,
@@ -21206,7 +21247,7 @@ CREATE TABLE details (
     );
 INSERT INTO details VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6ebae070ffdf9','AZ','{"employees": 106}','2026-12-19T06:28:14+00:00');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',336);
+INSERT INTO sqlite_sequence VALUES('runs',373);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
