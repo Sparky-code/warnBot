@@ -37,18 +37,22 @@ def _line(rank: int, group: Group, name: str) -> str:
     return f"{rank}. {name}, {group.state}{also}: {count}"
 
 
-def format_week(groups: list[Group], start: dt.date, site: str | None = None) -> str:
+def format_week(
+    groups: list[Group], start: dt.date, site: str | None = None, corrected: bool = False
+) -> str:
     """A post of at most MAX_LENGTH characters for the week starting `start`.
 
     `groups` is company.group() of the week's rows. Company names are the
-    only free-length part and are shortened evenly to fit.
+    only free-length part and are shortened evenly to fit. `corrected` marks
+    a post that replaces a wrong one for the same week.
     """
     known = [g.employees for g in groups if g.employees is not None]
     states = len({g.state for g in groups})
     companies = "1 company" if len(groups) == 1 else f"{len(groups)} companies"
     where = "1 state" if states == 1 else f"{states} states"
     head = (
-        f"WARN layoff notices, week of {start:%b} {start.day}: "
+        ("Corrected: " if corrected else "")
+        + f"WARN layoff notices, week of {start:%b} {start.day}: "
         f"{companies} in {where}, {sum(known):,} employees."
     )
     top = groups[:TOP]

@@ -253,6 +253,26 @@ def test_the_scheduled_weekly_post_holds_what_was_new_last_week(
     assert key == "warnbot-weekly:2026-W51"  # Mastodon drops a repeat with the same key
 
 
+def test_a_corrected_week_is_posted_again_once(
+    texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock
+) -> None:
+    texas_run("2026-12-15T06:30:00+00:00", Backlog=5000)
+    texas_run("2026-12-17T06:30:00+00:00", Backlog=5000, Newco=73)
+    clock("2026-12-21T06:30:00+00:00")
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    assert runner.invoke(app, ["weekly", "--corrected"]).exit_code != 0  # which week?
+
+    args = ["weekly", "--week", "2026-12-15", "--corrected"]
+    assert runner.invoke(app, args).exit_code == 0
+    assert runner.invoke(app, args).exit_code == 0  # a second time posts nothing
+    first, (text, key) = mastodon.posts
+    assert text.startswith("Corrected: WARN layoff notices, week of Dec 14: 1 company")
+    assert key == "warnbot-weekly:2026-W51:corrected" and first[1] != key
+    assert "correction already posted" in runner.invoke(app, ["status"]).output
+    assert runner.invoke(app, ["weekly"]).exit_code == 0  # the scheduled post stays done
+    assert len(mastodon.posts) == 2
+
+
 def test_a_weekly_post_that_fails_is_tried_again(
     texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock
 ) -> None:
