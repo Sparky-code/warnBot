@@ -213,8 +213,12 @@ def group(
                 if earlier is not None:
                     latest[earlier] = _amended(latest[earlier], row)
                     continue
-            if site in latest and row.get("effective_date") != latest[site].get("effective_date"):
-                site = (*site, row.get("effective_date"))  # staged dates at one site are separate
+            if site in latest:
+                kept, date = latest[site].get("effective_date"), row.get("effective_date")
+                if kept and not date:
+                    continue  # the same layoff listed once without its date
+                if kept and date and date != kept:
+                    site = (*site, date)  # staged dates at one site are separate
             latest[site] = row
         sites = list(latest.values())
         counts = [r["employees"] for r in sites if r.get("employees") is not None]

@@ -117,6 +117,7 @@ def test_an_impact_date_printed_as_the_day_of_reading_is_none() -> None:
     shown = dt.date(year, month, day)
     assert va.parse(PAGE)[0]["effective_date"] == shown.isoformat()  # a saved page: as printed
     assert va.parse(PAGE, read_on=shown)[0]["effective_date"] is None
-    assert va.parse(PAGE, read_on=shown + dt.timedelta(days=1))[0]["effective_date"] is None
+    next_day = shown + dt.timedelta(days=1)
+    assert va.parse(PAGE, read_on=next_day)[0]["effective_date"] == shown.isoformat()
     far = shown - dt.timedelta(days=30)
     assert va.parse(PAGE, read_on=far)[0]["effective_date"] == shown.isoformat()

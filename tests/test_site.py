@@ -169,3 +169,32 @@ def test_large_figures_are_compact() -> None:
     assert [site._compact(n) for n in (1284, 12_900, 10_000, 2_450_000)] == [
         "1,284", "12.9K", "10K", "2.5M",
     ]  # fmt: skip
+
+
+def test_a_corrected_row_of_an_older_notice_is_listed_with_its_notice() -> None:
+    conn = db.connect(":memory:")
+    store = Store(conn)
+    first = {"state": "VA", "company": "Seed", "notice_date": "2026-11-01"}
+    store.record([first], seed=True)  # the state's first run
+    conn.execute("UPDATE rows SET first_seen = '2026-12-01T00:00:00+00:00'")
+    conn.execute("UPDATE notices SET first_seen = '2026-12-01T00:00:00+00:00'")
+    haynes = {"state": "VA", "company": "Haynes", "notice_date": "2026-12-03"}
+    store.record([haynes], seed=True)
+    conn.execute(
+        "UPDATE rows SET first_seen = '2026-12-05T00:00:00+00:00' WHERE company = 'Haynes'"
+    )
+    conn.execute(
+        "UPDATE notices SET first_seen = '2026-12-05T00:00:00+00:00'"
+        " WHERE notice_key IN (SELECT notice_key FROM rows WHERE company = 'Haynes')"
+    )
+    store.record([{**haynes, "effective_date": "2027-01-05"}], seed=True)  # a later correction
+    conn.execute(
+        "UPDATE rows SET first_seen = '2026-12-20T00:00:00+00:00'"
+        " WHERE company = 'Haynes' AND effective_date IS NOT NULL"
+    )
+    listed = sorted((r["company"], r["listed"]) for r in store.recent_rows("2026-10-01"))
+    assert listed == [
+        ("Haynes", "2026-12-05"),
+        ("Haynes", "2026-12-05"),  # with its notice, not on 2026-12-20
+        ("Seed", "2026-11-01"),
+    ]
