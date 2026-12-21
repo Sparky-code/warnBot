@@ -35,6 +35,8 @@ import sqlite3
 from collections.abc import Iterable
 from typing import Any
 
+from warnbot.company import amends
+
 MAX_ATTEMPTS = 5
 
 ROW_FIELDS = (
@@ -206,7 +208,12 @@ class Store:
         """Rows that are new in [start, end), for every state.
 
         by="seen": first recorded in the period, leaving out what each state
-        already listed on its first run (that is its history, not news).
+        already listed on its first run (that is its history, not news). A
+        new row of a notice first recorded before the period counts only if
+        it amends the notice (`company.amends`): any other change an agency
+        makes to an old record (a corrected address, a date the page prints
+        afresh each day) is not news, and counting it put old notices back
+        in the weekly post.
         by="notice": notice date in the period, for looking back over history.
         """
         if by == "notice":
@@ -218,8 +225,18 @@ class Store:
             )
         else:
             raise ValueError(f"by must be 'seen' or 'notice', not {by!r}")
-        found = self.db.execute(f"SELECT r.* FROM rows r WHERE {where}", (start, end))
-        return [dict(r) for r in found]
+        found = self.db.execute(
+            "SELECT r.*, n.first_seen AS notice_seen FROM rows r"
+            f" JOIN notices n ON n.notice_key = r.notice_key WHERE {where}",
+            (start, end),
+        )
+        rows = []
+        for record in found:
+            row = dict(record)
+            seen = row.pop("notice_seen")
+            if by == "notice" or seen >= start or amends(row):
+                rows.append(row)
+        return rows
 
     def recent_rows(self, since: str) -> list[dict[str, Any]]:
         """Rows listed on or after `since`, each with the `listed` day it belongs to.

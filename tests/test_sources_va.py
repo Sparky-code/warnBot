@@ -103,3 +103,20 @@ def test_the_page_is_asked_for_once_as_warnbot(monkeypatch: pytest.MonkeyPatch) 
     assert len(rows) == 9 and origin == va.PAGE
     assert [str(r.url) for r in asked] == [va.PAGE]
     assert asked[0].headers["User-Agent"] == fetch.USER_AGENT
+
+
+def test_an_impact_date_printed_as_the_day_of_reading_is_none() -> None:
+    import datetime as dt
+    import re
+
+    # Where a notice has no impact date, the page prints the day it is read.
+    first = re.search(r"<tbody>\s*<tr><td>.*?</td><td>[^<]*</td><td>([^<]*)</td>", PAGE, re.S)
+    assert first is not None
+    printed = first.group(1).strip()
+    month, day, year = (int(p) for p in printed.split("/"))
+    shown = dt.date(year, month, day)
+    assert va.parse(PAGE)[0]["effective_date"] == shown.isoformat()  # a saved page: as printed
+    assert va.parse(PAGE, read_on=shown)[0]["effective_date"] is None
+    assert va.parse(PAGE, read_on=shown + dt.timedelta(days=1))[0]["effective_date"] is None
+    far = shown - dt.timedelta(days=30)
+    assert va.parse(PAGE, read_on=far)[0]["effective_date"] == shown.isoformat()

@@ -101,6 +101,22 @@ def test_history_is_listed_by_its_own_dates_and_news_by_the_day_it_was_seen() ->
     assert [r["company"] for r in store.new_rows("2026-11-16", "2026-11-23", by="notice")] == [
         "Old Co", "New Co",
     ]  # fmt: skip
+    # A later row of the old notice is news only if it amends it.
+    conn.execute(
+        "UPDATE notices SET first_seen = '2026-12-01T00:00:00+00:00'"
+        " WHERE notice_key IN (SELECT notice_key FROM rows WHERE company = 'Old Co')"
+    )
+    store.record([{**old, "processed_date": "2026-12-10"}], seed=True)
+    store.record([{**old, "processed_date": "2026-12-11", "layoff_closure": "Updated"}], seed=True)
+    conn.execute(
+        "UPDATE rows SET first_seen = '2026-12-10T00:00:00+00:00'"
+        " WHERE company = 'Old Co' AND processed_date >= '2026-12-10'"
+    )
+    week = store.new_rows("2026-12-07", "2026-12-14")
+    assert sorted((r["company"], r.get("layoff_closure") or "") for r in week) == [
+        ("New Co", ""),
+        ("Old Co", "Updated"),
+    ]
 
 
 def _week(**overrides: object) -> site.Week:

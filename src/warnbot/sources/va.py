@@ -157,8 +157,27 @@ class _Table(HTMLParser):
             self._cell[-1] += data
 
 
-def parse(html: str) -> list[dict[str, Any]]:
-    """Rows from the page's HTML; records without a company or a notice date are skipped."""
+def _placeholder(read_on: dt.date | None) -> set[str]:
+    """The impact dates that stand for none on a page read on `read_on`.
+
+    Where a notice has no impact date, the page prints the day it is shown
+    (Haynes Furniture's and AeroFarms' records did so every day in December
+    2026), so such a date changes from run to run and the record was taken
+    for a new one each time. A date within a day of the reading, either side
+    for the time zones, is read as no date; a real one that close is lost.
+    """
+    if read_on is None:
+        return set()
+    return {(read_on + dt.timedelta(days=d)).isoformat() for d in (-1, 0, 1)}
+
+
+def parse(html: str, read_on: dt.date | None = None) -> list[dict[str, Any]]:
+    """Rows from the page's HTML; records without a company or a notice date are skipped.
+
+    `read_on`: the day the page was fetched, to tell its placeholder impact
+    date from a real one (see `_placeholder`).
+    """
+    placeholder = _placeholder(read_on)
     table = _Table()
     table.feed(html)
     table.close()
@@ -182,13 +201,14 @@ def parse(html: str) -> list[dict[str, Any]]:
         notice_date = _date(" ".join(record.get("notice_date", [])))
         if not name or not notice_date:
             continue
+        effective = _date(" ".join(record.get("effective_date", [])))
         rows.append(
             {
                 "state": STATE,
                 "county": "",
                 "notice_date": notice_date,
                 "processed_date": None,
-                "effective_date": _date(" ".join(record.get("effective_date", []))),
+                "effective_date": None if effective in placeholder else effective,
                 "company": name,
                 "layoff_closure": ", ".join(filter(None, record.get("layoff_closure", []))),
                 "employees": _int(" ".join(record.get("employees", []))),
@@ -218,4 +238,4 @@ def load(
         follow_redirects=True,
     )
     res.raise_for_status()
-    return parse(res.text), origin
+    return parse(res.text, dt.datetime.now(dt.UTC).date()), origin
