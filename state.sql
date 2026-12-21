@@ -420,6 +420,7 @@ INSERT INTO runs VALUES(408,'run WA','2026-12-21T06:42:43Z','2026-12-21T06:43:04
 INSERT INTO runs VALUES(409,'run WI','2026-12-21T06:43:05Z','2026-12-21T06:43:10Z',1,0,'WI: 144 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(410,'weekly','2026-12-21T06:43:10Z','2026-12-21T06:43:32Z',1,0,'posted weekly:2026-W51: https://mastodon.social/@warnbot/117822941540772883');
 INSERT INTO runs VALUES(411,'weekly','2026-12-21T16:10:49Z','2026-12-21T16:11:19Z',1,0,'posted weekly:2026-W50:corrected: https://mastodon.social/@warnbot/117825174194109288');
+INSERT INTO runs VALUES(412,'weekly','2026-12-21T16:12:40Z','2026-12-21T16:13:01Z',1,0,'posted weekly:2026-W51:corrected: https://mastodon.social/@warnbot/117825180600610041');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -21263,6 +21264,7 @@ INSERT INTO announcements VALUES('intro','117777718342760011','2026-12-13T07:02:
 INSERT INTO announcements VALUES('weekly:2026-W50','117787878855654202','2026-12-15T02:06:37Z');
 INSERT INTO announcements VALUES('weekly:2026-W51','117822941540772883','2026-12-21T06:43:32Z');
 INSERT INTO announcements VALUES('weekly:2026-W50:corrected','117825174194109288','2026-12-21T16:11:19Z');
+INSERT INTO announcements VALUES('weekly:2026-W51:corrected','117825180600610041','2026-12-21T16:13:01Z');
 CREATE TABLE details (
         notice_key TEXT PRIMARY KEY,
         state TEXT NOT NULL,
@@ -21271,7 +21273,7 @@ CREATE TABLE details (
     );
 INSERT INTO details VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6ebae070ffdf9','AZ','{"employees": 106}','2026-12-19T06:28:14+00:00');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',411);
+INSERT INTO sqlite_sequence VALUES('runs',412);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
