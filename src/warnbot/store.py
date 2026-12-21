@@ -243,20 +243,30 @@ class Store:
 
         A row recorded after its state's first run is listed the day it was
         first seen. A row from that first run is history: it is listed under
-        the day the agency processed it, or failing that its notice date.
+        the day the agency processed it, or failing that its notice date. A
+        later row of an older notice that does not amend it (a corrected
+        record) is listed where its notice was, as `new_rows` leaves it out
+        of a week's news.
         """
         found = self.db.execute(
-            """SELECT * FROM (
-                 SELECT r.*, CASE
-                   WHEN r.first_seen >
-                     (SELECT MIN(s.first_seen) FROM rows s WHERE s.state = r.state)
-                     THEN substr(r.first_seen, 1, 10)
-                   ELSE COALESCE(r.processed_date, r.notice_date) END AS listed
-                 FROM rows r)
-               WHERE listed >= ? ORDER BY listed DESC""",
-            (since,),
+            """SELECT r.*, n.first_seen AS notice_seen,
+                 (SELECT MIN(s.first_seen) FROM rows s WHERE s.state = r.state) AS state_seen
+               FROM rows r JOIN notices n ON n.notice_key = r.notice_key"""
         )
-        return [dict(r) for r in found]
+        rows = []
+        for record in found:
+            row = dict(record)
+            notice_seen, state_seen = row.pop("notice_seen"), row.pop("state_seen")
+            history = row.get("processed_date") or row.get("notice_date") or ""
+            if row["first_seen"] <= state_seen:
+                listed = history  # the state's first run
+            elif notice_seen[:10] < row["first_seen"][:10] and not amends(row):
+                listed = history if notice_seen <= state_seen else notice_seen[:10]
+            else:
+                listed = row["first_seen"][:10]
+            if listed >= since:
+                rows.append({**row, "listed": listed})
+        return sorted(rows, key=lambda r: r["listed"], reverse=True)
 
     def status(self, key: str) -> dict[str, Any]:
         r = self.db.execute("SELECT * FROM notices WHERE notice_key = ?", (key,)).fetchone()

@@ -163,12 +163,15 @@ def _placeholder(read_on: dt.date | None) -> set[str]:
     Where a notice has no impact date, the page prints the day it is shown
     (Haynes Furniture's and AeroFarms' records did so every day in December
     2026), so such a date changes from run to run and the record was taken
-    for a new one each time. A date within a day of the reading, either side
-    for the time zones, is read as no date; a real one that close is lost.
+    for a new one each time. The day printed is the UTC day of the request
+    (02:05 UTC read as that day, not the evening before in Virginia), so only
+    that exact day is read as no date. A notice whose real impact date is
+    the day of a run is read without it that one day; the grouping and the
+    site treat that undated row as the same layoff, not a further one.
     """
     if read_on is None:
         return set()
-    return {(read_on + dt.timedelta(days=d)).isoformat() for d in (-1, 0, 1)}
+    return {read_on.isoformat()}
 
 
 def parse(html: str, read_on: dt.date | None = None) -> list[dict[str, Any]]:

@@ -206,3 +206,12 @@ def test_an_amendment_elsewhere_is_a_site_of_its_own() -> None:
         ),
     ]
     assert group(rows)[0].employees == 25
+
+
+def test_an_undated_row_of_a_dated_layoff_is_the_same_layoff() -> None:
+    # Virginia's page drops a notice's impact date on that very day.
+    dated = row("Haynes", employees=83, effective_date="2027-01-05", processed_date="2026-12-01")
+    undated = {**dated, "effective_date": None, "processed_date": "2027-01-05"}
+    for rows in ([dated, undated], [undated, dated]):
+        [g] = group(rows)
+        assert (g.employees, g.sites, g.effective_from) == (83, 1, "2027-01-05")
