@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 from pathlib import Path
 
+import httpx
 import pytest
 
 from tests.web import serve
@@ -79,6 +80,28 @@ def test_another_address_can_be_given(monkeypatch: pytest.MonkeyPatch) -> None:
     asked = serve(monkeypatch, FIXTURE)
     _, origin = al.load("https://example.test/feed.csv")
     assert [str(request.url) for request in asked] == [origin] == ["https://example.test/feed.csv"]
+
+
+def test_an_empty_answer_is_asked_for_once_more(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = serve(monkeypatch, [httpx.Response(200, content=b"\n"), FIXTURE])
+    rows, _ = al.load()
+    assert len(asked) == 2 and len(rows) == 8
+
+
+def test_a_feed_that_stays_empty_fails_after_two_requests(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked = serve(monkeypatch, httpx.Response(200, headers={"Content-Type": "text/csv"}))
+    with pytest.raises(ValueError, match=r"No record of 8 fields.*; got 0 bytes, text/csv$"):
+        al.load()
+    assert len(asked) == 2
+
+
+def test_a_page_in_place_of_the_feed_is_named_and_not_asked_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked = serve(monkeypatch, httpx.Response(200, html="<title>Request\n blocked</title>"))
+    with pytest.raises(ValueError, match=r"text/html.*beginning '<title>Request blocked"):
+        al.load()
+    assert len(asked) == 1
 
 
 def test_text_that_is_not_the_feed_is_refused() -> None:

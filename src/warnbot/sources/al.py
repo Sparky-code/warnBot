@@ -7,6 +7,11 @@ avoid being blocked. Data is typically updated once per day at most." So the
 page is never read; this source reads the feed, a CSV at a fixed address on
 the same host, in one request. Once a day is as often as it is worth asking.
 
+On 2026-12-16 and 18 the feed's address answered 200 with no record in it;
+what it did send was not kept. An empty answer is therefore asked for once
+more, a minute later. Any other text without records may be a block or an
+error page, so it is not asked again: the run fails, and says what came.
+
 The feed has no header row and cannot be filtered: it is the whole history,
 about a thousand records in under 100 kB, newest first. A run keeps the
 records reported on or after 1 January of the year before and drops the
@@ -44,6 +49,7 @@ import datetime as dt
 import io
 import logging
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -57,6 +63,7 @@ STATE = "AL"
 PAGE = "https://workforce.alabama.gov/warn-list/"
 FEED = "https://workforce.alabama.gov/documents/warn-list/"
 HISTORY_YEARS = 1  # whole years kept before the current one
+EMPTY_WAIT = 60  # seconds before asking again after an empty answer
 FIELDS = 8  # a record's length; there is no header row to check instead
 
 _DATE = re.compile(r"(\d{1,2})/(\d{1,2})/(\d{4})")
@@ -139,6 +146,13 @@ def _since() -> dt.date:
     return dt.date(dt.datetime.now(dt.UTC).year - HISTORY_YEARS, 1, 1)
 
 
+def _received(res: httpx.Response) -> str:
+    """What an answer was, in a few words, for the failure message."""
+    kind = res.headers.get("content-type", "no content type")
+    start = _text(res.text)[:120]
+    return f"{len(res.content)} bytes, {kind}" + (f", beginning {start!r}" if start else "")
+
+
 def load(
     url: str | None = None, file: str | Path | None = None
 ) -> tuple[list[dict[str, Any]], str]:
@@ -150,4 +164,12 @@ def load(
     with httpx.Client(headers=headers, timeout=fetch.TIMEOUT, follow_redirects=True) as http:
         res = http.get(origin)
         res.raise_for_status()
-    return parse(res.content.decode("utf-8-sig"), _since()), origin
+        if not res.content.strip():
+            log.warning("The Alabama feed came empty; asking once more in %d s", EMPTY_WAIT)
+            time.sleep(EMPTY_WAIT)
+            res = http.get(origin)
+            res.raise_for_status()
+    try:
+        return parse(res.content.decode("utf-8-sig"), _since()), origin
+    except ValueError as error:
+        raise ValueError(f"{error}; got {_received(res)}") from error
