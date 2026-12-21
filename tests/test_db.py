@@ -38,3 +38,27 @@ def test_rows_recorded_before_states_existed_become_california(tmp_path: Path) -
     conn = db.connect(path)
     assert conn.execute("SELECT state FROM rows").fetchone()[0] == "CA"
     assert tuple(conn.execute("SELECT state, status FROM notices").fetchone()) == ("CA", "posted")
+
+
+def test_virginias_repeated_rows_are_dropped(tmp_path: Path) -> None:
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    for sql in db.MIGRATIONS[:7]:
+        old.executescript(sql)
+    rows = [  # one notice recorded again each day with that day as its impact date
+        ("a", "haynes", "2026-12-12", "2026-12-12T08:00:00"),
+        ("b", "haynes", "2026-12-13", "2026-12-13T08:00:00"),
+        ("c", "haynes", "2026-12-15", "2026-12-15T08:00:00"),
+        ("d", "steady", "2027-02-08", "2026-12-15T08:00:00"),  # a real date, kept
+    ]
+    old.executemany(
+        "INSERT INTO rows (row_key, notice_key, state, notice_date, effective_date, company,"
+        " first_seen) VALUES (?, ?, 'VA', '2026-10-30', ?, 'X', ?)",
+        rows,
+    )
+    old.execute("PRAGMA user_version = 7")
+    old.commit()
+    old.close()
+
+    conn = db.connect(path)
+    assert [r[0] for r in conn.execute("SELECT row_key FROM rows")] == ["d"]

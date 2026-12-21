@@ -96,6 +96,20 @@ MIGRATIONS: list[str] = [
         fetched_at TEXT NOT NULL
     );
     """,
+    # 8: Virginia's page printed the day it was read as the impact date of
+    # two notices that have none, so each run recorded them again (Haynes
+    # Furniture, AeroFarms: a row a day from 2026-12-12). Drop those rows;
+    # the source now reads such a date as none, and the next run records one
+    # row for each without it.
+    """
+    DELETE FROM rows
+    WHERE state = 'VA'
+      AND effective_date = substr(first_seen, 1, 10)
+      AND notice_key IN (
+          SELECT notice_key FROM rows WHERE state = 'VA'
+          GROUP BY notice_key HAVING COUNT(DISTINCT effective_date) > 2
+      );
+    """,
 ]
 
 
