@@ -40,7 +40,17 @@ _SUFFIXES = {
     "pc",
     "pllc",
 }
-_LABEL = re.compile(r"^\s*update(?:\s+\d+)?\s+|\s*\((?:rescission|updated)\)\s*$", re.IGNORECASE)
+# Labels agencies put on a name as filed: "UPDATE 2 Acme" (Ohio), "Acme
+# (Updated)" (Pennsylvania), "Acme Updated" (Texas), "*RESCINDED* Acme"
+# (Maryland), "Acme (Rescission)" (New York), "Acme-rescinded" and "Acme
+# *notice rescinded" (Virginia).
+_LABEL = re.compile(
+    r"^\s*(?:update(?:\s+\d+)?\s+|\*?rescinded\*?\s*)"
+    r"|\s*\((?:rescission|updated)\)\s*$"
+    r"|[\s*-]*(?:notice\s+)?rescinded\s*$"
+    r"|\s+updated\s*$",
+    re.IGNORECASE,
+)
 _TRADING = re.compile(r"\s(?:dba|d/b/a|doing business as)\s", re.IGNORECASE)
 _DASHES = "-\u2013\u2014"  # hyphen, en dash, em dash
 _SITE = re.compile(rf"\s[{_DASHES}@]\s|\s#\s?\d", re.IGNORECASE)
@@ -118,16 +128,41 @@ class Group:
 # Number" (Iowa), "Layoff (amended)" (the District of Columbia).
 _AMENDS = re.compile(r"\b(?:updat|amend|revis)", re.IGNORECASE)
 
+# Or in the name as filed: "UPDATE Acme" and "UPDATE 2 Acme" (Ohio), "Acme
+# (UPDATED)" (Pennsylvania), "Acme (Baytown) Updated" and "Acme (Updated
+# March 2026)" (Texas), "Acme (updated from previous)" (Rhode Island); or,
+# once, in the address ("**UPDATED TO REVISE AFFECTED TOTAL**, 1300 Morris
+# Drive", Pennsylvania).
+_AMENDS_NAME = re.compile(r"\b(?:updated?|amended|revised)\b", re.IGNORECASE)
+_AMENDS_ADDRESS = re.compile(r"\*\*\s*updated?\b", re.IGNORECASE)
 
 # Iowa's "Amendment - Additional Employees" gives only the workers added, not
 # a new total: it adds to the notice, as a further site does.
 _ADDS = re.compile(r"\badditional\b", re.IGNORECASE)
 
+# A notice withdrawn: "Plant Closure (rescinded)" (Maryland's type), and in
+# the name "*RESCINDED* Acme" (Maryland), "Acme (Rescission)" (New York),
+# "Acme - Rescinded" (Virginia).
+_RESCINDS = re.compile(r"rescind|rescission", re.IGNORECASE)
+
+
+def rescinds(row: dict[str, Any]) -> bool:
+    """True for a row that withdraws a notice: it and the notice count for nothing."""
+    return any(_RESCINDS.search(str(row.get(f) or "")) for f in ("company", "layoff_closure"))
+
 
 def amends(row: dict[str, Any]) -> bool:
     """True for a row that restates a notice (an update or amendment), not one adding to it."""
+    if rescinds(row):
+        return False
     kind = str(row.get("layoff_closure") or "")
-    return bool(_AMENDS.search(kind)) and not _ADDS.search(kind)
+    if _ADDS.search(kind):
+        return False
+    return bool(
+        _AMENDS.search(kind)
+        or _AMENDS_NAME.search(str(row.get("company") or ""))
+        or _AMENDS_ADDRESS.search(str(row.get("address") or ""))
+    )
 
 
 def _order(row: dict[str, Any]) -> tuple[str, str, str]:
@@ -143,14 +178,49 @@ def _latest_at(
     latest: dict[tuple[Any, ...], dict[str, Any]], row: dict[str, Any]
 ) -> tuple[Any, ...] | None:
     """The site an amendment is about: the same notice's, else the same place's, latest."""
-    same_place = [
-        site
-        for site, kept in latest.items()
-        if (kept.get("address"), kept.get("city")) == (row.get("address"), row.get("city"))
-    ]
+    same_place = [site for site, kept in latest.items() if _place(kept) == _place(row)]
     same_notice = [s for s in same_place if latest[s].get("notice_key") == row.get("notice_key")]
     found = same_notice or same_place
     return max(found, key=lambda s: _order(latest[s])) if found else None
+
+
+def _place(row: dict[str, Any]) -> tuple[Any, Any]:
+    return (row.get("address"), row.get("city"))
+
+
+def _later_filing(kept: dict[str, Any], row: dict[str, Any]) -> bool:
+    """True when `row`, of the same notice and place, was processed on a later day.
+
+    The stages of one notice are processed together; a row processed later is
+    a further filing that restates the notice.
+    """
+    before, after = kept.get("processed_date"), row.get("processed_date")
+    return bool(before and after and after > before)
+
+
+def _withdrawn(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows left once rescinded notices are taken out.
+
+    A rescission is the notice's own record retitled (Virginia, Maryland,
+    New York) or a further row of it: every row of the notice it names goes,
+    and it with them. One that is a notice of its own takes out the notices
+    at the same place on its notice date, or else the latest one there.
+    """
+    rescissions = [r for r in items if rescinds(r)]
+    rows = [r for r in items if not rescinds(r)]
+    gone: set[Any] = set()
+    for r in rescissions:
+        named = {x["notice_key"] for x in rows if x.get("notice_key") == r.get("notice_key")}
+        if not named:
+            here = [x for x in rows if _place(x) == _place(r)]
+            same_day = [x for x in here if x.get("notice_date") == r.get("notice_date")]
+            earlier = [x for x in here if _order(x) <= _order(r)]
+            if same_day:
+                named = {x.get("notice_key") for x in same_day}
+            elif earlier:
+                named = {max(earlier, key=_order).get("notice_key")}
+        gone |= named
+    return [r for r in rows if r.get("notice_key") not in gone]
 
 
 def _amended(earlier: dict[str, Any], amendment: dict[str, Any]) -> dict[str, Any]:
@@ -185,6 +255,11 @@ def group(
     ("Additional Employees") adds to the count instead. Rows that are not amendments
     and list one site with different dates are a staged layoff and add up.
     An amendment whose original falls before the period is counted in it.
+    An update may be marked in the type or in the name as filed ("UPDATE
+    Acme", "Acme (Updated)"). A rescinded notice (`rescinds`) counts for
+    nothing, and a company left with no notices is not listed. Rows of a
+    notice that its agency corrected in place and no longer lists are left
+    out before this, by the store (`rows.gone`).
     """
     rows = [r for r in rows if r.get("company")]
     context = [r for r in (seen_in or []) if r.get("company")]
@@ -201,7 +276,7 @@ def group(
     groups: list[Group] = []
     for (key, state), items in members.items():
         latest: dict[tuple[Any, ...], dict[str, Any]] = {}
-        for row in sorted(items, key=_order):
+        for row in sorted(_withdrawn(items), key=_order):
             site: tuple[Any, ...] = (
                 row.get("state"),
                 row.get("notice_key"),
@@ -213,6 +288,11 @@ def group(
                 if earlier is not None:
                     latest[earlier] = _amended(latest[earlier], row)
                     continue
+            if site in latest and _later_filing(latest[site], row):
+                # New York lists an amended notice beside the original, under
+                # its date, with a later posting date: it restates the site.
+                latest[site] = _amended(latest[site], row)
+                continue
             if site in latest:
                 kept, date = latest[site].get("effective_date"), row.get("effective_date")
                 if kept and not date:
@@ -221,6 +301,8 @@ def group(
                     site = (*site, date)  # staged dates at one site are separate
             latest[site] = row
         sites = list(latest.values())
+        if not sites:
+            continue  # every notice in it was rescinded
         counts = [r["employees"] for r in sites if r.get("employees") is not None]
         notice_dates = sorted(r["notice_date"] for r in items if r.get("notice_date"))
         effective = sorted(r["effective_date"] for r in sites if r.get("effective_date"))

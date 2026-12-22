@@ -72,6 +72,8 @@ def run(
             rows = _with_details(store, source, rows, log)
         seed = first or not source.posts
         new = store.record(rows, seed=seed)
+        if store.gone:
+            log(f"{store.gone} rows of corrected notices are no longer listed")
         if first:
             log(f"First run: seeded {len(new)} existing notices without posting")
         elif not source.posts:

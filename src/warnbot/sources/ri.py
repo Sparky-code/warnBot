@@ -32,7 +32,9 @@ A row is one notice. Rhode Island issues no notice number, so the filing is
 taken to be the company and the WARN date, as for New York and Washington.
 An update is a row of its own with its own date ("UPS (updated from
 previous)", "16 (additional)"); nothing says which row it updates, so it is
-a notice of its own.
+a notice of its own. A number typed as additional is noted in the type
+("Layoff (additional)"), so that company.group adds it to the notice it
+updates rather than counting it in that notice's place.
 
 The workbook is typed by hand:
 
@@ -187,6 +189,19 @@ def _closing(value: Any) -> str:
     return ""
 
 
+def _kind(record: dict[str, Any]) -> str:
+    """The type, noting a number of workers typed as added: 'Layoff (additional)'.
+
+    An update that adds workers to an earlier notice says so beside its number
+    ("16 (additional)"); in the type, company.group adds it to that notice
+    rather than putting it in the notice's place.
+    """
+    kind = _closing(record.get("closing"))
+    if re.search(r"\badditional\b", _text(record.get("employees")), re.IGNORECASE):
+        return f"{kind} (additional)".strip()
+    return kind
+
+
 def _place(value: Any) -> tuple[str | None, str]:
     """'Pawtucket, RI' -> ('Pawtucket', ''); anything but one RI town -> (None, as typed)."""
     typed = _text(value)
@@ -264,7 +279,7 @@ def parse(data: bytes, since: dt.date | None = None) -> list[dict[str, Any]]:
                     "processed_date": received,
                     "effective_date": _date(record.get("effective_date")),
                     "company": company,
-                    "layoff_closure": _closing(record.get("closing")),
+                    "layoff_closure": _kind(record),
                     "employees": _int(record.get("employees")),
                     "address": address,
                     "industry": None,

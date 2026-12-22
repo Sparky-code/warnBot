@@ -22,6 +22,12 @@ from warnbot.company import clean_name, company_key, group
         ("Dreyer’s Grand Ice Cream, Inc.", "dreyers grand ice cream"),
         ("Cinemark @ Alliance Towne Center", "cinemark"),
         ("24Hr Homecare, LLC", "24hr homecare"),
+        ("*RESCINDED* Hendall Inc.", "hendall"),
+        ("JELD-WEN-rescinded", "jeld wen"),
+        ("Pyrotechnique by Grucci, Inc. *notice rescinded", "pyrotechnique by grucci"),
+        ("AeroFarms, Inc. - Rescinded", "aerofarms"),
+        ("Hunter Douglas Fabrication Company Updated", "hunter douglas fabrication"),
+        ("Zachry Industrial, Inc. (Baytown) Updated", "zachry industrial"),
     ],
 )
 def test_names_one_employer_files_under_share_a_key(filed: str, key: str) -> None:
@@ -215,3 +221,78 @@ def test_an_undated_row_of_a_dated_layoff_is_the_same_layoff() -> None:
     for rows in ([dated, undated], [undated, dated]):
         [g] = group(rows)
         assert (g.employees, g.sites, g.effective_from) == (83, 1, "2027-01-05")
+
+
+@pytest.mark.parametrize(
+    "marked",
+    [
+        {"company": "UPDATE Republic National Distributing"},  # Ohio
+        {"company": "UPDATE 2 Republic National Distributing"},
+        {"company": "Republic National Distributing (UPDATED)"},  # Pennsylvania
+        {"company": "Republic National Distributing (Cleveland) Updated"},  # Texas
+        {"company": "Republic National Distributing (Updated March 2026)"},
+        {"company": "Republic National Distributing (updated from previous)"},  # Rhode Island
+        {"address": "**UPDATED TO REVISE AFFECTED TOTAL**, 1 Main St"},  # Pennsylvania
+    ],
+)
+def test_an_update_marked_in_the_name_replaces_the_original(marked: dict[str, str]) -> None:
+    original = row("Republic National Distributing", notice_key="a", employees=200, city="Ohio")
+    update = {
+        **row("Republic National Distributing", notice_key="b", employees=150, city="Ohio"),
+        "notice_date": "2026-12-01",
+        "address": original["address"],
+        **marked,
+    }
+    if "address" in marked:
+        original["address"] = update["address"]
+    [g] = group([original, update])
+    assert (g.employees, g.sites) == (150, 1)
+
+
+def test_a_name_that_merely_contains_the_word_is_no_update() -> None:
+    assert not company.amends({"company": "UpdateLogic Inc", "layoff_closure": "Closure"})
+    assert not company.amends({"company": "Revisions Salon", "layoff_closure": "Layoff"})
+
+
+@pytest.mark.parametrize(
+    "rescinded",
+    [
+        {"company": "AeroFarms, Inc. - Rescinded"},  # Virginia, the record retitled
+        {"company": "AeroFarms, Inc. (Rescission)"},  # New York
+        {"company": "*RESCINDED* AeroFarms, Inc."},  # Maryland
+        {"layoff_closure": "Plant Closure (rescinded)"},  # Maryland's type
+    ],
+)
+def test_a_rescinded_notice_counts_for_nothing(rescinded: dict[str, str]) -> None:
+    notice = row("AeroFarms, Inc.", notice_key="a", employees=103, city="Danville")
+    other = row("AeroFarms, Inc.", notice_key="c", employees=9, city="Abingdon")
+    retitled = {**notice, **rescinded}
+    [g] = group([notice, retitled, other])
+    assert (g.employees, g.sites, g.name) == (9, 1, "AeroFarms, Inc.")
+    # a rescission filed as a notice of its own takes out the notice at its place that day
+    own = {**retitled, "notice_key": "b"}
+    assert group([notice, own, other])[0].employees == 9
+    # one whose original is not among the rows given is no layoff either
+    assert group([retitled]) == []
+
+
+def test_a_rescission_takes_out_the_latest_notice_at_its_place() -> None:
+    older = row("Acme", notice_key="a", employees=40, city="Ames", notice_date="2026-01-05")
+    later = row("Acme", notice_key="b", employees=30, city="Ames", notice_date="2026-06-01")
+    rescission = row(
+        "Acme (Rescission)", notice_key="c", employees=0, city="Ames", notice_date="2026-07-01"
+    )
+    rescission["address"] = older["address"] = later["address"] = "1 Main St"
+    [g] = group([older, later, rescission])
+    assert g.employees == 40
+
+
+def test_a_later_filing_listed_beside_its_notice_restates_it() -> None:
+    # New York: the same business, site and notice date, a later posting date
+    site = {"notice_key": "k", "address": "1 Main St"}
+    rows = [
+        row("KORE", employees=51, effective_date="2025-07-28", processed_date="2025-08-18", **site),
+        row("KORE", employees=40, effective_date="2025-09-01", processed_date="2026-03-24", **site),
+    ]
+    [g] = group(rows)
+    assert (g.employees, g.sites, g.effective_from) == (40, 1, "2025-09-01")

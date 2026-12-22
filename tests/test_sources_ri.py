@@ -125,6 +125,8 @@ def test_the_number_affected_is_read_from_the_text_where_it_can_be() -> None:
     assert counts["Ideal US Talent Systems Worker OpCo LLC"] == 2  # "9,891 ... (2 from RI)"
     assert counts["Hasbro, Inc."] is None  # "Up to 587 - Relocation offered"
     assert counts["UPS (updated from previous)"] == 16  # "16 (additional)"
+    kinds = {r["company"]: r["layoff_closure"] for r in rows()}
+    assert kinds["UPS (updated from previous)"] == "Layoff (additional)"  # added, not restated
     assert counts["CVS Health"] == 309  # "309 *updated 10/26/23"
     assert [ri._int(v) for v in ("1,029", 12.0, 12.5, True, None, "")] == [
         1029,

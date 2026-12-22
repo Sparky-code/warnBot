@@ -106,6 +106,7 @@ class Store:
 
     def __init__(self, conn: sqlite3.Connection):
         self.db = conn
+        self.gone = 0  # rows the last `record` found no longer listed
         self.db.row_factory = sqlite3.Row
 
     def is_empty(self, state: str = DEFAULT_STATE) -> bool:
@@ -123,6 +124,7 @@ class Store:
         now = _now()
         status = "seeded" if seed else "pending"
         new_notices: list[str] = []
+        listed: dict[str, set[str]] = {}
         with self.db:
             for row in rows:
                 nk, state = notice_key(row), _state(row)
@@ -140,7 +142,34 @@ class Store:
                 )
                 if cur.rowcount:
                     new_notices.append(nk)
+                listed.setdefault(nk, set()).add(row_key(row))
+            self.gone = self._mark_gone(listed, now)
         return new_notices
+
+    def _mark_gone(self, listed: dict[str, set[str]], now: str) -> int:
+        """Mark the rows of each notice listed that the agency no longer lists.
+
+        A notice corrected in place comes back with other rows (a new count, a
+        new date, its stages written out afresh); the rows it no longer has are
+        its earlier version. Only notices in this run are touched: one that is
+        not listed at all (out of the window read, or dropped by the agency for
+        a while) keeps what it had. A row listed again is current again.
+        Returns how many rows went.
+        """
+        gone = 0
+        for nk, keys in listed.items():
+            marks = ", ".join("?" for _ in keys)
+            gone += self.db.execute(
+                f"UPDATE rows SET gone = ? WHERE notice_key = ? AND gone IS NULL"
+                f" AND row_key NOT IN ({marks})",
+                (now, nk, *keys),
+            ).rowcount
+            self.db.execute(
+                f"UPDATE rows SET gone = NULL WHERE notice_key = ? AND gone IS NOT NULL"
+                f" AND row_key IN ({marks})",
+                (nk, *keys),
+            )
+        return gone
 
     def known(self, state: str) -> set[str]:
         """The notice keys already recorded for `state`."""
@@ -179,7 +208,8 @@ class Store:
         rows = [
             dict(r)
             for r in self.db.execute(
-                "SELECT * FROM rows WHERE notice_key = ? ORDER BY effective_date", (key,)
+                "SELECT * FROM rows WHERE notice_key = ? AND gone IS NULL ORDER BY effective_date",
+                (key,),
             )
         ]
         if not rows:
@@ -227,7 +257,7 @@ class Store:
             raise ValueError(f"by must be 'seen' or 'notice', not {by!r}")
         found = self.db.execute(
             "SELECT r.*, n.first_seen AS notice_seen FROM rows r"
-            f" JOIN notices n ON n.notice_key = r.notice_key WHERE {where}",
+            f" JOIN notices n ON n.notice_key = r.notice_key WHERE r.gone IS NULL AND {where}",
             (start, end),
         )
         rows = []
@@ -251,7 +281,8 @@ class Store:
         found = self.db.execute(
             """SELECT r.*, n.first_seen AS notice_seen,
                  (SELECT MIN(s.first_seen) FROM rows s WHERE s.state = r.state) AS state_seen
-               FROM rows r JOIN notices n ON n.notice_key = r.notice_key"""
+               FROM rows r JOIN notices n ON n.notice_key = r.notice_key
+               WHERE r.gone IS NULL"""
         )
         rows = []
         for record in found:

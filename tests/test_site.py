@@ -194,7 +194,6 @@ def test_a_corrected_row_of_an_older_notice_is_listed_with_its_notice() -> None:
     )
     listed = sorted((r["company"], r["listed"]) for r in store.recent_rows("2026-10-01"))
     assert listed == [
-        ("Haynes", "2026-12-05"),
-        ("Haynes", "2026-12-05"),  # with its notice, not on 2026-12-20
+        ("Haynes", "2026-12-05"),  # with its notice, not on 2026-12-20; the row it corrects is gone
         ("Seed", "2026-11-01"),
     ]
