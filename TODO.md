@@ -21,15 +21,33 @@ each reading the state agency's own publication.
   the agencies directly. Decide per state whether to depend on it, port its
   scraper or write one. It has none for Minnesota, Nevada, New Hampshire,
   North Carolina, West Virginia or Puerto Rico.
-- **Order.** Thirty-six jurisdictions are in the scheduled run: Alabama,
+- **Order.** Thirty-seven jurisdictions are in the scheduled run: Alabama,
   Alaska, Arizona, California, Delaware, the District of Columbia,
-  Florida, Georgia, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky,
+  Florida, Georgia, Hawaii, Idaho, Illinois, Indiana, Iowa, Kansas, Kentucky,
   Maine, Maryland, Massachusetts, Mississippi, Montana, Nebraska, New
   Jersey, New York, North Carolina, North Dakota, Ohio, Oregon,
   Pennsylvania, Rhode Island, South Carolina, South Dakota, Texas, Utah,
   Vermont, Virginia, Washington and Wisconsin. None is posted notice by
   notice. North Dakota, Idaho, South Carolina and Mississippi publish
   only PDFs, read with `sources/_pdf.py`.
+- **Asked from a runner, 2026-12-22** (the "Probe state sites" workflow,
+  one request each, warnBot's user agent), for the states still missing:
+  - *Refused*: Colorado (CloudFront 403), Michigan (Akamai 403), New
+    Mexico (403, "requested URL was rejected"), Nevada (403), Tennessee
+    (AWS load balancer 403), Missouri (an Incapsula challenge).
+  - *No answer*: Connecticut (connection timed out).
+  - *Barred by robots.txt*: Louisiana (laworks.net disallows the page).
+  - *Server error*: Wyoming (504 from its host, twice).
+  - *Still offline*: Mississippi ("Important Update" page).
+  - *Answers*: Hawaii (built), West Virginia, Minnesota (see below).
+    West Virginia's WARN listing (workforcewv.org) is a link per notice,
+    named by hand ("Marfork Coal Company WARN 12-1-26", "Greenbrier
+    Minerals July WARN"), each a PDF letter: the company and a date at
+    best, no count unless the letters are read.
+  - *Empty without scripts*: Oklahoma (its list moved to
+    employoklahoma.gov, a Salesforce site).
+  - *Publishes no list*: Arkansas, New Hampshire (from the 2026-12-12
+    survey).
 - **Minnesota.** Answers a runner, but its bot manager challenged a
   repeat request within seconds, its archive lists company and date only
   (the counts are in a PDF per notice), and its monthly report PDFs mix in
@@ -66,7 +84,7 @@ each reading the state agency's own publication.
 
   | Result | States |
   |---|---|
-  | Built since | Alabama, Alaska, DC, Iowa, Montana, South Dakota |
+  | Built since | Alabama, Alaska, DC, Hawaii, Iowa, Montana, South Dakota |
   | Open, a PDF list | North Dakota (one file, 2015 on), South Carolina (one per year, renamed at each update) |
   | Open, a link per notice | Hawaii (a page or PDF per notice; no counts in the list), West Virginia (a PDF per notice) |
   | Open, but empty without scripts | Oklahoma (a Salesforce site: the list comes from its internal call) |
@@ -118,8 +136,11 @@ each reading the state agency's own publication.
 - **Per-state gaps.**
   - *Counts.* The job-site states (Arizona, Kansas, Maine, Vermont,
     Delaware) list none; each new notice's own page is read once for it
-    (`Source.details`). Notices recorded before that have none. Hawaii and
-    West Virginia could use the same step.
+    (`Source.details`). Notices recorded before that have none. Hawaii's
+    notices since August 2026 have a page each, read the same way, its
+    first run included (`details_first`); its notices before then are PDF
+    letters, never read, so they have no count. West Virginia could use
+    the same step only by reading its letters.
   - *Updates, amendments and rescissions* (every state checked 2026-12-22).
     `company.group` counts a restated site once at its latest figure, adds
     one marked as additional workers, and drops a rescinded notice; the

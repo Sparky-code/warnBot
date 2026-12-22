@@ -31,6 +31,7 @@ SAVED = {
     "DE": "joblink/de.html",
     "FL": "fl/records-2026.html",
     "GA": "ga/notices.json",
+    "HI": "hi/warn-notices.html",
     "IA": "ia/warn-log.xlsx",
     "ID": "id/idaho-warn-notices.pdf",
     "IL": "il/search-warn.json",
