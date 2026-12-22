@@ -219,4 +219,4 @@ def test_rows_a_corrected_notice_no_longer_lists_stop_counting() -> None:
     current = sorted((r["company"], r["employees"]) for r in store.recent_rows("2000-01-01"))
     assert current == [("Acme", 5), ("MAT Holdings", 97)]
     gone = conn.execute("SELECT COUNT(*) FROM rows WHERE gone IS NOT NULL").fetchone()[0]
-    assert (gone, store.gone) == (2, 2)
+    assert (gone, store.gone) == (2, ["MAT Holdings", "MAT Holdings"])

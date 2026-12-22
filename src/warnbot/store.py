@@ -106,7 +106,7 @@ class Store:
 
     def __init__(self, conn: sqlite3.Connection):
         self.db = conn
-        self.gone = 0  # rows the last `record` found no longer listed
+        self.gone: list[str] = []  # companies of rows the last `record` found no longer listed
         self.db.row_factory = sqlite3.Row
 
     def is_empty(self, state: str = DEFAULT_STATE) -> bool:
@@ -146,7 +146,7 @@ class Store:
             self.gone = self._mark_gone(listed, now)
         return new_notices
 
-    def _mark_gone(self, listed: dict[str, set[str]], now: str) -> int:
+    def _mark_gone(self, listed: dict[str, set[str]], now: str) -> list[str]:
         """Mark the rows of each notice listed that the agency no longer lists.
 
         A notice corrected in place comes back with other rows (a new count, a
@@ -154,16 +154,17 @@ class Store:
         its earlier version. Only notices in this run are touched: one that is
         not listed at all (out of the window read, or dropped by the agency for
         a while) keeps what it had. A row listed again is current again.
-        Returns how many rows went.
+        Returns the company of each row that went.
         """
-        gone = 0
+        gone: list[str] = []
         for nk, keys in listed.items():
             marks = ", ".join("?" for _ in keys)
-            gone += self.db.execute(
+            went = self.db.execute(
                 f"UPDATE rows SET gone = ? WHERE notice_key = ? AND gone IS NULL"
-                f" AND row_key NOT IN ({marks})",
+                f" AND row_key NOT IN ({marks}) RETURNING company",
                 (now, nk, *keys),
-            ).rowcount
+            )
+            gone += [str(r["company"]) for r in went]
             self.db.execute(
                 f"UPDATE rows SET gone = NULL WHERE notice_key = ? AND gone IS NOT NULL"
                 f" AND row_key IN ({marks})",
