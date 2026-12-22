@@ -13,10 +13,18 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: run (record notices, post the week if due) or intro (post the intro once)
+        description: run (record notices, post the week if due), intro (post the intro once) or weekly (post one week, see week and corrected)
         type: choice
-        options: [run, intro]
+        options: [run, intro, weekly]
         default: run
+      week:
+        description: "weekly job: a day in the week to post, YYYY-MM-DD"
+        type: string
+        default: ""
+      corrected:
+        description: "weekly job: post the week again, marked corrected, in place of a deleted wrong post"
+        type: boolean
+        default: false
       dry_run:
         description: Show what would happen; change nothing
         type: boolean
@@ -62,9 +70,13 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           MAX: ${{ inputs.max || 20 }}
           JOB: ${{ inputs.job || 'run' }}
+          WEEK: ${{ inputs.week }}
+          CORRECTED: ${{ inputs.corrected }}
         run: |
           args=()
           if [ "$JOB" = "run" ]; then args+=(--max "$MAX"); fi
+          if [ "$JOB" = "weekly" ] && [ -n "$WEEK" ]; then args+=(--week "$WEEK"); fi
+          if [ "$JOB" = "weekly" ] && [ "$CORRECTED" = "true" ]; then args+=(--corrected); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           uv run warnbot "$JOB" "${args[@]}"
       - name: Record the other states

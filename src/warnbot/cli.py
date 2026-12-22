@@ -192,8 +192,17 @@ def weekly(
     by: Annotated[
         str, typer.Option(help="'seen': new to warnBot that week. 'notice': dated that week.")
     ] = "seen",
+    corrected: Annotated[
+        bool,
+        typer.Option(
+            help="Post the week again, marked as corrected, in place of a wrong post"
+            " the owner has deleted. Needs --week."
+        ),
+    ] = False,
 ) -> None:
     """Post the week's ten largest layoffs across all states, once per week."""
+    if corrected and not week:
+        raise typer.BadParameter("--corrected needs --week: which week to post again")
     from . import weekly as post
     from .company import group
     from .mastodon import post_status
@@ -210,8 +219,13 @@ def weekly(
 
     def work(ctx: JobContext) -> str:
         done = conn.execute("SELECT status_id FROM announcements WHERE key = ?", (key,)).fetchone()
-        if done:
+        if done and not corrected:
             return f"{key} already posted (status {done['status_id']})"
+        fixed = conn.execute(
+            "SELECT status_id FROM announcements WHERE key = ?", (f"{key}:corrected",)
+        ).fetchone()
+        if corrected and fixed:
+            return f"{key} correction already posted (status {fixed['status_id']})"
         if start < post.FIRST_WEEK and not week:
             return f"{key} is before the weekly post began ({post.FIRST_WEEK}); nothing to post"
         store = Store(conn)
@@ -220,16 +234,17 @@ def weekly(
         groups = group(rows, seen_in=context)
         if not groups:
             return f"{key}: no new notices, nothing to post"
-        text = post.format_week(groups, start, address)
+        text = post.format_week(groups, start, address, corrected=corrected)
         ctx.log(text)
+        name = f"{key}:corrected" if corrected else key
         if ctx.dry_run:
-            return f"would post {key}: {len(groups)} companies"
-        status = post_status(text, idempotency_key=f"warnbot-{key}")
+            return f"would post {name}: {len(groups)} companies"
+        status = post_status(text, idempotency_key=f"warnbot-{name}")
         conn.execute(
-            "INSERT INTO announcements (key, status_id) VALUES (?, ?)", (key, status["id"])
+            "INSERT INTO announcements (key, status_id) VALUES (?, ?)", (name, status["id"])
         )
         conn.commit()
-        return f"posted {key}: {status.get('url') or status['id']}"
+        return f"posted {name}: {status.get('url') or status['id']}"
 
     try:
         ok = run_job(
