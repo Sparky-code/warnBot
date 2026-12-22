@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
-from warnbot import sources
+from warnbot import sources, usmap
 from warnbot.company import Group, group
 
 DAYS = 60  # how far back the page, the feeds and the files go
@@ -222,6 +222,48 @@ footer {{ border-top: 1px solid var(--border); margin-top: var(--space-8);
   padding-top: var(--space-5); color: var(--text-muted); }}
 footer ul {{ padding-left: var(--space-5); }}
 summary {{ cursor: pointer; color: var(--text); margin-bottom: var(--space-2); }}
+/* The map's purple steps, lightest to darkest (usmap.LIGHT, usmap.DARK). */
+:root {{ {light} }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ {dark} }} }}
+:root[data-theme="dark"] {{ {dark} }}
+.windows {{ display: inline-flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-3);
+  padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--rounded-full); }}
+.windows[hidden] {{ display: none; }}
+.windows input {{ position: absolute; opacity: 0; width: 1px; height: 1px; }}
+.windows label {{ padding: var(--space-1) var(--space-3); border-radius: var(--rounded-full);
+  cursor: pointer; font-size: var(--type-label-large-size);
+  font-weight: var(--type-label-large-weight); }}
+.windows input:checked + label {{ background: var(--primary); color: var(--on-primary); }}
+.windows input:focus-visible + label {{ outline: 3px solid var(--primary); outline-offset: 2px; }}
+.map-wrap {{ position: relative; max-width: 60rem; overflow: hidden; }}
+#usmap {{ display: block; width: 100%; height: auto; }}
+#usmap path {{ fill: var(--surface); stroke: var(--text-muted); stroke-width: 0.75;
+  stroke-linejoin: round; }}
+#usmap path:hover {{ stroke: var(--text); stroke-width: 2; }}
+.swatch[data-c="1"] {{ background: var(--map-1); }}
+.swatch[data-c="2"] {{ background: var(--map-2); }}
+.swatch[data-c="3"] {{ background: var(--map-3); }}
+.swatch[data-c="4"] {{ background: var(--map-4); }}
+.swatch[data-c="5"] {{ background: var(--map-5); }}
+#usmap path[data-c="1"] {{ fill: var(--map-1); }}
+#usmap path[data-c="2"] {{ fill: var(--map-2); }}
+#usmap path[data-c="3"] {{ fill: var(--map-3); }}
+#usmap path[data-c="4"] {{ fill: var(--map-4); }}
+#usmap path[data-c="5"] {{ fill: var(--map-5); }}
+#usmap path[data-c="x"] {{ fill: url(#unread); }}
+.unread-bg {{ fill: var(--surface-variant); }}
+.unread-line {{ stroke: var(--text-muted); stroke-opacity: 0.45; stroke-width: 1.5; }}
+.swatch {{ display: inline-block; width: var(--space-5); height: var(--space-3);
+  margin-right: var(--space-2); vertical-align: middle; background: var(--surface);
+  border: 1px solid var(--text-muted); border-radius: var(--rounded-sm); }}
+.swatch[data-c="x"] {{ background: repeating-linear-gradient(45deg, var(--surface-variant) 0 3px,
+  var(--border) 3px 5px); }}
+.legend {{ display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none;
+  padding: 0; margin: 0 0 var(--space-3); }}
+.map-key p {{ margin: var(--space-2) 0 var(--space-1); }}
+.map-tip {{ position: absolute; pointer-events: none; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--rounded-md); box-shadow: var(--elevation-3);
+  padding: var(--space-2) var(--space-3); max-width: min(20rem, 80%); }}
 @media (max-width: 40rem) {{
   body {{ padding: var(--space-4); }}
 }}
@@ -235,6 +277,7 @@ that publish them, grouped by company within each state.</p>
 <p><a href="feed.xml">Subscribe (Atom)</a> · Data:
 <a href="notices.json">JSON</a>, <a href="notices.csv">CSV</a> ·
 <a href="#days">Every notice, by day</a></p>
+{map_html}
 {week_html}
 <section aria-labelledby="days">
 <h2 id="days">Every notice of the last {days} days, by day</h2>
@@ -354,7 +397,13 @@ def week_html(week: Week) -> str:
     )
 
 
-def page(rows: list[dict[str, Any]], now: dt.datetime, week: Week | None = None) -> str:
+def page(
+    rows: list[dict[str, Any]],
+    now: dt.datetime,
+    week: Week | None = None,
+    periods: list[usmap.Window] | None = None,
+    have: set[str] | None = None,
+) -> str:
     e = html.escape
     present = sorted({str(r["state"]) for r in rows})
     month_only = sorted({str(r["state"]) for r in rows if r.get("date_precision") == "month"})
@@ -372,6 +421,9 @@ def page(rows: list[dict[str, Any]], now: dt.datetime, week: Week | None = None)
     return PAGE.format(
         title=e(TITLE),
         week_html=week_html(week) if week else "",
+        map_html=usmap.html_section(periods, have) if periods else "",
+        light=_ramp(usmap.LIGHT),
+        dark=_ramp(usmap.DARK),
         state_feeds=state_feeds,
         states=len(present),
         days=DAYS,
@@ -383,19 +435,29 @@ def page(rows: list[dict[str, Any]], now: dt.datetime, week: Week | None = None)
     )
 
 
+def _ramp(steps: tuple[str, ...]) -> str:
+    return " ".join(f"--map-{i}: {c};" for i, c in enumerate(steps, 1))
+
+
 def build(
-    rows: list[dict[str, Any]], out: Path, site: str = SITE_URL, week: Week | None = None
+    rows: list[dict[str, Any]],
+    out: Path,
+    site: str = SITE_URL,
+    week: Week | None = None,
+    periods: list[usmap.Window] | None = None,
+    have: set[str] | None = None,
 ) -> dict[str, int]:
     """Write the site for `rows` (store.recent_rows) into `out`; returns counts.
 
-    `week`, when given, leads the page (see Week).
+    `week`, when given, leads the page (see Week); `periods`, when given, are
+    the map's (usmap.windows), above it; `have`, the states the store holds.
     """
     site = site.rstrip("/") + "/"
     now = dt.datetime.now(dt.UTC)
     out.mkdir(parents=True, exist_ok=True)
     (out / "states").mkdir(exist_ok=True)
     (out / "tokens.css").write_text(_TOKENS.read_text(encoding="utf-8"), encoding="utf-8")
-    (out / "index.html").write_text(page(rows, now, week), encoding="utf-8")
+    (out / "index.html").write_text(page(rows, now, week, periods, have), encoding="utf-8")
     (out / "feed.xml").write_bytes(feed(rows, site, None, now))
     states = sorted({str(r["state"]) for r in rows})
     for state in states:

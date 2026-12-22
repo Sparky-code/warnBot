@@ -202,26 +202,25 @@ canonical company, its parent and, where public, an SEC identifier.
   state, with a link to the site. It replaced California's per-notice
   posts on 2026-12-11. Still to do: the account's intro and profile still
   describe one post per California notice.
-- **Map (backlog).** A map at the top of the page showing where layoffs
-  cluster across the country: a circle per county or city, sized by
-  employees affected, over the window the page covers. Place the notices
-  with the Census Bureau's Gazetteer files (county and place centroids,
-  public domain), matched on the county or city each row already has; no
-  geocoding service. States without a county or city (New Jersey has
-  cities only; Maryland has neither) fall back to their workforce area or
-  the state's centroid. Candidates for drawing it:
-  - *Observable Plot with us-atlas* (preferred): a small script draws the
-    states and the circles in the Albers USA projection from
-    `notices.json`. No tiles, no outside service, vendored like
-    `tokens.css`, colours from the tokens. Not pannable.
-  - *SVG drawn at build time*: `site.py` writes the map as inline SVG, so
-    it needs no script at all and shows in any reader. warnBot would have
-    to carry the projection and the state outlines itself.
-  - *MapLibre GL with a PMTiles basemap*: pan, zoom and built-in point
-    clustering, the default for maps in the owner's other projects. The
-    heaviest: about 800 kB of script plus a tile file to host on Pages.
-  - Not Leaflet with OpenStreetMap's tile servers: that makes the page
-    depend on a third party's servers and usage policy.
+- **Map (live).** States shaded white to purple by employees affected,
+  drawn as SVG when the site is built (`usmap.py`, outlines from us-atlas
+  via `ops/us_states.py`). Periods: the week the page leads with (default),
+  this month, six months and the year so far, never before 1 January.
+  States warnBot does not read, or has no notices from yet, are hatched.
+  The weekly post carries the week's map as a picture (`mapimage.py`,
+  drawn with Pillow in the light theme, alt text with every state's
+  figures); a run keeps it as the `weekly-map` artifact, so a dry run
+  shows what would be posted. If it cannot be drawn or uploaded, the post
+  goes out without it. Still to do:
+  - *Year picker*: choose a past year once the history reaches back
+    (see Backfill).
+  - *County and city detail*: circles per county or city from the Census
+    Bureau's Gazetteer files (county and place centroids), matched on the
+    county or city each row has; no geocoding service. New Jersey has
+    cities only and Maryland neither: fall back to the workforce area or
+    the state.
+  - *Shared tokens*: the purple steps (`usmap.LIGHT` and `usmap.DARK`) belong in the templates repo's `tokens.css` as a sequential
+    ramp, light and dark.
 - **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the
   company share, the local context and any short-notice flag.

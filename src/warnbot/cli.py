@@ -139,6 +139,7 @@ def site(
 ) -> None:
     """Build the public site (page, feeds, data files) from the state. Posts nothing."""
     from . import site as builder
+    from . import usmap
     from . import weekly as post
 
     conn = db.connect()
@@ -174,8 +175,15 @@ def site(
                 )
             ],
         )
+        # The map: the week above, then this month, six months and the year,
+        # none reaching back past 1 January.
+        label = "Last week" if complete else "This week"
+        span = f"{builder._date(start)} to {builder._date(end - dt.timedelta(days=1))}"
+        year = store.recent_rows(dt.date(today.year, 1, 1).isoformat())
+        periods = usmap.windows(today, year, (label, span, week.rows))
         address = url or os.environ.get("WARNBOT_SITE_URL") or builder.SITE_URL
-        counts = builder.build(rows, out, address, week)
+        have = {r[0] for r in conn.execute("SELECT DISTINCT state FROM rows")}
+        counts = builder.build(rows, out, address, week, periods, have)
     finally:
         conn.close()
     typer.echo(
@@ -199,13 +207,17 @@ def weekly(
             " the owner has deleted. Needs --week."
         ),
     ] = False,
+    picture: Annotated[
+        Path | None, typer.Option(help="Also save the week's map picture here (PNG).")
+    ] = None,
 ) -> None:
     """Post the week's ten largest layoffs across all states, once per week."""
     if corrected and not week:
         raise typer.BadParameter("--corrected needs --week: which week to post again")
+    from . import mapimage
     from . import weekly as post
     from .company import group
-    from .mastodon import post_status
+    from .mastodon import post_status, upload_image
 
     if week:
         day = dt.date.fromisoformat(week)
@@ -236,10 +248,30 @@ def weekly(
             return f"{key}: no new notices, nothing to post"
         text = post.format_week(groups, start, address, corrected=corrected)
         ctx.log(text)
+        # The week's map goes with the post; if it cannot be drawn or
+        # uploaded, the list still goes out, without it.
+        have = {r[0] for r in conn.execute("SELECT DISTINCT state FROM rows")}
+        try:
+            image = mapimage.render(groups, start, end, have, address)
+        except Exception as exc:  # the post matters more than its picture
+            image = None
+            ctx.log(f"could not draw the week's map: {exc!r}")
+        if image is not None:
+            ctx.log(f"picture: {image.alt}")
+            if picture:
+                picture.write_bytes(image.png)
         name = f"{key}:corrected" if corrected else key
         if ctx.dry_run:
-            return f"would post {name}: {len(groups)} companies"
-        status = post_status(text, idempotency_key=f"warnbot-{name}")
+            return f"would post {name}: {len(groups)} companies" + (
+                ", with the map" if image else ""
+            )
+        media = []
+        if image is not None:
+            try:
+                media.append(upload_image(image.png, image.alt))
+            except (RuntimeError, httpx.HTTPError) as exc:
+                ctx.log(f"could not upload the week's map, posting without it: {exc!r}")
+        status = post_status(text, idempotency_key=f"warnbot-{name}", media_ids=media)
         conn.execute(
             "INSERT INTO announcements (key, status_id) VALUES (?, ?)", (name, status["id"])
         )
