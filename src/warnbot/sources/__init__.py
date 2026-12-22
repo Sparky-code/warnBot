@@ -26,6 +26,7 @@ from warnbot.sources import (
     de,
     fl,
     ga,
+    hi,
     ia,
     id_,
     il,
@@ -77,6 +78,11 @@ class Source:
     # notice when it is first seen; see pipeline._with_details.
     details: Callable[[str], dict[str, Any]] | None = None
     details_cap: int = 30  # most pages fetched a run; the rest wait for the next
+    # True: the state's first run fetches its notices' pages too, all of them,
+    # so the history it records has counts. For a state whose list has few
+    # pages to fetch (Hawaii's); the cap would hold some back to a later run,
+    # which would then record them as new.
+    details_first: bool = False
 
 
 SOURCES: dict[str, Source] = {
@@ -129,6 +135,14 @@ SOURCES: dict[str, Source] = {
         agency="Technical College System of Georgia",
         page=ga.PAGE,
         load=ga.load,
+    ),
+    "HI": Source(
+        state="HI",
+        agency="Hawaii Department of Labor and Industrial Relations",
+        page=hi.PAGE,
+        load=hi.load,
+        details=hi.details,
+        details_first=True,
     ),
     "IA": Source(
         state="IA",

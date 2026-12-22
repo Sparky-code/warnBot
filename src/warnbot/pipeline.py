@@ -68,8 +68,12 @@ def run(
         store = Store(conn)
     try:
         first = store.is_empty(source.state)
-        if source.details and not first:
-            rows = _with_details(store, source, rows, log)
+        if source.details and (source.details_first or not first):
+            # A first run fetches every page (details_first): one held back
+            # would be recorded later as new.
+            rows = _with_details(
+                store, source, rows, log, cap=None if first else source.details_cap
+            )
         seed = first or not source.posts
         new = store.record(rows, seed=seed)
         if store.gone:
@@ -120,18 +124,23 @@ def run(
 
 
 def _with_details(
-    store: Store, source: sources.Source, rows: list[dict[str, Any]], log: Callable[[str], None]
+    store: Store,
+    source: sources.Source,
+    rows: list[dict[str, Any]],
+    log: Callable[[str], None],
+    cap: int | None = None,
 ) -> list[dict[str, Any]]:
     """The rows, with what each notice's own page adds, for a source that has pages.
 
     A notice's page is fetched once, the first time the notice is seen, and
     what it gave is kept (`details`) and applied to the notice's rows on every
     run after, so the rows keep their row keys. Notices recorded before (on
-    the state's first run, or before this was added) are left as they were:
-    filling them in now would record them again as new rows. At most
-    `source.details_cap` pages are fetched a run; a notice still waiting for
-    its page is held back to the next run rather than recorded without it. A
-    page that cannot be fetched lets the notice be recorded without it.
+    the state's first run, unless the source sets `details_first`, or before
+    this was added) are left as they were: filling them in now would record
+    them again as new rows. At most `cap` pages are fetched a run (None: no
+    limit); a notice still waiting for its page is held back to the next run
+    rather than recorded without it. A page that cannot be fetched lets the
+    notice be recorded without it.
     """
     assert source.details is not None
     known = store.known(source.state)
@@ -142,7 +151,7 @@ def _with_details(
         key = store_notice_key(row)
         if key in known or key in kept or key in waiting or not row.get("notice_ref"):
             continue
-        if fetched >= source.details_cap:
+        if cap is not None and fetched >= cap:
             waiting.add(key)
             continue
         fetched += 1

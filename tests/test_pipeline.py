@@ -143,6 +143,7 @@ def _paged(
     lists: list[list[dict[str, Any]]],
     pages: dict[str, Any],
     cap: int = 30,
+    first: bool = False,
 ) -> list[str]:
     """Texas as a source whose list leaves out the count and whose pages give it.
 
@@ -165,7 +166,9 @@ def _paged(
     monkeypatch.setitem(
         sources.SOURCES,
         "TX",
-        dataclasses.replace(sources.SOURCES["TX"], load=load, details=details, details_cap=cap),
+        dataclasses.replace(
+            sources.SOURCES["TX"], load=load, details=details, details_cap=cap, details_first=first
+        ),
     )
     return asked
 
@@ -215,6 +218,19 @@ def test_notices_past_the_cap_wait_for_the_next_run(
     assert asked == ["1", "2"]
     counts = dict(conn.execute("SELECT company, employees FROM rows WHERE state = 'TX'").fetchall())
     assert counts == {"Seed": None, "A": 1, "B": 2}
+
+
+def test_a_source_can_read_its_pages_on_the_first_run_past_the_cap(
+    conn: sqlite3.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a, b = _listed("1", "A"), _listed("2", "B")
+    pages = {"1": {"employees": 1}, "2": {"employees": 2}}
+    asked = _paged(monkeypatch, [[a, b], [a, b]], pages, cap=1, first=True)
+    assert run(conn, state="TX", log=quiet)["seeded"]  # history, with its counts
+    assert run(conn, state="TX", log=quiet)["new"] == 0
+    assert asked == ["1", "2"]  # each once, none held back
+    counts = dict(conn.execute("SELECT company, employees FROM rows WHERE state = 'TX'").fetchall())
+    assert counts == {"A": 1, "B": 2}
 
 
 def test_a_page_that_fails_lets_the_notice_be_recorded_without_it(
