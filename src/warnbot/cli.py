@@ -139,6 +139,7 @@ def site(
 ) -> None:
     """Build the public site (page, feeds, data files) from the state. Posts nothing."""
     from . import site as builder
+    from . import usmap
     from . import weekly as post
 
     conn = db.connect()
@@ -174,8 +175,15 @@ def site(
                 )
             ],
         )
+        # The map: the week above, then this month, six months and the year,
+        # none reaching back past 1 January.
+        label = "Last week" if complete else "This week"
+        span = f"{builder._date(start)} to {builder._date(end - dt.timedelta(days=1))}"
+        year = store.recent_rows(dt.date(today.year, 1, 1).isoformat())
+        periods = usmap.windows(today, year, (label, span, week.rows))
         address = url or os.environ.get("WARNBOT_SITE_URL") or builder.SITE_URL
-        counts = builder.build(rows, out, address, week)
+        have = {r[0] for r in conn.execute("SELECT DISTINCT state FROM rows")}
+        counts = builder.build(rows, out, address, week, periods, have)
     finally:
         conn.close()
     typer.echo(
