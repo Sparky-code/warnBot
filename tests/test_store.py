@@ -54,7 +54,7 @@ def test_late_row_for_a_posted_notice_is_stored_but_not_reposted(
     store.record(parsed(report_rows[1:3]), seed=False)
     [usra] = store.pending(20)
     store.mark_posted(usra["notice_key"], "123")
-    store.record(parsed(report_rows[3:4]), seed=False)  # third USRA row arrives later
+    store.record(parsed(report_rows[1:4]), seed=False)  # a third USRA row arrives later
     assert store.pending(20) == []
     assert store.notice(usra["notice_key"])["rows"] == 3
     assert store.status(usra["notice_key"])["status_id"] == "123"
@@ -187,3 +187,36 @@ def test_date_precision_is_kept_with_the_notice() -> None:
     store.record([row], seed=False)
     [notice] = store.pending(20, "PA")
     assert notice["date_precision"] == "month"
+
+
+def test_rows_a_corrected_notice_no_longer_lists_stop_counting() -> None:
+    conn = db.connect(":memory:")
+    store = Store(conn)
+    notice = {
+        "state": "IL",
+        "company": "MAT Holdings",
+        "notice_ref": "20260826001",
+        "notice_date": "2026-08-25",
+    }
+    other = {
+        "state": "IL",
+        "company": "Acme",
+        "notice_ref": "1",
+        "employees": 5,
+        "notice_date": "2026-08-01",
+    }
+    store.record([{**notice, "employees": 97}, other], seed=True)
+    # the agency writes the notice out afresh as stages; Acme is not listed this time
+    stages = [
+        {**notice, "employees": n, "effective_date": d}
+        for n, d in ((19, "2026-11-30"), (11, "2026-12-18"))
+    ]
+    store.record(stages, seed=False)
+    current = sorted((r["company"], r["employees"]) for r in store.recent_rows("2000-01-01"))
+    assert current == [("Acme", 5), ("MAT Holdings", 11), ("MAT Holdings", 19)]
+    # a row listed again is current again
+    store.record([{**notice, "employees": 97}], seed=False)
+    current = sorted((r["company"], r["employees"]) for r in store.recent_rows("2000-01-01"))
+    assert current == [("Acme", 5), ("MAT Holdings", 97)]
+    gone = conn.execute("SELECT COUNT(*) FROM rows WHERE gone IS NOT NULL").fetchone()[0]
+    assert (gone, store.gone) == (2, ["MAT Holdings", "MAT Holdings"])

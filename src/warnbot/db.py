@@ -110,6 +110,12 @@ MIGRATIONS: list[str] = [
           GROUP BY notice_key HAVING COUNT(DISTINCT effective_date) > 2
       );
     """,
+    # 9: when a row was last listed, kept only once it is not. An agency that
+    # corrects a notice in place lists it with other rows; the ones it no
+    # longer lists are an earlier version of the notice and stop counting.
+    """
+    ALTER TABLE rows ADD COLUMN gone TEXT;
+    """,
 ]
 
 

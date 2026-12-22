@@ -120,12 +120,28 @@ each reading the state agency's own publication.
     Delaware) list none; each new notice's own page is read once for it
     (`Source.details`). Notices recorded before that have none. Hawaii and
     West Virginia could use the same step.
-  - *Updates and amendments.* Massachusetts and Wisconsin list an update
-    under its notice; Iowa and DC list an amendment as a notice of its own.
-    `company.group` counts a restated site once at its latest figure (an
-    Iowa "Additional Employees" amendment adds instead). Kentucky and Rhode
-    Island mark updates in the company name or count, not the type, so
-    theirs still count as separate notices.
+  - *Updates, amendments and rescissions* (every state checked 2026-12-22).
+    `company.group` counts a restated site once at its latest figure, adds
+    one marked as additional workers, and drops a rescinded notice; the
+    store stops counting rows a notice corrected in place no longer lists
+    (`rows.gone`). How each state shows a change:
+    - Marked in the type: Massachusetts ("Updated"), Wisconsin ("Update 1:
+      ..."), Iowa ("Amendment - ..."; "Additional Employees" adds), DC
+      ("(amended)"), Maryland ("(rescinded)").
+    - Marked in the name: Ohio ("UPDATE Acme"), Pennsylvania ("(UPDATED)",
+      once in the address), Texas ("Acme Updated"), Rhode Island ("(updated
+      from previous)", with "(additional)" by the number, which adds); New
+      York, Maryland and Virginia mark a rescission there.
+    - Corrected in place, so the notice comes back with other rows: Illinois,
+      Indiana, Utah ("645 Revised"), Idaho, Maryland, Alaska, South Dakota,
+      New Jersey, Kentucky, New York, and the job-site states (Arizona,
+      Kansas, Maine, Vermont, Delaware).
+    - Nothing marked; a later filing is a notice of its own: California,
+      Alabama, Florida, Georgia, Montana, Nebraska, North Carolina, North
+      Dakota, Oregon, South Carolina, Mississippi, Washington. A company's
+      second notice at one place there adds, which is right for a further
+      round of layoffs and wrong for an unmarked restatement; nothing in
+      their lists tells the two apart.
   - *Thin lists.* Georgia has only company, date and employees (the rest is
     on a page per notice). DC and South Dakota have no city or type;
     Montana no city; Florida and New Jersey no county. Pennsylvania and New
