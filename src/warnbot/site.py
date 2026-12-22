@@ -222,14 +222,10 @@ footer {{ border-top: 1px solid var(--border); margin-top: var(--space-8);
   padding-top: var(--space-5); color: var(--text-muted); }}
 footer ul {{ padding-left: var(--space-5); }}
 summary {{ cursor: pointer; color: var(--text); margin-bottom: var(--space-2); }}
-/* The map's purple steps, lightest to darkest: validated as an ordinal ramp
-   against the surface in each mode (dataviz validate_palette --ordinal). */
-:root {{ --map-1: #bda7e6; --map-2: #a183d4; --map-3: #865fc1; --map-4: #6a3ea5;
-  --map-5: #4e2281; }}
-@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{
-  --map-1: #6e519d; --map-2: #8d6cc2; --map-3: #ab8be3; --map-4: #c8aefa; --map-5: #e4d6ff; }} }}
-:root[data-theme="dark"] {{ --map-1: #6e519d; --map-2: #8d6cc2; --map-3: #ab8be3;
-  --map-4: #c8aefa; --map-5: #e4d6ff; }}
+/* The map's purple steps, lightest to darkest (usmap.LIGHT, usmap.DARK). */
+:root {{ {light} }}
+@media (prefers-color-scheme: dark) {{ :root:not([data-theme="light"]) {{ {dark} }} }}
+:root[data-theme="dark"] {{ {dark} }}
 .windows {{ display: inline-flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-3);
   padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--rounded-full); }}
 .windows[hidden] {{ display: none; }}
@@ -426,6 +422,8 @@ def page(
         title=e(TITLE),
         week_html=week_html(week) if week else "",
         map_html=usmap.html_section(periods, have) if periods else "",
+        light=_ramp(usmap.LIGHT),
+        dark=_ramp(usmap.DARK),
         state_feeds=state_feeds,
         states=len(present),
         days=DAYS,
@@ -435,6 +433,10 @@ def page(
         agencies=agencies,
         days_html="\n".join(sections) or '<p class="muted">No notices in this period.</p>',
     )
+
+
+def _ramp(steps: tuple[str, ...]) -> str:
+    return " ".join(f"--map-{i}: {c};" for i, c in enumerate(steps, 1))
 
 
 def build(

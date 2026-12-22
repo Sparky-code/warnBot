@@ -27,8 +27,9 @@ Each scheduled run:
    the year so far.
 4. **Posts the week** (`weekly.py`, `mastodon.py`): once per week, the ten
    largest layoffs of the last complete week across all states, with a link
-   to the site. The post sends an `Idempotency-Key` and is recorded, so it
-   cannot go out twice.
+   to the site and a picture of that week's map (`mapimage.py`, with alt
+   text giving each state's figures). The post sends an `Idempotency-Key`
+   and is recorded, so it cannot go out twice.
 
 ```
 WARN layoff notices, week of Nov 30: 30 companies in 6 states, 3,877 employees.

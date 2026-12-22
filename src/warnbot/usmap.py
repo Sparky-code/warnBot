@@ -26,10 +26,14 @@ from pathlib import Path
 from typing import Any
 
 from . import sources
-from .company import group
+from .company import Group, group
 
 _OUTLINES = Path(__file__).parent / "site_assets" / "us-states.json"
 STEPS = 5  # purple steps, lightest to darkest (--map-1 to --map-5)
+# The steps in each theme, validated as an ordinal ramp against that theme's
+# surface (dataviz validate_palette --ordinal). Dark runs dim to bright.
+LIGHT = ("#bda7e6", "#a183d4", "#865fc1", "#6a3ea5", "#4e2281")
+DARK = ("#6e519d", "#8d6cc2", "#ab8be3", "#c8aefa", "#e4d6ff")
 
 
 @cache
@@ -91,8 +95,13 @@ def windows(
 
 def figures(rows: list[dict[str, Any]]) -> dict[str, Figures]:
     """Each state's employees and companies, counted as the rest of the page counts them."""
+    return tally(group(rows))
+
+
+def tally(groups: list[Group]) -> dict[str, Figures]:
+    """Each state's employees and companies, from company.group() of a period's rows."""
     found: dict[str, Figures] = defaultdict(Figures)
-    for g in group(rows):
+    for g in groups:
         f = found[g.state]
         f.companies += 1
         if g.employees is None:
@@ -139,7 +148,7 @@ def shade(value: int, bounds: list[int]) -> int:
     return 1 + round(index * (STEPS - 1) / (len(bounds) - 1))
 
 
-def _ranges(bounds: list[int]) -> list[str]:
+def ranges(bounds: list[int]) -> list[str]:
     found = []
     for low, high in zip(bounds, [*bounds[1:], None][: len(bounds)], strict=True):
         if high is None:
@@ -151,7 +160,7 @@ def _ranges(bounds: list[int]) -> list[str]:
     return found
 
 
-def _value(f: Figures | None) -> int:
+def value(f: Figures | None) -> int:
     """What a state is shaded by: its known count; 1 when its companies gave none."""
     if f is None:
         return 0
@@ -182,7 +191,7 @@ def html_section(found: list[Window], have: set[str] | None = None) -> str:
     states: dict[str, dict[str, str]] = shapes["states"]
     read = {s for s in sources.SOURCES if s in states and (have is None or s in have)}
     per = {w.key: figures(w.rows) for w in found}
-    bounds = {w.key: breaks([_value(f) for f in per[w.key].values()]) for w in found}
+    bounds = {w.key: breaks([value(f) for f in per[w.key].values()]) for w in found}
     first = found[0].key
 
     paths = []
@@ -191,7 +200,7 @@ def html_section(found: list[Window], have: set[str] | None = None) -> str:
         marks = {}
         for w in found:
             f = per[w.key].get(code)
-            mark = str(shade(_value(f), bounds[w.key])) if code in read else "x"
+            mark = str(shade(value(f), bounds[w.key])) if code in read else "x"
             marks[w.key] = mark
             tips[w.key][code] = _tip(shape["name"], f, code in read)
         attrs = "".join(f' data-{k}="{v}"' for k, v in marks.items())
@@ -203,7 +212,7 @@ def html_section(found: list[Window], have: set[str] | None = None) -> str:
     def legend(w: Window) -> str:
         items = "".join(
             f'<li><span class="swatch" data-c="{shade(b, bounds[w.key])}"></span>{e(r)}</li>'
-            for b, r in zip(bounds[w.key], _ranges(bounds[w.key]), strict=True)
+            for b, r in zip(bounds[w.key], ranges(bounds[w.key]), strict=True)
         )
         hidden = "" if w.key == first else " hidden"
         return (

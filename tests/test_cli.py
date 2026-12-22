@@ -5,6 +5,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from typer.testing import CliRunner
 
@@ -147,7 +148,7 @@ def test_a_failed_run_names_its_state(tmp_path: Path) -> None:
 
 
 def test_weekly_shows_the_post_and_posts_once(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mastodon: Mastodon
 ) -> None:
     records = [
         {"job_site_name": "Acme Corp", "notice_date": "2026-12-01T00:00:00.000",
@@ -157,13 +158,7 @@ def test_weekly_shows_the_post_and_posts_once(
     data.write_text(json.dumps(records), encoding="utf-8")
     assert runner.invoke(app, ["run", "--state", "TX", "--file", str(data)]).exit_code == 0
 
-    posted: list[str] = []
-
-    def fake_post(text: str, idempotency_key: str) -> dict[str, str]:
-        posted.append(text)
-        return {"id": "9", "url": "https://mastodon.example/9"}
-
-    monkeypatch.setattr("warnbot.mastodon.post_status", fake_post)
+    posted = mastodon.posts
     monkeypatch.setenv("WARNBOT_SITE_URL", "https://example.org/w/")
     args = ["weekly", "--week", "2026-12-01", "--by", "notice"]
     dry = runner.invoke(app, [*args, "--dry-run"])
@@ -171,7 +166,7 @@ def test_weekly_shows_the_post_and_posts_once(
     assert runner.invoke(app, args).exit_code == 0
     assert runner.invoke(app, args).exit_code == 0  # a second time posts nothing
     assert "already posted" in runner.invoke(app, ["status"]).output
-    assert len(posted) == 1 and "All of them: https://example.org/w/" in posted[0]
+    assert len(posted) == 1 and "All of them: https://example.org/w/" in posted[0][0]
 
 
 def test_site_builds_from_the_state(tmp_path: Path) -> None:
@@ -198,23 +193,37 @@ def test_weeks_before_the_weekly_post_began_are_left_alone(
 
 
 class Mastodon:
-    """Stands in for mastodon.post_status; `error` makes the next posts fail."""
+    """Stands in for mastodon.post_status and upload_image; `error` makes the
+    next posts fail, `upload_error` the next uploads."""
 
     def __init__(self) -> None:
         self.posts: list[tuple[str, str]] = []
+        self.media: list[list[str]] = []  # each post's pictures
+        self.uploads: list[tuple[bytes, str]] = []
         self.error: Exception | None = None
+        self.upload_error: Exception | None = None
 
-    def __call__(self, text: str, idempotency_key: str) -> dict[str, str]:
+    def __call__(
+        self, text: str, idempotency_key: str, media_ids: list[str] | None = None
+    ) -> dict[str, str]:
         if self.error:
             raise self.error
         self.posts.append((text, idempotency_key))
+        self.media.append(list(media_ids or []))
         return {"id": str(len(self.posts)), "url": "https://mastodon.example/1"}
+
+    def upload(self, png: bytes, description: str) -> str:
+        if self.upload_error:
+            raise self.upload_error
+        self.uploads.append((png, description))
+        return f"m{len(self.uploads)}"
 
 
 @pytest.fixture
 def mastodon(monkeypatch: pytest.MonkeyPatch) -> Mastodon:
     fake = Mastodon()
     monkeypatch.setattr("warnbot.mastodon.post_status", fake)
+    monkeypatch.setattr("warnbot.mastodon.upload_image", fake.upload)
     return fake
 
 
@@ -251,6 +260,36 @@ def test_the_scheduled_weekly_post_holds_what_was_new_last_week(
     )
     assert "1. Newco, TX: 73" in text and "Backlog" not in text
     assert key == "warnbot-weekly:2026-W51"  # Mastodon drops a repeat with the same key
+
+
+def test_the_weekly_post_carries_the_week_s_map(
+    texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock, tmp_path: Path
+) -> None:
+    texas_run("2026-12-15T06:30:00+00:00", Backlog=5000)
+    texas_run("2026-12-17T06:30:00+00:00", Backlog=5000, Newco=73)
+    clock("2026-12-21T06:30:00+00:00")
+    saved = tmp_path / "week.png"
+    result = runner.invoke(app, ["weekly", "--dry-run", "--picture", str(saved)])
+    assert result.exit_code == 0 and mastodon.uploads == []
+    assert saved.read_bytes().startswith(b"\x89PNG")
+    assert "1 companies, with the map" in runner.invoke(app, ["status"]).output
+
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    [(png, alt)] = mastodon.uploads
+    assert png == saved.read_bytes()
+    assert "week of Dec 14 to 20, 2026" in alt and "Texas 73 employees" in alt
+    assert mastodon.media == [["m1"]]
+
+
+def test_a_map_that_cannot_be_uploaded_leaves_the_post_without_it(
+    texas_run: Callable[..., None], mastodon: Mastodon, clock: Clock
+) -> None:
+    texas_run("2026-12-15T06:30:00+00:00", Backlog=5000)
+    texas_run("2026-12-17T06:30:00+00:00", Backlog=5000, Newco=73)
+    clock("2026-12-21T06:30:00+00:00")
+    mastodon.upload_error = httpx.HTTPError("HTTP 422")
+    assert runner.invoke(app, ["weekly"]).exit_code == 0
+    assert len(mastodon.posts) == 1 and mastodon.media == [[]]
 
 
 def test_a_corrected_week_is_posted_again_once(

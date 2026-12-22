@@ -207,7 +207,11 @@ canonical company, its parent and, where public, an SEC identifier.
   via `ops/us_states.py`). Periods: the week the page leads with (default),
   this month, six months and the year so far, never before 1 January.
   States warnBot does not read, or has no notices from yet, are hatched.
-  Still to do:
+  The weekly post carries the week's map as a picture (`mapimage.py`,
+  drawn with Pillow in the light theme, alt text with every state's
+  figures); a run keeps it as the `weekly-map` artifact, so a dry run
+  shows what would be posted. If it cannot be drawn or uploaded, the post
+  goes out without it. Still to do:
   - *Year picker*: choose a past year once the history reaches back
     (see Backfill).
   - *County and city detail*: circles per county or city from the Census
@@ -215,8 +219,7 @@ canonical company, its parent and, where public, an SEC identifier.
     county or city each row has; no geocoding service. New Jersey has
     cities only and Maryland neither: fall back to the workforce area or
     the state.
-  - *Shared tokens*: the purple steps (`--map-1` to `--map-5`, in
-    `site.py`) belong in the templates repo's `tokens.css` as a sequential
+  - *Shared tokens*: the purple steps (`usmap.LIGHT` and `usmap.DARK`) belong in the templates repo's `tokens.css` as a sequential
     ramp, light and dark.
 - **Other channels.** Other networks (such as Bluesky) or an email digest.
 - **Done when** the feed is live from the state, and an entry shows the

@@ -78,6 +78,7 @@ jobs:
           if [ "$JOB" = "weekly" ] && [ -n "$WEEK" ]; then args+=(--week "$WEEK"); fi
           if [ "$JOB" = "weekly" ] && [ "$CORRECTED" = "true" ]; then args+=(--corrected); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          if [ "$JOB" = "weekly" ]; then args+=(--picture weekly-map.png); fi
           uv run warnbot "$JOB" "${args[@]}"
       - name: Record the other states
         # recorded, never posted (see src/warnbot/sources/); runs even when the
@@ -105,7 +106,15 @@ jobs:
         run: |
           args=()
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
-          uv run warnbot weekly "${args[@]}"
+          uv run warnbot weekly --picture weekly-map.png "${args[@]}"
+      - name: Keep the week's map
+        # the picture the weekly post carries (or would, in a dry run)
+        if: ${{ !cancelled() && hashFiles('weekly-map.png') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-map
+          path: weekly-map.png
+          retention-days: 30
       - name: Save state
         if: ${{ !cancelled() && steps.restore.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
         run: ops/state.sh save "$DB"
