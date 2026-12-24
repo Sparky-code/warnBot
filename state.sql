@@ -495,6 +495,43 @@ INSERT INTO runs VALUES(483,'run VT','2026-12-23T06:35:09Z','2026-12-23T06:35:10
 INSERT INTO runs VALUES(484,'run WA','2026-12-23T06:35:10Z','2026-12-23T06:35:31Z',1,0,'WA: 279 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(485,'run WI','2026-12-23T06:35:31Z','2026-12-23T06:35:33Z',1,0,'WI: 145 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(486,'weekly','2026-12-23T06:35:33Z','2026-12-23T06:35:33Z',1,0,'weekly:2026-W51 already posted (status 117822941540772883)');
+INSERT INTO runs VALUES(487,'run','2026-12-24T06:32:10Z','2026-12-24T06:32:10Z',1,0,'675 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(488,'run AK','2026-12-24T06:32:11Z','2026-12-24T06:32:11Z',1,0,'AK: 3 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(489,'run AL','2026-12-24T06:32:11Z','2026-12-24T06:32:12Z',0,0,'No record of 8 fields with a report date in the Alabama WARN feed; got 12092 bytes, text/html; charset=utf-8, beginning ''<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf8"> <meta name="viewport" content="width=device-width,initial-''');
+INSERT INTO runs VALUES(490,'run AZ','2026-12-24T06:32:13Z','2026-12-24T06:32:23Z',1,0,'AZ: 113 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(491,'run DC','2026-12-24T06:32:24Z','2026-12-24T06:32:25Z',1,0,'DC: 55 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(492,'run DE','2026-12-24T06:32:25Z','2026-12-24T06:32:25Z',1,0,'DE: 8 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(493,'run FL','2026-12-24T06:32:26Z','2026-12-24T06:34:06Z',1,0,'FL: 498 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(494,'run GA','2026-12-24T06:34:07Z','2026-12-24T06:34:22Z',1,0,'GA: 297 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(495,'run IA','2026-12-24T06:34:23Z','2026-12-24T06:34:24Z',1,0,'IA: 301 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(496,'run ID','2026-12-24T06:34:24Z','2026-12-24T06:34:27Z',1,0,'ID: 22 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(497,'run IL','2026-12-24T06:34:27Z','2026-12-24T06:34:29Z',1,0,'IL: 397 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(498,'run IN','2026-12-24T06:34:29Z','2026-12-24T06:34:30Z',1,0,'IN: 65 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(499,'run KS','2026-12-24T06:34:30Z','2026-12-24T06:34:30Z',1,0,'KS: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(500,'run KY','2026-12-24T06:34:31Z','2026-12-24T06:34:35Z',1,0,'KY: 107 rows, 1 new notices, not posted');
+INSERT INTO runs VALUES(501,'run MA','2026-12-24T06:34:35Z','2026-12-24T06:34:38Z',1,0,'MA: 173 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(502,'run MD','2026-12-24T06:34:39Z','2026-12-24T06:34:40Z',1,0,'MD: 271 rows, 1 new notices, not posted');
+INSERT INTO runs VALUES(503,'run ME','2026-12-24T06:34:41Z','2026-12-24T06:34:41Z',1,0,'ME: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(504,'run MS','2026-12-24T06:34:41Z','2026-12-24T06:34:42Z',0,0,'No WARN report since 2025 linked from https://mdes.ms.gov/information-center/warn-information/');
+INSERT INTO runs VALUES(505,'run MT','2026-12-24T06:34:42Z','2026-12-24T06:34:44Z',1,0,'MT: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(506,'run NC','2026-12-24T06:34:44Z','2026-12-24T06:34:45Z',1,0,'NC: 76 rows, 2 new notices, not posted');
+INSERT INTO runs VALUES(507,'run ND','2026-12-24T06:34:45Z','2026-12-24T06:34:45Z',1,0,'ND: 5 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(508,'run NE','2026-12-24T06:34:45Z','2026-12-24T06:34:46Z',1,0,'NE: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(509,'run NJ','2026-12-24T06:34:47Z','2026-12-24T06:34:48Z',1,0,'NJ: 2389 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(510,'run NY','2026-12-24T06:34:48Z','2026-12-24T06:34:50Z',1,0,'NY: 957 rows, 1 new notices, not posted');
+INSERT INTO runs VALUES(511,'run OH','2026-12-24T06:34:50Z','2026-12-24T06:34:51Z',1,0,'OH: 85 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(512,'run OR','2026-12-24T06:34:51Z','2026-12-24T06:34:56Z',1,0,'OR: 81 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(513,'run PA','2026-12-24T06:34:56Z','2026-12-24T06:34:57Z',1,0,'PA: 330 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(514,'run RI','2026-12-24T06:34:57Z','2026-12-24T06:34:59Z',1,0,'RI: 12 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(515,'run SC','2026-12-24T06:34:59Z','2026-12-24T06:35:03Z',1,0,'SC: 72 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(516,'run SD','2026-12-24T06:35:03Z','2026-12-24T06:35:03Z',1,0,'SD: 10 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(517,'run TX','2026-12-24T06:35:04Z','2026-12-24T06:35:04Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(518,'run UT','2026-12-24T06:35:05Z','2026-12-24T06:35:05Z',1,0,'UT: 33 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(519,'run VA','2026-12-24T06:35:05Z','2026-12-24T06:35:08Z',1,0,'VA: 1146 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(520,'run VT','2026-12-24T06:35:08Z','2026-12-24T06:35:09Z',1,0,'VT: 14 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(521,'run WA','2026-12-24T06:35:09Z','2026-12-24T06:35:29Z',1,0,'WA: 279 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(522,'run WI','2026-12-24T06:35:30Z','2026-12-24T06:35:31Z',1,0,'WI: 145 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(523,'weekly','2026-12-24T06:35:32Z','2026-12-24T06:35:32Z',1,0,'weekly:2026-W51 already posted (status 117822941540772883)');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -8851,7 +8888,7 @@ INSERT INTO "rows" VALUES('9325fab89b022003e8b28ede05dd9a6ef0d0085639c7ed89baefc
 INSERT INTO "rows" VALUES('ad4a2fb8f4b531a1945cbc4ecffaa6234d6d104369813fcc69d86b787510a682','72e91f1fb71793473ceea52f25a2b5e18d3a8ebb1eaa252cbf61a78ab93d55a7','','2026-12-02',NULL,'2027-01-30','James River Insurance','Layoff',17,'6641 West Broad Street, Ste. 300, Richmond, VA 23230',NULL,'2026-12-12T08:46:58+00:00','VA','Richmond',NULL,'James River Insurance | 2026-12-02',NULL,NULL);
 INSERT INTO "rows" VALUES('753c3765e4651db3033d4cad6436671a41792d749df952923ea0faf245708f7c','ee298da5de5f6b3d53354f05d3fe6e52ca481b1abdaff518d491e806a5febedc','','2026-09-30',NULL,'2026-11-29','Carry-On-Trailer Inc (American Trailor World Corp-ATW)','Closure',179,'159 Industrial Park Drive, Montross, VA 22520',NULL,'2026-12-12T08:46:58+00:00','VA','Montross',NULL,'Carry-On-Trailer Inc (American Trailor World Corp-ATW) | 2026-09-30',NULL,NULL);
 INSERT INTO "rows" VALUES('f85252461d848bb36b64e6519da708b265783a81ea41d1ce0c4074a889a105e6','23a454de8e8bf4187867a4ff8944a2a2dc289ff38a9ee8ebebef2b5924ce80ce','','2026-09-28',NULL,'2026-10-31','Kay and Associates, Inc','Layoff',51,'165 N. Arlington Heights Road, Suite 150, Buffalo Grove, IL 60089',NULL,'2026-12-12T08:46:58+00:00','VA','Virginia Beach',NULL,'Kay and Associates, Inc | 2026-09-28',NULL,NULL);
-INSERT INTO "rows" VALUES('9b5ec0dff2db0a5e17fb7f36f922ebe0b96a4410a929955a2336f7d51a19a47c','576ba14d2898272788a13a1fc5408adcf007e081c602618b02ad240ce124d6c0','','2026-12-01',NULL,'2026-12-23','Leidos','Layoff',84,'22001 Loudoun County Parkway, Ashburn, VA 20147',NULL,'2026-12-12T08:46:58+00:00','VA','Ashburn',NULL,'Leidos | 2026-12-01',NULL,'2026-12-23T06:35:09+00:00');
+INSERT INTO "rows" VALUES('9b5ec0dff2db0a5e17fb7f36f922ebe0b96a4410a929955a2336f7d51a19a47c','576ba14d2898272788a13a1fc5408adcf007e081c602618b02ad240ce124d6c0','','2026-12-01',NULL,'2026-12-23','Leidos','Layoff',84,'22001 Loudoun County Parkway, Ashburn, VA 20147',NULL,'2026-12-12T08:46:58+00:00','VA','Ashburn',NULL,'Leidos | 2026-12-01',NULL,NULL);
 INSERT INTO "rows" VALUES('70fac4adb935ed02787f64d7b0f8623478ff3276fc91833b9bdb3fb751c30447','6988e5f5e85ee3f1361dc38fc33521911fdf72b5f7464b33a6df24eb83d6d329','','2026-11-24',NULL,'2027-01-29','Owens & Minor (Avid Medical, LLC)','Closure',419,'9000 Westmont Drive, Toano, VA 23168',NULL,'2026-12-12T08:46:58+00:00','VA','Toano',NULL,'Owens & Minor (Avid Medical, LLC) | 2026-11-24',NULL,NULL);
 INSERT INTO "rows" VALUES('7031fa0cf62f7fa8412609fe3b60c3362b5efcaacca19281cb372619afc0142d','fe62e99b4e5e5ff96e1ab56fa5bed246c61308c1d110fc4820a214aeba0d2ab0','','2026-09-15',NULL,'2026-11-16','Bechtel Power Corporation','Closure',200,'11955 Democracy Drive, Reston, VA 20190',NULL,'2026-12-12T08:46:58+00:00','VA','Reston',NULL,'Bechtel Power Corporation | 2026-09-15',NULL,NULL);
 INSERT INTO "rows" VALUES('5f5a2a281db5e7dc2ab4c24d5b83fcd64b21e72eed7b476f179a177f85418da1','a80dca31749290ee80a8d362bfd7aef6585131e360c99b8b1e5fd5e0c3b2ddc2','','2026-09-10',NULL,'2026-11-10','United Air Temp, Air Conditioning and Heating, LLC','Closure',96,'6900 Hill Park Drive, Lorton, VA 22079',NULL,'2026-12-12T08:46:58+00:00','VA','Lorton',NULL,'United Air Temp, Air Conditioning and Heating, LLC | 2026-09-10',NULL,NULL);
@@ -11218,7 +11255,7 @@ INSERT INTO "rows" VALUES('dd0778e78dd5b57208ebad27bec605fd1327c49da86e566a006e0
 INSERT INTO "rows" VALUES('0ffc3d20dd6c0669e1645a905143f94983f17d5fd6fcb356cc65317f3591cedb','4d1c2de609d26377b174b566be46f28d195b044c9ef4a6af557f52d117ddd489','','2026-10-29',NULL,NULL,'Family Endeavors, Inc.','',NULL,'San Antonio 78249',NULL,'2026-12-13T21:55:29+00:00','KS',NULL,'Kansas WorkforceONE','2312',NULL,NULL);
 INSERT INTO "rows" VALUES('afc007a30b90b90d5677cb00e3afab33f07424865227e30f6595f90d7622e96f','133f939e5a0f0005c101b548b123e9e02c3850fa011fe99fb85857dfa76fba0d','','2026-11-10',NULL,NULL,'General Motors','',NULL,'Kansas City 66115',NULL,'2026-12-13T21:55:29+00:00','KS','Kansas City','Workforce Partnership','2316',NULL,NULL);
 INSERT INTO "rows" VALUES('92cb926ded1dd24ee0bfc68c29d1ba8d48595a3070a4901626ff348d6edee004','7849d3507a7c2c58a5076c8fd16a7b7594d8ee256058d1a0e33acece54f3c378','','2026-12-01',NULL,NULL,'Revelyst','',NULL,'Olathe 66062',NULL,'2026-12-13T21:55:29+00:00','KS','Olathe','Workforce Partnership','2318',NULL,NULL);
-INSERT INTO "rows" VALUES('e041063c5676aad20c3244a28537f808c1b2707bdd682f83fc4ebb7e958efa53','bd527fd1abbb642ac7118792f0843ee62958e53218c78bdee4cbce02c1db0b75','Christian County','2026-12-03',NULL,'2027-03-01','Amentum Services, Inc.','Layoff',69,'',NULL,'2026-12-13T21:55:34+00:00','KY',NULL,'Western Kentucky','Amentum Services, Inc. | 2026-12-03',NULL,NULL);
+INSERT INTO "rows" VALUES('e041063c5676aad20c3244a28537f808c1b2707bdd682f83fc4ebb7e958efa53','bd527fd1abbb642ac7118792f0843ee62958e53218c78bdee4cbce02c1db0b75','Christian County','2026-12-03',NULL,'2027-03-01','Amentum Services, Inc.','Layoff',69,'',NULL,'2026-12-13T21:55:34+00:00','KY',NULL,'Western Kentucky','Amentum Services, Inc. | 2026-12-03',NULL,'2026-12-24T06:34:35+00:00');
 INSERT INTO "rows" VALUES('62ca5b69e92f3fe0265bd6b78bfa3cc1cdc2a5094c672a5ecb122a51a15402b0','5608e84e9b131afba42429dc97daca24c62d798fd1cb77744a2a6ed4ff8f490c','','2026-11-13',NULL,'2027-01-13','Wellpath Corporate Office','',548,'','NAICS 622110','2026-12-13T21:55:34+00:00','KY',NULL,'Out of State','Wellpath Corporate Office | 2026-11-13',NULL,NULL);
 INSERT INTO "rows" VALUES('c0bf5c1567f363c2c897257146c3d16d5a40c886e017535c27f840603805eb04','a3ccfdf91c62311841edadd38fedc266e02d59f951a1b39570e54914033ba088','Jefferson County','2026-10-29',NULL,'2026-12-31','Family Endeavors, Inc.','Layoff',7,'','NAICS 624190','2026-12-13T21:55:34+00:00','KY',NULL,'Kentuckiana Works','Family Endeavors, Inc. | 2026-10-29',NULL,NULL);
 INSERT INTO "rows" VALUES('8f675c317890da4b6482de25af0e7a5a0db0a1848e5668fc36e1a5c4e0159625','426576b6a875d0ce0e7f2c09f6c844ba331b7592616ab9480044d1c354089cdb','Hardin County','2026-10-28',NULL,'2027-07-01','Akebono Brake Corporation','Closure',26,'','NAICS 336340','2026-12-13T21:55:34+00:00','KY',NULL,'Lincoln Trail','Akebono Brake Corporation | 2026-10-28',NULL,NULL);
@@ -11671,7 +11708,13 @@ INSERT INTO "rows" VALUES('ca01d348d01919e3bfa1a8b5e44db969d14932330ada141b7193e
 INSERT INTO "rows" VALUES('fd2ac5c11e6ce9821d6a9684a53139297297ecc81f83553c950d0754d8b55652','ec653556b6c6cbbce9eff16085c5d63afcf022899adb04cf8a8bed35aa050e1c','Durham County','2026-12-18','2026-12-18','2027-06-30','Foxconn Assembly LLC','Closure Permanent',268,'4018 Patriot Dr.',NULL,'2026-12-23T06:34:45+00:00','NC','Durham',NULL,'202600063',NULL,NULL);
 INSERT INTO "rows" VALUES('13d9b8e7184637536527023e2a55f94d19a85321c96cacc7cb7398d21ff8d8d3','4c37dd46ffa7c921870ce1b4d51edb401d8bf84d3259271b64aa6cb74c44cff2','New York County','2026-09-08','2026-12-21','2026-12-23','Mezz57th, LLC','Closure Permanent',0,'36 East 57th Street Floor 1 M New York, NY, 10022','Other Services (except Public Administration)','2026-12-23T06:34:50+00:00','NY',NULL,'New York City','Mezz57th, LLC | 2026-09-08',NULL,NULL);
 INSERT INTO "rows" VALUES('9faa710292f48e30148c92010260467a5907254d187cc2b5e3e20c896de975b0','4df8cd03a6353d12788f07819ed0fed666c0eaf7953f3791b279d532afb5a9bb','','2026-12-14',NULL,'2027-02-07','Williamburg Resorts, Inc.','Layoff',59,'2626 East Oakland Park Blvd, Fort Lauderdale, FL 33306',NULL,'2026-12-23T06:35:09+00:00','VA','Williamsburg',NULL,'Williamburg Resorts, Inc. | 2026-12-14',NULL,NULL);
-INSERT INTO "rows" VALUES('897d3b00a30649c84c640580c2b1cc16b75168b52b47d9797c52d983eb2bf370','576ba14d2898272788a13a1fc5408adcf007e081c602618b02ad240ce124d6c0','','2026-12-01',NULL,NULL,'Leidos','Layoff',84,'22001 Loudoun County Parkway, Ashburn, VA 20147',NULL,'2026-12-23T06:35:09+00:00','VA','Ashburn',NULL,'Leidos | 2026-12-01',NULL,NULL);
+INSERT INTO "rows" VALUES('897d3b00a30649c84c640580c2b1cc16b75168b52b47d9797c52d983eb2bf370','576ba14d2898272788a13a1fc5408adcf007e081c602618b02ad240ce124d6c0','','2026-12-01',NULL,NULL,'Leidos','Layoff',84,'22001 Loudoun County Parkway, Ashburn, VA 20147',NULL,'2026-12-23T06:35:09+00:00','VA','Ashburn',NULL,'Leidos | 2026-12-01',NULL,'2026-12-24T06:35:08+00:00');
+INSERT INTO "rows" VALUES('651f2360f91793227b3ee20ea4f4ad9b4de452e1efa709e3233e20791b14aa53','1f04636c5a831ab823374aa28d9426b70959a915e5c7f12e2cf1d9ffe809be8e','McCracken County','2026-12-18',NULL,'2027-09-30','H.B. Fuller Company','Closure',84,'','NAICS 325520','2026-12-24T06:34:35+00:00','KY',NULL,'Western Kentucky','H.B. Fuller Company | 2026-12-18',NULL,NULL);
+INSERT INTO "rows" VALUES('29c77f49dc42cfc0271090898e114681d1f2e487a771f27a8e51e78cf7f86e8b','bd527fd1abbb642ac7118792f0843ee62958e53218c78bdee4cbce02c1db0b75','Christian County','2026-12-03',NULL,'2027-03-01','Amentum Services, Inc.','Layoff',69,'','NAICS 541330','2026-12-24T06:34:35+00:00','KY',NULL,'Western Kentucky','Amentum Services, Inc. | 2026-12-03',NULL,NULL);
+INSERT INTO "rows" VALUES('6dec16ae1006081e82c3556bb5df92d8f04ff5f8e6a74870abe56d33892f0bcb','f79cb106dd577ac587b480007b2a2d580b556ee235978e5b4ce804817a832fe3','','2026-12-21',NULL,'2027-02-15','Toby’s Dinner Theatre','Mass Layoff',25,'5900 Symphony Woods Road Columbia, MD 21044','NAICS 711110','2026-12-24T06:34:40+00:00','MD',NULL,'Howard County','Toby’s Dinner Theatre | 2026-12-21',NULL,NULL);
+INSERT INTO "rows" VALUES('401d9ea3064e796b013b5a90f1d9d1006a93ecbe446998c1c2a149923f8a0fbe','eb1055dd79fa9f91ebc2e30fc87fc3f63ae15766b9d7438c533404f1b7c58f31','Durham County','2026-12-22','2026-12-22','2027-02-19','Greene Resources, Inc.','Layoff Permanent',19,'4018 Patriot Dr.',NULL,'2026-12-24T06:34:45+00:00','NC','Durham',NULL,'202600064',NULL,NULL);
+INSERT INTO "rows" VALUES('0e6591054231b24ea1dc42f2f3cd9bc89f53f09dced166caa2ab73ff1449876f','e89165965d11320d686538152a76c1dd78bafa4e8b3a29d89d196da3165b0131','Burke County','2026-12-18','2026-12-22','2027-12-01','American Roller Bearing','Closure Permanent',85,'307 Burke Drive',NULL,'2026-12-24T06:34:45+00:00','NC','Morganton',NULL,'202600065',NULL,NULL);
+INSERT INTO "rows" VALUES('43d162f52d667aefb0f14b7a88b44b78300e8566f46a4ff23c2741900a4013da','18f041bc7dccccfdeccb1ba761941f1f8a751d688821ef2f720a71b506737156','Bronx County','2026-11-30','2026-12-23','2027-02-28','FAC Management Group LLC','Closure Permanent',35,'2241 Southern Blvd. Bronx, NY, 10460','Accommodation and Food Services','2026-12-24T06:34:50+00:00','NY',NULL,'New York City','FAC Management Group LLC | 2026-11-30',NULL,NULL);
 CREATE TABLE notices (
         notice_key  TEXT PRIMARY KEY,
         status      TEXT NOT NULL CHECK (status IN ('seeded', 'pending', 'posted', 'failed')),
@@ -21359,6 +21402,11 @@ INSERT INTO notices VALUES('08f7d7eeda42844bb82a25ec1283cf68d004b7e72496808419e5
 INSERT INTO notices VALUES('88bea74c0e9497ad1a64125be20a52c0d672059628a8d3c76cf6bec505b9f07c','seeded','2026-12-23T06:32:22+00:00',NULL,NULL,0,NULL,'CA');
 INSERT INTO notices VALUES('ec653556b6c6cbbce9eff16085c5d63afcf022899adb04cf8a8bed35aa050e1c','seeded','2026-12-23T06:34:45+00:00',NULL,NULL,0,NULL,'NC');
 INSERT INTO notices VALUES('4df8cd03a6353d12788f07819ed0fed666c0eaf7953f3791b279d532afb5a9bb','seeded','2026-12-23T06:35:09+00:00',NULL,NULL,0,NULL,'VA');
+INSERT INTO notices VALUES('1f04636c5a831ab823374aa28d9426b70959a915e5c7f12e2cf1d9ffe809be8e','seeded','2026-12-24T06:34:35+00:00',NULL,NULL,0,NULL,'KY');
+INSERT INTO notices VALUES('f79cb106dd577ac587b480007b2a2d580b556ee235978e5b4ce804817a832fe3','seeded','2026-12-24T06:34:40+00:00',NULL,NULL,0,NULL,'MD');
+INSERT INTO notices VALUES('eb1055dd79fa9f91ebc2e30fc87fc3f63ae15766b9d7438c533404f1b7c58f31','seeded','2026-12-24T06:34:45+00:00',NULL,NULL,0,NULL,'NC');
+INSERT INTO notices VALUES('e89165965d11320d686538152a76c1dd78bafa4e8b3a29d89d196da3165b0131','seeded','2026-12-24T06:34:45+00:00',NULL,NULL,0,NULL,'NC');
+INSERT INTO notices VALUES('18f041bc7dccccfdeccb1ba761941f1f8a751d688821ef2f720a71b506737156','seeded','2026-12-24T06:34:50+00:00',NULL,NULL,0,NULL,'NY');
 CREATE TABLE announcements (
         key       TEXT PRIMARY KEY,
         status_id TEXT NOT NULL,
@@ -21377,7 +21425,7 @@ CREATE TABLE details (
     );
 INSERT INTO details VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6ebae070ffdf9','AZ','{"employees": 106}','2026-12-19T06:28:14+00:00');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',486);
+INSERT INTO sqlite_sequence VALUES('runs',523);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
