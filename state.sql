@@ -532,6 +532,43 @@ INSERT INTO runs VALUES(520,'run VT','2026-12-24T06:35:08Z','2026-12-24T06:35:09
 INSERT INTO runs VALUES(521,'run WA','2026-12-24T06:35:09Z','2026-12-24T06:35:29Z',1,0,'WA: 279 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(522,'run WI','2026-12-24T06:35:30Z','2026-12-24T06:35:31Z',1,0,'WI: 145 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(523,'weekly','2026-12-24T06:35:32Z','2026-12-24T06:35:32Z',1,0,'weekly:2026-W51 already posted (status 117822941540772883)');
+INSERT INTO runs VALUES(524,'run','2026-12-25T06:32:21Z','2026-12-25T06:32:22Z',1,0,'675 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(525,'run AK','2026-12-25T06:32:23Z','2026-12-25T06:32:23Z',1,0,'AK: 3 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(526,'run AL','2026-12-25T06:32:24Z','2026-12-25T06:32:24Z',0,0,'No record of 8 fields with a report date in the Alabama WARN feed; got 12068 bytes, text/html; charset=utf-8, beginning ''<!DOCTYPE html> <html lang="en"> <head> <meta charset="utf8"> <meta name="viewport" content="width=device-width,initial-''');
+INSERT INTO runs VALUES(527,'run AZ','2026-12-25T06:32:24Z','2026-12-25T06:32:34Z',1,0,'AZ: 113 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(528,'run DC','2026-12-25T06:32:34Z','2026-12-25T06:32:35Z',1,0,'DC: 55 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(529,'run DE','2026-12-25T06:32:35Z','2026-12-25T06:32:36Z',1,0,'DE: 8 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(530,'run FL','2026-12-25T06:32:36Z','2026-12-25T06:34:10Z',1,0,'FL: 498 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(531,'run GA','2026-12-25T06:34:11Z','2026-12-25T06:34:25Z',1,0,'GA: 297 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(532,'run IA','2026-12-25T06:34:26Z','2026-12-25T06:34:27Z',1,0,'IA: 301 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(533,'run ID','2026-12-25T06:34:27Z','2026-12-25T06:34:30Z',1,0,'ID: 22 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(534,'run IL','2026-12-25T06:34:30Z','2026-12-25T06:34:32Z',1,0,'IL: 397 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(535,'run IN','2026-12-25T06:34:32Z','2026-12-25T06:34:33Z',1,0,'IN: 65 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(536,'run KS','2026-12-25T06:34:33Z','2026-12-25T06:34:33Z',1,0,'KS: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(537,'run KY','2026-12-25T06:34:34Z','2026-12-25T06:34:37Z',1,0,'KY: 107 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(538,'run MA','2026-12-25T06:34:37Z','2026-12-25T06:34:40Z',1,0,'MA: 173 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(539,'run MD','2026-12-25T06:34:41Z','2026-12-25T06:34:42Z',1,0,'MD: 271 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(540,'run ME','2026-12-25T06:34:42Z','2026-12-25T06:34:43Z',1,0,'ME: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(541,'run MS','2026-12-25T06:34:43Z','2026-12-25T06:34:44Z',0,0,'No WARN report since 2025 linked from https://mdes.ms.gov/information-center/warn-information/');
+INSERT INTO runs VALUES(542,'run MT','2026-12-25T06:34:44Z','2026-12-25T06:35:44Z',0,0,'timed out');
+INSERT INTO runs VALUES(543,'run NC','2026-12-25T06:35:45Z','2026-12-25T06:35:45Z',1,0,'NC: 76 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(544,'run ND','2026-12-25T06:35:45Z','2026-12-25T06:35:46Z',1,0,'ND: 5 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(545,'run NE','2026-12-25T06:35:46Z','2026-12-25T06:35:47Z',1,0,'NE: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(546,'run NJ','2026-12-25T06:35:47Z','2026-12-25T06:35:48Z',1,0,'NJ: 2389 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(547,'run NY','2026-12-25T06:35:48Z','2026-12-25T06:35:51Z',1,0,'NY: 959 rows, 2 new notices, not posted');
+INSERT INTO runs VALUES(548,'run OH','2026-12-25T06:35:51Z','2026-12-25T06:35:51Z',1,0,'OH: 85 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(549,'run OR','2026-12-25T06:35:51Z','2026-12-25T06:35:57Z',1,0,'OR: 81 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(550,'run PA','2026-12-25T06:35:57Z','2026-12-25T06:35:58Z',1,0,'PA: 330 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(551,'run RI','2026-12-25T06:35:58Z','2026-12-25T06:35:59Z',1,0,'RI: 12 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(552,'run SC','2026-12-25T06:35:59Z','2026-12-25T06:36:03Z',1,0,'SC: 72 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(553,'run SD','2026-12-25T06:36:03Z','2026-12-25T06:36:03Z',1,0,'SD: 10 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(554,'run TX','2026-12-25T06:36:03Z','2026-12-25T06:36:04Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(555,'run UT','2026-12-25T06:36:04Z','2026-12-25T06:36:05Z',1,0,'UT: 33 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(556,'run VA','2026-12-25T06:36:05Z','2026-12-25T06:36:06Z',1,0,'VA: 1146 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(557,'run VT','2026-12-25T06:36:06Z','2026-12-25T06:36:07Z',1,0,'VT: 14 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(558,'run WA','2026-12-25T06:36:07Z','2026-12-25T06:36:28Z',1,0,'WA: 279 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(559,'run WI','2026-12-25T06:36:29Z','2026-12-25T06:36:30Z',1,0,'WI: 145 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(560,'weekly','2026-12-25T06:36:30Z','2026-12-25T06:36:30Z',1,0,'weekly:2026-W51 already posted (status 117822941540772883)');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -11715,6 +11752,8 @@ INSERT INTO "rows" VALUES('6dec16ae1006081e82c3556bb5df92d8f04ff5f8e6a74870abe56
 INSERT INTO "rows" VALUES('401d9ea3064e796b013b5a90f1d9d1006a93ecbe446998c1c2a149923f8a0fbe','eb1055dd79fa9f91ebc2e30fc87fc3f63ae15766b9d7438c533404f1b7c58f31','Durham County','2026-12-22','2026-12-22','2027-02-19','Greene Resources, Inc.','Layoff Permanent',19,'4018 Patriot Dr.',NULL,'2026-12-24T06:34:45+00:00','NC','Durham',NULL,'202600064',NULL,NULL);
 INSERT INTO "rows" VALUES('0e6591054231b24ea1dc42f2f3cd9bc89f53f09dced166caa2ab73ff1449876f','e89165965d11320d686538152a76c1dd78bafa4e8b3a29d89d196da3165b0131','Burke County','2026-12-18','2026-12-22','2027-12-01','American Roller Bearing','Closure Permanent',85,'307 Burke Drive',NULL,'2026-12-24T06:34:45+00:00','NC','Morganton',NULL,'202600065',NULL,NULL);
 INSERT INTO "rows" VALUES('43d162f52d667aefb0f14b7a88b44b78300e8566f46a4ff23c2741900a4013da','18f041bc7dccccfdeccb1ba761941f1f8a751d688821ef2f720a71b506737156','Bronx County','2026-11-30','2026-12-23','2027-02-28','FAC Management Group LLC','Closure Permanent',35,'2241 Southern Blvd. Bronx, NY, 10460','Accommodation and Food Services','2026-12-24T06:34:50+00:00','NY',NULL,'New York City','FAC Management Group LLC | 2026-11-30',NULL,NULL);
+INSERT INTO "rows" VALUES('cf02e989237019d999f711e178038b7cbbc7de5fee58a14b325b96f97f7ab88f','9ab3a9fe5ba82998ef2cbd9b72501fd2da7a3855f83ecd60a0e2aba87edf6c9e','New York County','2026-11-18','2026-12-24','2026-12-31','Sodexo, SDH Services West, LLC','Closure Permanent',41,'767 Fifth Avenue New York, NY, 10153','Accommodation and Food Services','2026-12-25T06:35:50+00:00','NY',NULL,'New York City','Sodexo, SDH Services West, LLC | 2026-11-18',NULL,NULL);
+INSERT INTO "rows" VALUES('12efb7fcb2859c2e7c38624b6e792940e56b3a6cf5acce22f19a33fbea7c479e','0afab164a711e1e9cd056f549025a3463db0900227c24f58d3b3968a69cf276d','New York County','2026-05-22','2026-12-24','2026-08-20','Paramount Skydance Corporation','Closure Permanent',71,'1697 Broadway New York, NY, 10019','Arts, Entertainment, and Recreation','2026-12-25T06:35:50+00:00','NY',NULL,'New York City','Paramount Skydance Corporation | 2026-05-22',NULL,NULL);
 CREATE TABLE notices (
         notice_key  TEXT PRIMARY KEY,
         status      TEXT NOT NULL CHECK (status IN ('seeded', 'pending', 'posted', 'failed')),
@@ -21407,6 +21446,8 @@ INSERT INTO notices VALUES('f79cb106dd577ac587b480007b2a2d580b556ee235978e5b4ce8
 INSERT INTO notices VALUES('eb1055dd79fa9f91ebc2e30fc87fc3f63ae15766b9d7438c533404f1b7c58f31','seeded','2026-12-24T06:34:45+00:00',NULL,NULL,0,NULL,'NC');
 INSERT INTO notices VALUES('e89165965d11320d686538152a76c1dd78bafa4e8b3a29d89d196da3165b0131','seeded','2026-12-24T06:34:45+00:00',NULL,NULL,0,NULL,'NC');
 INSERT INTO notices VALUES('18f041bc7dccccfdeccb1ba761941f1f8a751d688821ef2f720a71b506737156','seeded','2026-12-24T06:34:50+00:00',NULL,NULL,0,NULL,'NY');
+INSERT INTO notices VALUES('9ab3a9fe5ba82998ef2cbd9b72501fd2da7a3855f83ecd60a0e2aba87edf6c9e','seeded','2026-12-25T06:35:50+00:00',NULL,NULL,0,NULL,'NY');
+INSERT INTO notices VALUES('0afab164a711e1e9cd056f549025a3463db0900227c24f58d3b3968a69cf276d','seeded','2026-12-25T06:35:50+00:00',NULL,NULL,0,NULL,'NY');
 CREATE TABLE announcements (
         key       TEXT PRIMARY KEY,
         status_id TEXT NOT NULL,
@@ -21425,7 +21466,7 @@ CREATE TABLE details (
     );
 INSERT INTO details VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6ebae070ffdf9','AZ','{"employees": 106}','2026-12-19T06:28:14+00:00');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',523);
+INSERT INTO sqlite_sequence VALUES('runs',560);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
