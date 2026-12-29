@@ -680,6 +680,43 @@ INSERT INTO runs VALUES(668,'run VT','2026-12-28T06:44:42Z','2026-12-28T06:44:43
 INSERT INTO runs VALUES(669,'run WA','2026-12-28T06:44:43Z','2026-12-28T06:45:05Z',1,0,'WA: 279 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(670,'run WI','2026-12-28T06:45:05Z','2026-12-28T06:45:06Z',1,0,'WI: 145 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(671,'weekly','2026-12-28T06:45:07Z','2026-12-28T06:45:24Z',1,0,'posted weekly:2026-W52: https://mastodon.social/@warnbot/117862585080821749');
+INSERT INTO runs VALUES(672,'run','2026-12-29T06:32:29Z','2026-12-29T06:32:29Z',1,0,'675 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(673,'run AK','2026-12-29T06:32:30Z','2026-12-29T06:32:30Z',1,0,'AK: 3 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(674,'run AL','2026-12-29T06:32:30Z','2026-12-29T06:32:31Z',1,0,'AL: 64 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(675,'run AZ','2026-12-29T06:32:31Z','2026-12-29T06:32:41Z',1,0,'AZ: 113 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(676,'run DC','2026-12-29T06:32:42Z','2026-12-29T06:32:43Z',1,0,'DC: 55 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(677,'run DE','2026-12-29T06:32:43Z','2026-12-29T06:32:44Z',1,0,'DE: 8 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(678,'run FL','2026-12-29T06:32:44Z','2026-12-29T06:34:16Z',1,0,'FL: 498 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(679,'run GA','2026-12-29T06:34:16Z','2026-12-29T06:34:30Z',1,0,'GA: 297 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(680,'run IA','2026-12-29T06:34:31Z','2026-12-29T06:34:32Z',1,0,'IA: 301 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(681,'run ID','2026-12-29T06:34:32Z','2026-12-29T06:34:35Z',1,0,'ID: 22 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(682,'run IL','2026-12-29T06:34:35Z','2026-12-29T06:34:37Z',1,0,'IL: 397 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(683,'run IN','2026-12-29T06:34:37Z','2026-12-29T06:34:38Z',1,0,'IN: 65 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(684,'run KS','2026-12-29T06:34:38Z','2026-12-29T06:34:39Z',1,0,'KS: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(685,'run KY','2026-12-29T06:34:39Z','2026-12-29T06:34:42Z',1,0,'KY: 107 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(686,'run MA','2026-12-29T06:34:43Z','2026-12-29T06:34:46Z',1,0,'MA: 173 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(687,'run MD','2026-12-29T06:34:46Z','2026-12-29T06:34:48Z',1,0,'MD: 271 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(688,'run ME','2026-12-29T06:34:48Z','2026-12-29T06:34:49Z',1,0,'ME: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(689,'run MS','2026-12-29T06:34:49Z','2026-12-29T06:34:49Z',0,0,'No WARN report since 2025 linked from https://mdes.ms.gov/information-center/warn-information/');
+INSERT INTO runs VALUES(690,'run MT','2026-12-29T06:34:50Z','2026-12-29T06:34:51Z',1,0,'MT: 13 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(691,'run NC','2026-12-29T06:34:52Z','2026-12-29T06:34:52Z',1,0,'NC: 76 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(692,'run ND','2026-12-29T06:34:52Z','2026-12-29T06:34:52Z',1,0,'ND: 5 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(693,'run NE','2026-12-29T06:34:53Z','2026-12-29T06:34:54Z',1,0,'NE: 23 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(694,'run NJ','2026-12-29T06:34:54Z','2026-12-29T06:34:55Z',1,0,'NJ: 2389 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(695,'run NY','2026-12-29T06:34:55Z','2026-12-29T06:34:57Z',1,0,'NY: 959 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(696,'run OH','2026-12-29T06:34:58Z','2026-12-29T06:34:58Z',1,0,'OH: 87 rows, 2 new notices, not posted');
+INSERT INTO runs VALUES(697,'run OR','2026-12-29T06:34:58Z','2026-12-29T06:35:03Z',1,0,'OR: 81 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(698,'run PA','2026-12-29T06:35:04Z','2026-12-29T06:35:04Z',1,0,'PA: 330 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(699,'run RI','2026-12-29T06:35:04Z','2026-12-29T06:35:06Z',1,0,'RI: 12 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(700,'run SC','2026-12-29T06:35:06Z','2026-12-29T06:35:10Z',1,0,'SC: 72 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(701,'run SD','2026-12-29T06:35:10Z','2026-12-29T06:35:10Z',1,0,'SD: 10 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(702,'run TX','2026-12-29T06:35:11Z','2026-12-29T06:35:12Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(703,'run UT','2026-12-29T06:35:12Z','2026-12-29T06:35:12Z',1,0,'UT: 33 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(704,'run VA','2026-12-29T06:35:13Z','2026-12-29T06:35:14Z',1,0,'VA: 1146 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(705,'run VT','2026-12-29T06:35:14Z','2026-12-29T06:35:15Z',1,0,'VT: 14 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(706,'run WA','2026-12-29T06:35:15Z','2026-12-29T06:35:35Z',1,0,'WA: 279 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(707,'run WI','2026-12-29T06:35:36Z','2026-12-29T06:35:37Z',1,0,'WI: 145 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(708,'weekly','2026-12-29T06:35:38Z','2026-12-29T06:35:38Z',1,0,'weekly:2026-W52 already posted (status 117862585080821749)');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -4239,7 +4276,7 @@ INSERT INTO "rows" VALUES('d1da4b8d74c7fa8048c2fbaae87f5a0f6f65c8b7db706be49e616
 INSERT INTO "rows" VALUES('4c573a7ebb3a45b75b7bf6f1cf049b9c9ec0af8fbf78a31b2eb7222982661894','84c18247aec85ed703973944045aa5836c1f80aa17eb9f3f583441242cace48c','','2026-01-23',NULL,'2026-03-27','Saks & Company LLC','',74,'2784 Executive Way, MIRAMAR, FL 33025','Retail Trade','2026-12-11T06:51:05+00:00','FL','MIRAMAR',NULL,'Saks & Company LLC | 2026-01-23',NULL,NULL);
 INSERT INTO "rows" VALUES('a46209e29598976a888c91ec5d8aa78a420c532e3e0170dbedfa74c860092c85','d56d275155920443a7bfc9c0dc9dde67f7b661fa569dfb5f7d68f84b52cde8b7','','2026-01-23',NULL,'2026-01-23','Paradies Lagardere FL EE Dining, LLC','',87,'9702 Jeff fuqua blvd, ORLANDO, FL 32827','Accommodation and Food Services','2026-12-11T06:51:05+00:00','FL','ORLANDO',NULL,'Paradies Lagardere FL EE Dining, LLC | 2026-01-23',NULL,NULL);
 INSERT INTO "rows" VALUES('9da32b830ed00a178531ae0a32a9ad7189014b4420442fff4d32425660a62cb4','f8424c2367becb15949989e2b637381bae7fa4a82f610a41bb317e781cd01030','','2026-01-23',NULL,'2026-02-14','ECS Federal, LLC','',117,'12211 Science Drive, ORLANDO, FL 32826','Information','2026-12-11T06:51:05+00:00','FL','ORLANDO',NULL,'ECS Federal, LLC | 2026-01-23',NULL,NULL);
-INSERT INTO "rows" VALUES('40994edd88e397632e60047dfa87560b8a012efbe4ef527ea19c6a04e004f14c','e518bd4a87861587b607658f55d87f6ec9f3e068c1c36556e93e20abbe071658','','2026-01-16',NULL,'2026-01-30','Host International, Inc.','',117,'1 Jeff Fuqua Blvd, ORLANDO, FL 32827','Transportation and Warehousing','2026-12-11T06:51:05+00:00','FL','ORLANDO',NULL,'Host International, Inc. | 2026-01-16',NULL,NULL);
+INSERT INTO "rows" VALUES('40994edd88e397632e60047dfa87560b8a012efbe4ef527ea19c6a04e004f14c','e518bd4a87861587b607658f55d87f6ec9f3e068c1c36556e93e20abbe071658','','2026-01-16',NULL,'2026-01-30','Host International, Inc.','',117,'1 Jeff Fuqua Blvd, ORLANDO, FL 32827','Transportation and Warehousing','2026-12-11T06:51:05+00:00','FL','ORLANDO',NULL,'Host International, Inc. | 2026-01-16',NULL,'2026-12-29T06:34:16+00:00');
 INSERT INTO "rows" VALUES('b69d4c171282d59615dd0a129129f480d45ae7a005134813cba9f03b7632d0bd','ee640a371782d3d89ab6d81ac3384b384acb4c97aed9809f55603f7bd8c23424','','2026-01-19',NULL,'2026-03-20','TelaForce, LLC','',59,'73 Eglin Parkway, Suite 303, FORT WALTON BEACH, FL 32548','Professional, Scientific, and Technical Services','2026-12-11T06:51:05+00:00','FL','FORT WALTON BEACH',NULL,'TelaForce, LLC | 2026-01-19',NULL,NULL);
 INSERT INTO "rows" VALUES('c29fec49e05ef009270a27c0dd2c7850844ad02239964f8034c8c86d1bfa953a','24c5fe6162338dfe14e53f585e9e379ba6b17d1143b9db4b604a7d6f99de9da7','','2026-01-08',NULL,'2026-03-10','SMBC MANUBANK','',1,'Ponte Vedra, 515 South Figueroa Street Los Angeles, CA 90071, PONTE VEDRA BEACH, FL 32082','Finance and Insurance','2026-12-11T06:51:05+00:00','FL','PONTE VEDRA BEACH',NULL,'SMBC MANUBANK | 2026-01-08',NULL,NULL);
 INSERT INTO "rows" VALUES('aaa0de3c7fe356de7a660ecbbdaa695195740dfcf657c403aaf35d0ef1a3b0f7','24c5fe6162338dfe14e53f585e9e379ba6b17d1143b9db4b604a7d6f99de9da7','','2026-01-08',NULL,'2026-03-10','SMBC MANUBANK','',4,'Jacksonville, 515 South Figueroa Street Los Angeles, CA 90071, JACKSONVILLE, FL 32099','Finance and Insurance','2026-12-11T06:51:05+00:00','FL','JACKSONVILLE',NULL,'SMBC MANUBANK | 2026-01-08',NULL,NULL);
@@ -9027,7 +9064,7 @@ INSERT INTO "rows" VALUES('984a8fa17a8274f4b08ae369661e7d596852fb78f0c8e5e984599
 INSERT INTO "rows" VALUES('bc8a871792a89d936e3b1f285ddccdf73e7b8c2bd5fe779e131a703333ef0d8f','cee0ca2d4731b4fae1f3d8408aff4aea1deff0c2ef612429e3a3b7aded58a008','','2026-11-13',NULL,'2027-01-05','Huntington Ingalls Mission Technologies','Layoff',58,'1887 Viking Avenue, Virginia Beach, VA 23452',NULL,'2026-12-12T08:46:58+00:00','VA','Virginia Beach',NULL,'Huntington Ingalls Mission Technologies | 2026-11-13',NULL,NULL);
 INSERT INTO "rows" VALUES('c50426ce3e79b7f8aa47964016a13ea049b71fd327eb2c90da5a6723fabefe99','0951dcb848874bf0ddc8ac913712602464cc74935dde25a4f88ef2566c4e92e5','','2026-10-29',NULL,'2026-12-31','Endeavors','Closure',20,'6363 De Zavala Road, San Antonio, TX 78249',NULL,'2026-12-12T08:46:58+00:00','VA','Statewide',NULL,'Endeavors | 2026-10-29',NULL,NULL);
 INSERT INTO "rows" VALUES('6109d6b7adebd1abbad2c408af3fd4a4ab38acd0fb65a0d7e8df0361f52ef6f5','5a9d01d4542bb1d41db22f4c0677bdc366b06b5f5675d5004ee5d3422bd123d4','','2026-10-30',NULL,'2026-12-30','General Dynamics Information Technology','Layoff',153,'13857 McLearen Road, Herndon, VA 20171',NULL,'2026-12-12T08:46:58+00:00','VA','Herdon',NULL,'General Dynamics Information Technology | 2026-10-30',NULL,NULL);
-INSERT INTO "rows" VALUES('34739d08b5ec6c1d2290eb84a03f872df08c364c0d457cd03d38a0744a60a9b3','8ef48b3c4592426fe0959b1002e848f733c797c3d79ea498aed1a0b4db63f480','','2026-10-28',NULL,'2026-12-28','Buitoni','Closure',251,'201 Airside Drive, Danville, VA 24540',NULL,'2026-12-12T08:46:58+00:00','VA','Danville',NULL,'Buitoni | 2026-10-28',NULL,'2026-12-28T06:44:42+00:00');
+INSERT INTO "rows" VALUES('34739d08b5ec6c1d2290eb84a03f872df08c364c0d457cd03d38a0744a60a9b3','8ef48b3c4592426fe0959b1002e848f733c797c3d79ea498aed1a0b4db63f480','','2026-10-28',NULL,'2026-12-28','Buitoni','Closure',251,'201 Airside Drive, Danville, VA 24540',NULL,'2026-12-12T08:46:58+00:00','VA','Danville',NULL,'Buitoni | 2026-10-28',NULL,NULL);
 INSERT INTO "rows" VALUES('12e4a06c109b80e4b4c66d800d4b301f9bca945af411b5ba2106a5a5135dd1b6','42d6feec21f71c9ea4c73bd9c04ffa1e0ee5266ab59d585a10361da0183dcd4b','','2026-11-10',NULL,'2027-01-09','Wells Fargo','Layoff',88,'7711 Plantation Road, Roanoke, VA 24019',NULL,'2026-12-12T08:46:58+00:00','VA','Roanoke',NULL,'Wells Fargo | 2026-11-10',NULL,NULL);
 INSERT INTO "rows" VALUES('dc2b052aca5cd0dfb1a3d8d9d0e3da0d8f407b77e55e6ea373fb0588d08a7288','02f5084139a057a43a7c213c8fdc2b16d001023c9044228c79248650e9a629c7','','2026-10-23',NULL,'2026-12-15','DCS Corporation','Layoff',65,'10170 Beach Road, Fort Belvoir, VA 22060',NULL,'2026-12-12T08:46:58+00:00','VA','Fort Belvoir',NULL,'DCS Corporation | 2026-10-23',NULL,NULL);
 INSERT INTO "rows" VALUES('f942be832bbe8550635c8bb72762f640a7fc6931d42f2e49379b202f8dede93c','c420112567865f4550a53e5c128b0b236b046b9b60f73f48b589355467832089','','2026-10-07',NULL,'2026-12-31','The Washington Post','Closure',118,'7171 Wimsatt Road, Springfield, VA 22151',NULL,'2026-12-12T08:46:58+00:00','VA','Springfield',NULL,'The Washington Post | 2026-10-07',NULL,NULL);
@@ -11865,7 +11902,10 @@ INSERT INTO "rows" VALUES('0e6591054231b24ea1dc42f2f3cd9bc89f53f09dced166caa2ab7
 INSERT INTO "rows" VALUES('43d162f52d667aefb0f14b7a88b44b78300e8566f46a4ff23c2741900a4013da','18f041bc7dccccfdeccb1ba761941f1f8a751d688821ef2f720a71b506737156','Bronx County','2026-11-30','2026-12-23','2027-02-28','FAC Management Group LLC','Closure Permanent',35,'2241 Southern Blvd. Bronx, NY, 10460','Accommodation and Food Services','2026-12-24T06:34:50+00:00','NY',NULL,'New York City','FAC Management Group LLC | 2026-11-30',NULL,NULL);
 INSERT INTO "rows" VALUES('cf02e989237019d999f711e178038b7cbbc7de5fee58a14b325b96f97f7ab88f','9ab3a9fe5ba82998ef2cbd9b72501fd2da7a3855f83ecd60a0e2aba87edf6c9e','New York County','2026-11-18','2026-12-24','2026-12-31','Sodexo, SDH Services West, LLC','Closure Permanent',41,'767 Fifth Avenue New York, NY, 10153','Accommodation and Food Services','2026-12-25T06:35:50+00:00','NY',NULL,'New York City','Sodexo, SDH Services West, LLC | 2026-11-18',NULL,NULL);
 INSERT INTO "rows" VALUES('12efb7fcb2859c2e7c38624b6e792940e56b3a6cf5acce22f19a33fbea7c479e','0afab164a711e1e9cd056f549025a3463db0900227c24f58d3b3968a69cf276d','New York County','2026-05-22','2026-12-24','2026-08-20','Paramount Skydance Corporation','Closure Permanent',71,'1697 Broadway New York, NY, 10019','Arts, Entertainment, and Recreation','2026-12-25T06:35:50+00:00','NY',NULL,'New York City','Paramount Skydance Corporation | 2026-05-22',NULL,NULL);
-INSERT INTO "rows" VALUES('b7ccafc4676a63261c9361f0427acb7bb06431416e794620e2bc1db29d73f28a','8ef48b3c4592426fe0959b1002e848f733c797c3d79ea498aed1a0b4db63f480','','2026-10-28',NULL,NULL,'Buitoni','Closure',251,'201 Airside Drive, Danville, VA 24540',NULL,'2026-12-28T06:44:42+00:00','VA','Danville',NULL,'Buitoni | 2026-10-28',NULL,NULL);
+INSERT INTO "rows" VALUES('b7ccafc4676a63261c9361f0427acb7bb06431416e794620e2bc1db29d73f28a','8ef48b3c4592426fe0959b1002e848f733c797c3d79ea498aed1a0b4db63f480','','2026-10-28',NULL,NULL,'Buitoni','Closure',251,'201 Airside Drive, Danville, VA 24540',NULL,'2026-12-28T06:44:42+00:00','VA','Danville',NULL,'Buitoni | 2026-10-28',NULL,'2026-12-29T06:35:14+00:00');
+INSERT INTO "rows" VALUES('b999076e41bbff81f1b4691317bca9fe00c79008217b35d21bb8773c2f00b4ff','e518bd4a87861587b607658f55d87f6ec9f3e068c1c36556e93e20abbe071658','','2026-01-16',NULL,'2026-01-30','Host International, Inc.','',122,'1 Jeff Fuqua Blvd, ORLANDO, FL 32827','Transportation and Warehousing','2026-12-29T06:34:16+00:00','FL','ORLANDO',NULL,'Host International, Inc. | 2026-01-16',NULL,NULL);
+INSERT INTO "rows" VALUES('59bdc87a12b37bc4bcbbbc2107f45e325132641ec20742f8f49341493c18976b','4928e51296a2620a8ecdc535837a4514bacf660c32b51ab0ac9e23c5c2e6d36c','Montgomery County','2026-12-23',NULL,'2026-12-23','Havens of Ohio LLC','Layoff',199,'',NULL,'2026-12-29T06:34:58+00:00','OH','Dayton',NULL,'Havens of Ohio LLC | 2026-12-23',NULL,NULL);
+INSERT INTO "rows" VALUES('792dafea0b776019a80a0dfd2dffb6a5cf341fdaa481add850a2653b3c72da48','a59c02bc35d56dbb91c87092c3a1987e2440d33e9964d78cfc62f3c52f8479d6','Franklin County','2026-12-23',NULL,'2027-02-22','Lisinski Law Firm','Closure',119,'',NULL,'2026-12-29T06:34:58+00:00','OH','Dublin',NULL,'Lisinski Law Firm | 2026-12-23',NULL,NULL);
 CREATE TABLE notices (
         notice_key  TEXT PRIMARY KEY,
         status      TEXT NOT NULL CHECK (status IN ('seeded', 'pending', 'posted', 'failed')),
@@ -21560,6 +21600,8 @@ INSERT INTO notices VALUES('e89165965d11320d686538152a76c1dd78bafa4e8b3a29d89d19
 INSERT INTO notices VALUES('18f041bc7dccccfdeccb1ba761941f1f8a751d688821ef2f720a71b506737156','seeded','2026-12-24T06:34:50+00:00',NULL,NULL,0,NULL,'NY');
 INSERT INTO notices VALUES('9ab3a9fe5ba82998ef2cbd9b72501fd2da7a3855f83ecd60a0e2aba87edf6c9e','seeded','2026-12-25T06:35:50+00:00',NULL,NULL,0,NULL,'NY');
 INSERT INTO notices VALUES('0afab164a711e1e9cd056f549025a3463db0900227c24f58d3b3968a69cf276d','seeded','2026-12-25T06:35:50+00:00',NULL,NULL,0,NULL,'NY');
+INSERT INTO notices VALUES('4928e51296a2620a8ecdc535837a4514bacf660c32b51ab0ac9e23c5c2e6d36c','seeded','2026-12-29T06:34:58+00:00',NULL,NULL,0,NULL,'OH');
+INSERT INTO notices VALUES('a59c02bc35d56dbb91c87092c3a1987e2440d33e9964d78cfc62f3c52f8479d6','seeded','2026-12-29T06:34:58+00:00',NULL,NULL,0,NULL,'OH');
 CREATE TABLE announcements (
         key       TEXT PRIMARY KEY,
         status_id TEXT NOT NULL,
@@ -21579,7 +21621,7 @@ CREATE TABLE details (
     );
 INSERT INTO details VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6ebae070ffdf9','AZ','{"employees": 106}','2026-12-19T06:28:14+00:00');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',671);
+INSERT INTO sqlite_sequence VALUES('runs',708);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
