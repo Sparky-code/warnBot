@@ -828,6 +828,43 @@ INSERT INTO runs VALUES(816,'run VT','2027-01-01T06:35:17Z','2027-01-01T06:35:18
 INSERT INTO runs VALUES(817,'run WA','2027-01-01T06:35:18Z','2027-01-01T06:35:29Z',1,0,'WA: 147 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(818,'run WI','2027-01-01T06:35:30Z','2027-01-01T06:35:31Z',1,0,'WI: 79 rows, 0 new notices, not posted');
 INSERT INTO runs VALUES(819,'weekly','2027-01-01T06:35:31Z','2027-01-01T06:35:31Z',1,0,'weekly:2026-W52 already posted (status 117862585080821749)');
+INSERT INTO runs VALUES(820,'run','2027-01-02T06:29:32Z','2027-01-02T06:29:33Z',1,0,'679 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(821,'run AK','2027-01-02T06:29:34Z','2027-01-02T06:29:34Z',1,0,'AK: 1 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(822,'run AL','2027-01-02T06:29:34Z','2027-01-02T06:29:35Z',1,0,'AL: 33 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(823,'run AZ','2027-01-02T06:29:35Z','2027-01-02T06:29:40Z',1,0,'AZ: 57 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(824,'run DC','2027-01-02T06:29:40Z','2027-01-02T06:29:42Z',1,0,'DC: 18 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(825,'run DE','2027-01-02T06:29:42Z','2027-01-02T06:29:42Z',1,0,'DE: 6 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(826,'run FL','2027-01-02T06:29:43Z','2027-01-02T06:30:43Z',1,0,'FL: 228 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(827,'run GA','2027-01-02T06:30:43Z','2027-01-02T06:30:56Z',1,0,'GA: 298 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(828,'run IA','2027-01-02T06:30:57Z','2027-01-02T06:30:57Z',0,0,replace('Client error ''403 Forbidden'' for url ''https://workforce.iowa.gov/employers/resources/warn''\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403','\n',char(10)));
+INSERT INTO runs VALUES(829,'run ID','2027-01-02T06:30:57Z','2027-01-02T06:31:01Z',1,0,'ID: 9 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(830,'run IL','2027-01-02T06:31:01Z','2027-01-02T06:31:02Z',1,0,'IL: 213 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(831,'run IN','2027-01-02T06:31:02Z','2027-01-02T06:31:03Z',1,0,'IN: 31 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(832,'run KS','2027-01-02T06:31:03Z','2027-01-02T06:31:04Z',1,0,'KS: 10 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(833,'run KY','2027-01-02T06:31:04Z','2027-01-02T06:31:07Z',0,0,'No link to this year''s CSV of WARN notices on https://kcc.ky.gov/Pages/News.aspx');
+INSERT INTO runs VALUES(834,'run MA','2027-01-02T06:31:07Z','2027-01-02T06:31:09Z',1,0,'MA: 82 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(835,'run MD','2027-01-02T06:31:10Z','2027-01-02T06:31:11Z',1,0,'MD: 130 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(836,'run ME','2027-01-02T06:31:12Z','2027-01-02T06:31:12Z',1,0,'ME: 6 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(837,'run MS','2027-01-02T06:31:12Z','2027-01-02T06:31:13Z',0,0,'No WARN report since 2026 linked from https://mdes.ms.gov/information-center/warn-information/');
+INSERT INTO runs VALUES(838,'run MT','2027-01-02T06:31:13Z','2027-01-02T06:31:15Z',1,0,'MT: 4 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(839,'run NC','2027-01-02T06:31:15Z','2027-01-02T06:31:16Z',1,0,'NC: 80 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(840,'run ND','2027-01-02T06:31:16Z','2027-01-02T06:31:16Z',1,0,'ND: 1 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(841,'run NE','2027-01-02T06:31:17Z','2027-01-02T06:31:18Z',1,0,'NE: 9 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(842,'run NJ','2027-01-02T06:31:18Z','2027-01-02T06:31:19Z',1,0,'NJ: 2389 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(843,'run NY','2027-01-02T06:31:20Z','2027-01-02T06:31:22Z',1,0,'NY: 965 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(844,'run OH','2027-01-02T06:31:22Z','2027-01-02T06:31:23Z',1,0,'OH: 0 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(845,'run OR','2027-01-02T06:31:23Z','2027-01-02T06:31:25Z',1,0,'OR: 34 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(846,'run PA','2027-01-02T06:31:25Z','2027-01-02T06:31:26Z',1,0,'PA: 330 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(847,'run RI','2027-01-02T06:31:26Z','2027-01-02T06:31:27Z',1,0,'RI: 7 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(848,'run SC','2027-01-02T06:31:28Z','2027-01-02T06:31:30Z',1,0,'SC: 0 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(849,'run SD','2027-01-02T06:31:30Z','2027-01-02T06:31:30Z',1,0,'SD: 4 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(850,'run TX','2027-01-02T06:31:31Z','2027-01-02T06:31:32Z',1,0,'TX: 2421 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(851,'run UT','2027-01-02T06:31:33Z','2027-01-02T06:31:33Z',1,0,'UT: 14 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(852,'run VA','2027-01-02T06:31:33Z','2027-01-02T06:31:34Z',1,0,'VA: 1147 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(853,'run VT','2027-01-02T06:31:35Z','2027-01-02T06:31:35Z',1,0,'VT: 8 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(854,'run WA','2027-01-02T06:31:35Z','2027-01-02T06:31:47Z',1,0,'WA: 147 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(855,'run WI','2027-01-02T06:31:47Z','2027-01-02T06:31:49Z',1,0,'WI: 79 rows, 0 new notices, not posted');
+INSERT INTO runs VALUES(856,'weekly','2027-01-02T06:31:49Z','2027-01-02T06:31:49Z',1,0,'weekly:2026-W52 already posted (status 117862585080821749)');
 CREATE TABLE rows (
         row_key        TEXT PRIMARY KEY,
         notice_key     TEXT NOT NULL,
@@ -21771,7 +21808,7 @@ CREATE TABLE details (
     );
 INSERT INTO details VALUES('4d96540679a00876cd4323b75fdc9512bde870a36c067cb5cba6ebae070ffdf9','AZ','{"employees": 106}','2026-12-19T06:28:14+00:00');
 DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('runs',819);
+INSERT INTO sqlite_sequence VALUES('runs',856);
 INSERT INTO sqlite_sequence VALUES('runs',4);
 INSERT INTO sqlite_sequence VALUES('runs',1);
 CREATE INDEX rows_notice ON rows (notice_key);
